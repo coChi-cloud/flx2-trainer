@@ -1,0 +1,47 @@
+# Testes manuais com a FLX2
+
+Roteiro curto para rodar com o hardware. Anote o que falhar. Para cada falha, copie o log do **Monitor MIDI** (Controladora → Copiar log) e cole no Claude Code junto com a descrição.
+
+## 1. Conexão (5 min)
+
+- [ ] Abrir o app no Chrome ou no Edge com a FLX2 plugada. Clicar em "Conectar a FLX2" e permitir o MIDI.
+- [ ] O selo no topo mostra **"Com controladora"**.
+- [ ] Desplugar o cabo: o selo volta para **"Simulado"** e aparece um aviso. Plugar de novo: volta sozinho.
+- [ ] No Windows, com o rekordbox aberto: o app mostra "porta ocupada" (sistemas sem Windows MIDI Services) ou funciona junto. Anotar qual dos dois aconteceu.
+
+## 2. Mapa MIDI (5–10 min)
+
+- [ ] Controladora → **Assistente de mapeamento** → Começar. Seguir todos os passos.
+- [ ] Anotar quantos controles foram "corrigidos" e exportar o mapa (botão "Exportar mapa").
+- [ ] Mexer em cada controle e conferir no Monitor MIDI que nenhum aparece como **SEM MAPA**.
+- [ ] TEMPO: empurrar para cima deve deixar a música **mais lenta** (padrão Pioneer). Se for o contrário, desmarcar a opção em Ajustes.
+- [ ] Pads: trocar o modo na FLX2 (SHIFT + BEAT SYNC e depois os pads 1–4) e conferir se o selo "Pads: …" da FLX2 virtual acompanha.
+
+## 3. Layout da FLX2 virtual (5 min)
+
+- [ ] Comparar a FLX2 virtual com a real. Em "Ajustar layout", arrastar o que estiver fora do lugar.
+- [ ] Copiar o layout (JSON) e guardar para o Claude Code atualizar `src/controls.js`.
+
+## 4. Áudio e latência (3 min)
+
+- [ ] Clicar uma vez na página (libera o áudio) e entrar no Modo livre: ouvir as duas faixas.
+- [ ] Ajustes → Saída de áudio: escolher a saída da FLX2 e conferir se o som sai pela saída MASTER dela.
+- [ ] Ajustes → Calibração: fazer com os pads da FLX2. Anotar o valor em ms.
+
+## 5. Treinos (10 min)
+
+- [ ] **Onde fica?** nível 1 e nível 3 (no 3, a FLX2 virtual some e você olha só para a real).
+- [ ] **Conte a frase** nível 1, frases de 16: os toques nos pads da FLX2 devem dar erro médio abaixo de ~60 ms depois da calibração.
+- [ ] **Beatmatch** nível 1: o TEMPO e o JOG do deck 2 da FLX2 devem responder suavemente (sem degraus audíveis no tempo).
+
+## 6. Modo livre (5 min)
+
+- [ ] Iniciar sessão, fazer duas transições usando fader, LOW e crossfader da FLX2.
+- [ ] Conferir se cada transição aparece com nota e motivo, e se a sessão encerrada aparece em Progresso.
+- [ ] Testar CUE (marcar e prévia segurando), PLAY durante a prévia, hot cues e beat loop nos pads.
+
+## 7. Deploy e atualização (depois do primeiro push)
+
+- [ ] A aba Actions mostra o workflow verde.
+- [ ] O app abre em `https://SEU_USUARIO.github.io/flx2-trainer/` e a versão aparece no rodapé.
+- [ ] Fazer qualquer commit pequeno, esperar o deploy e reabrir o app: deve aparecer **"Nova versão disponível — atualizar"**.

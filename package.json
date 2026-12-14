@@ -1,0 +1,10 @@
+{
+  "name": "flx2-trainer",
+  "private": true,
+  "description": "Treinador de DJ para a AlphaTheta DDJ-FLX2 (HTML/CSS/JS puro, sem dependências).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}

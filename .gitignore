@@ -1,0 +1,9 @@
+# PDFs do fabricante (manual e lista MIDI): uso local, não publicar
+referencias/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Pasta montada pelo workflow de deploy
+_site/

@@ -1,0 +1,83 @@
+# FLX2 Trainer
+
+Aplicação web para aprender a discotecar na **AlphaTheta (Pioneer DJ) DDJ-FLX2**: aulas curtas, treinos com nota e um modo livre. Funciona com a controladora conectada (Chrome ou Edge no computador) ou sem ela, com a FLX2 virtual na tela (mouse, toque ou teclado).
+
+Projeto pessoal e não oficial. DDJ-FLX2 e rekordbox são marcas da AlphaTheta.
+
+## O que tem na Fase 1
+
+- **Controladora**: conexão Web MIDI, FLX2 virtual que espelha a real, monitor MIDI, assistente de mapeamento e ajuste do layout virtual.
+- **Modos**: com controladora e simulado, com troca automática ao plugar e desplugar.
+- **Treinos**: Onde fica?, Conte a frase e Beatmatch de ouvido.
+- **Aulas**: 1 (setup e tour), 2 (biblioteca no rekordbox) e 3 (ouvido musical).
+- **Modo livre básico**: dois decks com faixas geradas no próprio app e nota por transição (sincronia, graves, volume e silêncio).
+- **Progresso**: histórico por treino separado por modo, backup em JSON.
+- **Deploy**: GitHub Pages automático a cada push, com atualização automática do app aberto.
+
+Detalhes, desvios do spec e limitações: [`ESTADO.md`](ESTADO.md). Especificação completa: [`SPEC.md`](SPEC.md).
+
+## Rodar no computador
+
+Precisa só do Python (ou de qualquer servidor estático):
+
+```bash
+python -m http.server 8000
+```
+
+Abra `http://localhost:8000` no **Chrome** ou no **Edge**. O Safari não tem Web MIDI: lá só o modo simulado funciona.
+
+Testes automáticos (Node 18 ou mais novo, sem instalar nada):
+
+```bash
+node --test
+```
+
+## Publicar no GitHub Pages
+
+1. O repositório precisa ser **público** (no plano gratuito do GitHub, o Pages só publica repositórios públicos).
+2. Em **Settings → Pages → Build and deployment → Source**, escolha **GitHub Actions** (uma vez só).
+3. Cada push na `main` roda os testes e publica. Se um teste falhar, nada é publicado.
+4. O app fica em `https://SEU_USUARIO.github.io/flx2-trainer/`.
+
+O workflow troca `__VERSION__` em `sw.js` e `version.json` pela data e pelo hash do commit. Com isso, cada deploy gera um service worker novo, e o app aberto mostra **"Nova versão disponível — atualizar"**.
+
+## Primeira vez com a FLX2
+
+1. Conecte a FLX2 na USB e abra o app no Chrome ou no Edge.
+2. Clique em **Conectar a FLX2** e permita o acesso MIDI.
+3. Vá em **Controladora → Assistente de mapeamento** e siga os passos (cerca de 5 minutos). Ele confere cada controle e corrige o mapa, que fica salvo no navegador.
+4. Em **Ajustes**, faça a **calibração de latência**.
+5. No Windows: se a porta aparecer ocupada, feche o rekordbox.
+
+## Estrutura
+
+```
+index.html, styles/, icons/, manifest.webmanifest, sw.js, version.json
+src/
+  app.js            roteamento, modos, dock da FLX2 virtual, atualização
+  events.js         eventos internos e estado dos controles
+  input.js          junta MIDI + FLX2 virtual, decide o modo, log do monitor
+  controls.js       catálogo dos controles (nome, função, posição)
+  storage.js        progresso, histórico, ajustes (localStorage)
+  midi/             conexão Web MIDI, mapa JSON, normalizador, MIDI Learn
+  ui/               FLX2 virtual (SVG), teclado, tour, utilitários
+  audio/            motor (2 decks), gerador de faixas, roteamento, timing
+  scoring/          pontuação (pura, testada) e roda Camelot
+  drills/           treinos (um arquivo cada) + registry.js
+  lessons/          currículo e renderizador Markdown
+  views/            telas
+content/lessons/    aulas em Markdown
+tests/              testes (node --test)
+```
+
+## Adicionar uma aula
+
+1. Crie `content/lessons/NN-nome.md` com front-matter (`titulo:`) e as seções do formato padrão (objetivo, conceito, onde fica, passo a passo, exercício, erros comuns, checklist com `- [ ]`).
+2. Diretivas disponíveis: `[[tour]]`, `[[treino:id-do-treino]]` e `[[calibrar]]`.
+3. Em `src/lessons/index.js`, preencha `file`, `treino` e `meta` da aula.
+
+## Adicionar um treino
+
+1. Crie `src/drills/meu-treino.js` exportando `mount(container, ctx)`, que devolve uma função de limpeza. Escute os controles com `bus.on('control', ...)` e salve o resultado com `addResult({ drill, drillName, score, mode, details })`.
+2. Acrescente uma linha em `src/drills/registry.js`.
+3. Lógica de pontuação nova vai para `src/scoring/` com teste em `tests/`.

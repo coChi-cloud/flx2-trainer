@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FLX2 Trainer</title>
+    <meta name="description" content="Aprenda a discotecar na DDJ-FLX2: aulas, treinos com nota e modo livre." />
+    <meta name="theme-color" content="#0d0f12" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="#/" class="logo" aria-label="Início">
+        <img src="./icons/icon.svg" alt="" width="28" height="28" />
+        <span>FLX2 Trainer</span>
+      </a>
+      <nav class="mainnav" aria-label="Seções">
+        <a href="#/aulas">Aulas</a>
+        <a href="#/treinos">Treinos</a>
+        <a href="#/livre">Modo livre</a>
+        <a href="#/progresso">Progresso</a>
+        <a href="#/controladora">Controladora</a>
+        <a href="#/config">Ajustes</a>
+      </nav>
+      <div class="status">
+        <button id="mode-pill" class="pill" title="Modo atual. Clique para ver a conexão."></button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <main id="view" tabindex="-1"></main>
+
+    <section id="dock" class="dock" hidden aria-label="FLX2 virtual">
+      <div class="dock-bar">
+        <span class="dock-title">FLX2 virtual</span>
+        <label class="chk"><input type="checkbox" id="dock-labels" checked /> rótulos</label>
+        <label class="chk"><input type="checkbox" id="dock-keys" /> teclas</label>
+        <button id="dock-toggle" class="ghost small" aria-expanded="true">recolher</button>
+      </div>
+      <div id="dock-body" class="dock-body"></div>
+    </section>
+
+    <footer class="footer">
+      <span>FLX2 Trainer · versão <span id="app-version">dev</span></span>
+      <span class="muted">Não oficial. DDJ-FLX2 é marca da AlphaTheta.</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="overlay" class="overlay" hidden></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

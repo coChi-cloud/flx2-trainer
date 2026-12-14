@@ -1,0 +1,69 @@
+// Lista de treinos e página de execução de um treino.
+import { h } from '../ui/dom.js';
+import { DRILLS, getDrill } from '../drills/registry.js';
+import { getHistory } from '../storage.js';
+
+const PLANNED = [
+  ['Grade certa', 2],
+  ['Ache a seção', 3],
+  ['Segura a deriva', 4],
+  ['Troca de graves', 5],
+  ['Volume igual', 5],
+  ['Transição guiada', 6],
+  ['Transição por técnica', 6],
+  ['Hot cue no tempo', 7],
+  ['Loop no tempo', 7],
+  ['Combina ou briga?', 8],
+  ['Camelot rápido', 8],
+  ['Monte a ordem', 9],
+];
+
+function best(id, mode) {
+  const hs = getHistory(id).filter((r) => !mode || r.mode === mode);
+  return hs.length ? Math.max(...hs.map((r) => r.score)) : null;
+}
+
+export async function render(root, [id], app) {
+  app.placeVirtual(null);
+  if (!id) {
+    root.append(
+      h('h1', {}, 'Treinos'),
+      h('p', { class: 'muted' }, 'Todos funcionam com a FLX2 conectada ou no modo simulado. As notas de cada modo ficam separadas.'),
+      h(
+        'div',
+        { class: 'grid' },
+        DRILLS.map((d) => {
+          const bc = best(d.id, 'controladora');
+          const bs = best(d.id, 'simulado');
+          return h(
+            'a',
+            { class: 'card link', href: `#/treinos/${d.id}` },
+            h('h3', {}, d.nome),
+            h('p', { class: 'muted' }, d.descricao),
+            h('span', { class: 'tag' }, `Módulo ${d.modulo}`),
+            h('span', { class: 'tag ok' }, `Controladora: ${bc ?? '—'}`),
+            h('span', { class: 'tag' }, `Simulado: ${bs ?? '—'}`),
+          );
+        }),
+      ),
+      h('h2', {}, 'Chegando na Fase 2'),
+      h('p', { class: 'muted' }, PLANNED.map(([n, m]) => `${n} (módulo ${m})`).join(' · ')),
+    );
+    return;
+  }
+  const meta = getDrill(id);
+  if (!meta) {
+    root.append(h('h1', {}, 'Treino não encontrado'), h('a', { href: '#/treinos' }, '← Treinos'));
+    return;
+  }
+  root.append(h('a', { href: '#/treinos', class: 'muted small' }, '← Treinos'), h('div', { class: 'drill-head' }, h('h1', {}, meta.nome), h('span', { class: 'tag' }, `Módulo ${meta.modulo}`)));
+  const box = h('div');
+  root.append(box);
+  app.practiceActive = true;
+  const mod = await meta.load();
+  const cleanup = mod.mount(box, { app });
+  return () => {
+    app.practiceActive = false;
+    cleanup?.();
+  };
+}

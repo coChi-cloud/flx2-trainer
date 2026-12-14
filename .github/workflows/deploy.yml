@@ -1,0 +1,58 @@
+# Publica o app no GitHub Pages a cada push na main.
+# Se algum teste falhar, nada é publicado.
+# Ativação (uma vez): Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Testes
+        run: node --test
+
+      - name: Injetar versão
+        run: |
+          VERSION="$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}"
+          echo "Versão: $VERSION"
+          sed -i "s/__VERSION__/${VERSION}/g" sw.js version.json
+
+      - name: Montar a pasta do site
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest sw.js version.json icons src styles content _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
