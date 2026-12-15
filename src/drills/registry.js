@@ -92,6 +92,24 @@ export const DRILLS = [
     controles: 'faders, EQ LOW, CFX e pads do deck 1 (Pad FX e Beat Loop)',
     load: () => import('./transicao-tecnica.js'),
   },
+  {
+    id: 'hotcue-no-tempo',
+    nome: 'Hot cue no tempo',
+    modulo: 7,
+    fase: 2,
+    descricao: 'A faixa já tem hot cues nos pads 1 a 4. Dispare o pad pedido no "1" do compasso; a nota sai da precisão em milissegundos.',
+    controles: 'pads 1 a 4 do deck 1 (modo Hot Cue)',
+    load: () => import('./hotcue-no-tempo.js'),
+  },
+  {
+    id: 'loop-no-tempo',
+    nome: 'Loop no tempo',
+    modulo: 7,
+    fase: 2,
+    descricao: 'Ligue um beat loop no "1" e solte no "1" depois das voltas pedidas. Nota pela precisão da entrada e da saída.',
+    controles: 'pads do deck 1 (modo Beat Loop)',
+    load: () => import('./loop-no-tempo.js'),
+  },
 ];
 
 export function getDrill(id) {

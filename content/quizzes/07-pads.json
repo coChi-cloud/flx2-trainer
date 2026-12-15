@@ -1,0 +1,12 @@
+{
+  "aula": "07-pads",
+  "perguntas": [
+    { "p": "Como trocar o modo dos pads na FLX2?", "opcoes": ["SHIFT + BEAT SYNC e depois um dos pads 1 a 4", "SHIFT + CUE", "Segurando o pad por 2 segundos", "Girando o jog com SHIFT"], "certa": 0, "explica": "Pelo manual: SHIFT + BEAT SYNC liga a escolha; pad 1 = Hot Cue, 2 = Pad FX, 3 = Beat Loop, 4 = Sampler." },
+    { "p": "No modo Hot Cue, o que acontece ao apertar um pad vazio?", "opcoes": ["Apaga a música", "Marca um hot cue naquele ponto", "Liga um loop", "Nada"], "certa": 1, "explica": "Pad vazio marca; pad marcado pula para o ponto." },
+    { "p": "Como apagar um hot cue na FLX2?", "opcoes": ["Apertando o pad duas vezes", "SHIFT + o pad", "CUE + o pad", "Não dá para apagar"], "certa": 1, "explica": "O manual diz que SHIFT + pad apaga o hot cue (e o loop guardado no pad)." },
+    { "p": "No modo Beat Loop, qual pad faz um loop de 4 tempos?", "opcoes": ["Pad 1", "Pad 3", "Pad 5", "Pad 8"], "certa": 2, "explica": "Pads 1 a 8 = 1/4, 1/2, 1, 2, 4, 8, 16 e 32 tempos. O pad 5 é o de 4 tempos." },
+    { "p": "Como sair de um beat loop?", "opcoes": ["Apertando o mesmo pad de novo", "Apertando o PLAY", "Girando o TEMPO", "Esperando ele acabar sozinho"], "certa": 0, "explica": "O mesmo pad liga e desliga o loop; a música segue dali." },
+    { "p": "No modo Pad FX, como o efeito funciona?", "opcoes": ["Liga com um toque e só desliga com outro", "Fica ligado enquanto você segura o pad", "Liga sozinho no fim da música", "Só funciona com SYNC"], "certa": 1, "explica": "Segurar liga, soltar desliga. Com SHIFT, os pads têm outro banco de efeitos." },
+    { "p": "Quando é o melhor momento para disparar um hot cue ou ligar um loop?", "opcoes": ["Em qualquer momento", "No \"1\" do compasso, junto com o bumbo", "No meio de um tempo", "Logo depois de uma virada, em qualquer tempo"], "certa": 1, "explica": "No \"1\" a música continua no tempo e na frase; fora dele, ela tropeça." }
+  ]
+}

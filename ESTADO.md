@@ -26,7 +26,7 @@
 | 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
 | 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | Pronto (Biblioteca, modo livre e Beatmatch) |
 | 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | Pronto |
-| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Grade certa, Ache a seção e quizzes 1–6 prontos; o resto nos próximos pushes |
+| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Módulos 2, 3 e 7 prontos (com quizzes 1–7); 8 e 9 nos próximos pushes |
 
 Decisões do bloco 1:
 
@@ -39,6 +39,15 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 7: módulo 7 (performance pads)
+
+- **Aula 7** com quiz. Fatos dos pads tirados do manual (seção rekordbox para Mac/Windows): modos pelos pads 1–4 depois de SHIFT + BEAT SYNC; SHIFT + pad apaga hot cue; Beat Loop 1/4, 1/2, 1, 2, 4, 8, 16, 32 tempos; Pad FX segurando (o manual chama os efeitos de "Effect A–P", então a aula marca ⚠ para conferir no rekordbox).
+- **Hot cue no tempo**: hot cues prontos nos pads 1–4 (groove, breakdown, drop, outro). 8 pedidos; o alvo é o "1" do próximo compasso (nível 3: próximo bloco de 4 compassos). O erro é medido no relógio de áudio (instante ouvido do toque, já com a calibração) contra o instante do "1", então o pulo do hot cue não atrapalha a medida.
+- **Loop no tempo**: 5 rodadas com entrada e saída (10 medidas); a saída certa é o "1" depois das voltas pedidas.
+- Nota pela precisão (`precisionScore`): 100 até 15 ms, 0 a partir de 120 ms; toque perdido ou pad errado = 0.
+- **Mudança no motor**: o Beat Loop agora encaixa no tempo seguinte se você apertar até 1/4 de tempo antes dele (como um quantize). Antes ele voltava para o tempo anterior.
+- O treino acende (fraco) os pads com hot cue na FLX2 virtual.
 
 ### Push 6: Transição por técnica + Pad FX no motor de áudio
 

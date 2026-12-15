@@ -403,3 +403,18 @@ export function sectionScore(taps, bounds, beatSec, { tolBeats = 2, needType = f
   const score = Math.max(0, Math.round(mean - Math.min(25, extras * 5)));
   return { score, per, extras, hits: per.filter((p) => p.hit).length, total: bounds.length };
 }
+
+// ---------------- Hot cue e Loop no tempo (módulo 7) ----------------
+
+/**
+ * Nota pela precisão em ms: cada toque vale 100 até 15 ms de erro e cai até 0 em 120 ms.
+ * @param {(number|null)[]} errorsMs erro de cada toque (null = errou o pad ou não tocou)
+ */
+export function precisionScore(errorsMs) {
+  const per = errorsMs.map((e) => (e === null || e === undefined ? 0 : 100 * ramp(e, 15, 120)));
+  const valid = errorsMs.filter((e) => e !== null && e !== undefined);
+  const meanAbsMs = valid.length ? valid.reduce((a, b) => a + Math.abs(b), 0) / valid.length : null;
+  const meanMs = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+  const score = per.length ? Math.round(per.reduce((a, b) => a + b, 0) / per.length) : 0;
+  return { score, meanAbsMs, meanMs, misses: errorsMs.length - valid.length };
+}

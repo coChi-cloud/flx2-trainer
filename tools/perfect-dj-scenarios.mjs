@@ -308,4 +308,52 @@ export const SCENARIOS = {
       return Math.min(...Object.values(notas));
     },
   },
+  'hotcue-no-tempo': {
+    async run(page) {
+      await clickStart(page);
+      await page.evaluate(async () => {
+        const { heardTime } = await import('./src/audio/timing.js');
+        const e = window.__flx2.engine;
+        await new Promise((res) => {
+          let last = null;
+          const tick = () => {
+            if (document.querySelector('.result')) return res();
+            const a = window.__flx2.debug?.alvo;
+            if (a && a.ctxTime !== last && heardTime(e.ctx, performance.now()) >= a.ctxTime) {
+              last = a.ctxTime;
+              window.__flx2.emitVirtual({ control: `deck1.pad${a.pad}`, action: 'press' });
+              window.__flx2.emitVirtual({ control: `deck1.pad${a.pad}`, action: 'release' });
+            }
+            setTimeout(tick, 1);
+          };
+          tick();
+        });
+      });
+      return readScore(page, 5000);
+    },
+  },
+  'loop-no-tempo': {
+    async run(page) {
+      await clickStart(page);
+      await page.evaluate(async () => {
+        const { heardTime } = await import('./src/audio/timing.js');
+        const e = window.__flx2.engine;
+        await new Promise((res) => {
+          let last = null;
+          const tick = () => {
+            if (document.querySelector('.result')) return res();
+            const a = window.__flx2.debug?.alvo;
+            if (a && a.ctxTime !== last && heardTime(e.ctx, performance.now()) >= a.ctxTime) {
+              last = a.ctxTime;
+              window.__flx2.emitVirtual({ control: `deck1.pad${a.pad}`, action: 'press' });
+              window.__flx2.emitVirtual({ control: `deck1.pad${a.pad}`, action: 'release' });
+            }
+            setTimeout(tick, 1);
+          };
+          tick();
+        });
+      });
+      return readScore(page, 5000);
+    },
+  },
 };

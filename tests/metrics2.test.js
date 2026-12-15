@@ -88,3 +88,12 @@ test('Transição guiada: passo esquecido zera aquele passo', () => {
   assert.equal(r.steps[0].done, false);
   assert.equal(r.steps[0].score, 0);
 });
+
+test('precisão em ms (módulo 7)', async () => {
+  const { precisionScore } = await import('../src/scoring/metrics.js');
+  assert.equal(precisionScore([0, 10, -14]).score, 100);
+  const r = precisionScore([0, null, 120]);
+  assert.equal(r.score, 33);
+  assert.equal(r.misses, 1);
+  assert.equal(r.meanMs, 60);
+});

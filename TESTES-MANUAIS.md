@@ -101,3 +101,10 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] Echo out: segurar o pad 2 e abaixar o fader do canal 1: o eco continua sumindo sozinho.
 - [ ] **Transição por técnica**, as quatro técnicas no nível 1, com a FLX2. No echo out e no loop e corte, conferir que o aviso aparece se os pads estiverem no modo errado.
 - [ ] Anotar se o Roll (pad 4) volta para o lugar certo da música ao soltar.
+
+## 14. Módulo 7 — pads (10 min)
+
+- [ ] Aula 7: conferir na FLX2 os nomes impressos acima dos pads 1–4 e a troca de modo.
+- [ ] **Hot cue no tempo** com a FLX2 (modo Hot Cue): os pads 1–4 pulam para o ponto certo. Erro médio abaixo de ~40 ms depois da calibração.
+- [ ] **Loop no tempo** com a FLX2 (modo Beat Loop): pad 5 = loop de 4 tempos, apertar de novo solta.
+- [ ] Se todos os toques vierem atrasados ou adiantados por um valor parecido, refazer a calibração em Ajustes e repetir.

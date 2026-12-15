@@ -379,7 +379,9 @@ export class Deck {
     const bs = 60 / this.meta.bpm;
     const first = this.meta.firstBeatSec || 0;
     const pos = this.position();
-    const startBeat = Math.floor((pos - first) / bs);
+    // quantize: apertou um pouquinho antes da batida (até 1/4 de tempo)? o loop começa nela
+    const rel = (pos - first) / bs;
+    const startBeat = rel - Math.floor(rel) > 0.75 ? Math.ceil(rel) : Math.floor(rel);
     const start = first + startBeat * bs;
     this.loop = { start, end: Math.min(this.duration, start + beats * bs), beats };
     if (this.playing) this.startSource(this.positionAt());
