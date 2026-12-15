@@ -11,6 +11,7 @@ const DEFAULTS = {
     calibrationMs: 0, // latência total medida na calibração
     forcedMode: null, // null = automático | 'controladora' | 'simulado'
     showKeyHints: true,
+    ledsOn: true, // acender os LEDs da FLX2 real (MIDI-OUT)
   },
   lessons: {}, // { [lessonId]: { checklist: {idx: true}, done: bool } }
   history: [], // [{ drill, score, mode, date, details }]

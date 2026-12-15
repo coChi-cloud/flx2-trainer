@@ -10,6 +10,7 @@ import { initKeyboard } from './ui/keyboard.js';
 import { h, clear, toast, openOverlay, closeOverlay } from './ui/dom.js';
 import { engine } from './audio/engine.js';
 import { disableRouting } from './audio/routing.js';
+import { initLedSync } from './midi/led-sync.js';
 
 import * as homeView from './views/home.js';
 import * as aulasView from './views/aulas.js';
@@ -20,6 +21,7 @@ import * as controladoraView from './views/controladora.js';
 import * as configView from './views/config.js';
 import * as bibliotecaView from './views/biblioteca.js';
 import * as planejadorView from './views/planejador.js';
+import * as coachView from './views/coach.js';
 
 const ROUTES = [
   { re: /^$/, view: homeView, nav: '' },
@@ -31,6 +33,7 @@ const ROUTES = [
   { re: /^config$/, view: configView, nav: 'config' },
   { re: /^biblioteca$/, view: bibliotecaView, nav: 'biblioteca' },
   { re: /^planejador$/, view: planejadorView, nav: 'planejador' },
+  { re: /^coach$/, view: coachView, nav: 'coach' },
 ];
 
 export const app = {
@@ -248,6 +251,7 @@ async function main() {
   load();
   applyLayoutOverrides(load().layoutOverrides);
   await initInput();
+  initLedSync();
   virtual.mount(document.getElementById('dock-body'));
   virtual.setKeyHints(false);
   initKeyboard(virtual, {

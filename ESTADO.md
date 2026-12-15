@@ -40,6 +40,14 @@ Decisões do bloco 1:
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
 
+### Push 10: Fase 3
+
+- **Aulas 10 e 11** com quiz. A aula 10 marca com ⚠ a gravação do rekordbox (o manual da FLX2 não fala dela).
+- **Gravação do modo livre** (MediaRecorder no master, depois do limitador): liga junto com a sessão (opção "gravar a sessão"). No relatório, clicar numa transição ou num erro toca o trecho (o deslocamento entre o começo da sessão e o da gravação é compensado). Dá para baixar em .webm. Fica só na memória do navegador.
+- **Pista virtual** (`src/scoring/pista.js`): medidor de 0 a 100 com as regras mostradas na tela (transição soma (nota − 60) ÷ 4; BPM subindo até 3% +2; caindo > 3% ou pulando > 6% −3; silêncio −8 e −2/s; limitador −0,5/s; faixa sozinha sobe até 65 e cansa depois de 4 min). A tela diz que é uma mecânica de jogo. O relatório mostra a curva.
+- **Modo Coach** (`#/coach`): só escuta a FLX2 (não toca som, não mexe nos LEDs). Avisos quando a situação dura 1,5 s (graves somados; fader e EQ no máximo no mesmo canal) ou na hora (crossfader todo para um lado enquanto o fader do outro canal sobe); o mesmo aviso não repete antes de 10 s. Conta os BEAT SYNC. Relatório no fim, com download em texto. ⚠ Os avisos são palpites pela posição dos controles: o app não sabe o que o rekordbox está tocando.
+- **LEDs via MIDI-OUT**: as mensagens estão na lista oficial (coluna MIDI-OUT: a mesma nota da entrada, 0x7F acende, 0x00 apaga; "track load" no canal 16). Implementado em `src/midi/leds.js` + `led-sync.js`: PLAY aceso tocando, CUE aceso parado, BEAT SYNC com o SYNC ligado, pads conforme o modo (hot cues marcados, loop ativo, Pad FX segurado) e os destaques dos treinos. Só manda o que mudou. Opção em Controladora (ligada por padrão). ⚠ O jeito de acender é do app, não é cópia do rekordbox.
+
 ### Push 9: módulo 9 (montagem de set)
 
 - **Aula 9** com quiz.
@@ -166,8 +174,18 @@ window.__send = (b) => input.onmidimessage?.({ data: new Uint8Array(b), timeStam
 // ex.: __send([0x90, 11, 127]) = PLAY do deck 1
 ```
 
+## Fase 3: situação
+
+| Item | Situação |
+|---|---|
+| Modo Coach | Pronto (testado com a FLX2 virtual; falta testar com o rekordbox aberto) |
+| LEDs via MIDI-OUT | Pronto (mensagens da lista oficial; testado com uma saída MIDI falsa) |
+| Gravação do modo livre com erros marcados | Pronto |
+| Pista virtual | Pronto |
+| Aulas 10 e 11 e quizzes | Pronto |
+
 ## Próximos passos sugeridos
 
 1. Rodar o roteiro de `TESTES-MANUAIS.md` com a FLX2 e corrigir o mapa e o layout.
 2. Fase 2: blocos 2, 3 e 4 da tabela acima.
-3. Fase 3: Modo Coach, LEDs, gravação com erros marcados, pista virtual.
+3. Testar o Modo Coach com o rekordbox aberto (macOS e Windows com o Windows MIDI Services).

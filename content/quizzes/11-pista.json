@@ -1,0 +1,11 @@
+{
+  "aula": "11-pista",
+  "perguntas": [
+    { "p": "Onde fica o volume das caixas na FLX2?", "opcoes": ["No fader de canal", "No MASTER LEVEL, na lateral esquerda", "No CFX", "No jog"], "certa": 1, "explica": "O MASTER LEVEL fica na lateral esquerda, junto da saída MASTER." },
+    { "p": "Como acertar o volume no teste de som?", "opcoes": ["No máximo, sempre", "Com uma faixa forte, sem o medidor ficar no vermelho", "Só pelo fone", "Deixando o limitador trabalhar"], "certa": 1, "explica": "Vermelho é distorção. Volume certo é o que soa limpo." },
+    { "p": "A pista esvaziou depois de uma faixa. O que fazer?", "opcoes": ["Insistir na mesma linha", "Mudar a direção: outra energia ou outro estilo", "Parar a música", "Aumentar o volume"], "certa": 1, "explica": "Ler a pista é responder a ela." },
+    { "p": "O que é a pista virtual do modo livre?", "opcoes": ["Uma leitura real do público", "Uma mecânica de jogo com regras explícitas", "Um recurso do rekordbox", "Um efeito de áudio"], "certa": 1, "explica": "Ela treina a cabeça, mas não substitui olhar para as pessoas." },
+    { "p": "O que o Modo Coach faz?", "opcoes": ["Toca as músicas por você", "Escuta a FLX2 enquanto você toca no rekordbox e avisa de riscos no mixer", "Grava o set", "Escolhe a próxima faixa"], "certa": 1, "explica": "Ele avisa de graves somados, EQ e fader no máximo e crossfader brigando com o fader." },
+    { "p": "Errou uma transição na festa. E agora?", "opcoes": ["Parar e recomeçar", "Seguir em frente: a pista esquece rápido", "Pedir desculpas no microfone", "Desligar o som"], "certa": 1, "explica": "Siga. Depois, ouça a gravação e aprenda com o erro." }
+  ]
+}

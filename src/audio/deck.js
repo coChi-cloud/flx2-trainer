@@ -2,6 +2,7 @@
 // Sem master tempo (keylock) na Fase 1: mudar o tempo muda também o tom, como no vinil.
 
 import { PadFx } from './padfx.js';
+import { bus } from '../events.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -66,6 +67,7 @@ export class Deck {
 
   load(buffer, meta) {
     this.padFx?.releaseAll();
+    bus.emit('deck-loaded', this.n);
     this.stopSource();
     this.buffer = buffer;
     this.meta = { firstBeatSec: 0, ...meta };

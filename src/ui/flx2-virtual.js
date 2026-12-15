@@ -7,6 +7,7 @@ import { bus, controlState } from '../events.js';
 import { emitVirtual, padModeByDeck } from '../input.js';
 import { load, save } from '../storage.js';
 import { keyHintFor } from './keyboard.js';
+import { setOverride } from '../midi/led-sync.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -363,6 +364,7 @@ export class Flx2Virtual {
 
   // LEDs: estado 'on' | 'blink' | 'dim' | 'off', cor opcional
   setLed(id, state = 'on', color) {
+    setOverride(id, state === 'off' ? null : true);
     const g = this.groups.get(id);
     if (!g) return;
     this.leds.set(id, { state, color });
@@ -384,6 +386,7 @@ export class Flx2Virtual {
       if (g) {
         g.classList.add('hl', `hl-${kind}`);
         this.highlighted.add(id);
+        setOverride(id, true);
       }
     }
   }
@@ -398,7 +401,10 @@ export class Flx2Virtual {
   }
 
   clearHighlight() {
-    for (const id of this.highlighted) this.groups.get(id)?.classList.remove('hl', 'hl-target', 'hl-tour');
+    for (const id of this.highlighted) {
+      this.groups.get(id)?.classList.remove('hl', 'hl-target', 'hl-tour');
+      setOverride(id, this.leds.has(id) && this.leds.get(id).state !== 'off' ? true : null);
+    }
     this.highlighted.clear();
   }
 

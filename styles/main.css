@@ -323,3 +323,10 @@ svg.setchart .bpmdot { fill: #ff8a1f; }
 .order-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px 0; background: var(--panel2, #1c2129); border-radius: 10px; }
 .order-list li .meta { color: var(--muted); font-size: 0.9rem; }
 .order-list li.sel { outline: 2px solid var(--accent, #8f7bff); }
+
+/* pista virtual */
+.crowd { margin: 10px 0; }
+.crowd-meter { height: 14px; }
+.crowd-meter > span { background: linear-gradient(90deg, #8f7bff, #ff8a1f); }
+svg.crowdchart { width: 100%; max-width: 700px; height: auto; background: #0b0d10; border-radius: 8px; }
+svg.crowdchart polyline { fill: none; stroke: #ff8a1f; stroke-width: 2; }

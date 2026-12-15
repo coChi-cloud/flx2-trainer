@@ -19,7 +19,7 @@ export function mmss(s) {
  * @param {object|null} o.challenge { nome, ok, falta }
  * @param {(sec:number)=>void} [o.onSeek] tocar o trecho (gravação)
  */
-export function sessionReport({ durationSec, transitions, events, challenge = null, onSeek = null }) {
+export function sessionReport({ durationSec, transitions, events, challenge = null, onSeek = null, crowd = null }) {
   const total = Math.max(durationSec, 1);
   const pct = (t) => `${Math.min(100, Math.max(0, (t / total) * 100))}%`;
   const detail = h('div', { class: 'report-detail' }, h('span', { class: 'muted' }, 'Clique numa transição ou num erro da linha do tempo para ver o que aconteceu.'));
@@ -79,6 +79,7 @@ export function sessionReport({ durationSec, transitions, events, challenge = nu
     bar,
     legend,
     detail,
+    crowd ? crowdChart(crowd, total) : null,
     h('p', { class: 'muted small' }, 'A nota mede só o que dá para medir (sincronia, graves, volume, frase, harmonia e silêncio). Gosto e escolha musical ficam de fora.'),
   );
 }
@@ -118,3 +119,17 @@ export function rankingCard(history) {
 }
 
 export { fmt };
+
+function crowdChart(crowd, total) {
+  const W = 600;
+  const H = 90;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'crowdchart');
+  const pts = crowd.path.map((p) => `${((p.t / total) * W).toFixed(1)},${(H - (p.v / 100) * H).toFixed(1)}`);
+  const line = document.createElementNS(NS, 'polyline');
+  line.setAttribute('points', pts.join(' '));
+  svg.append(line);
+  return h('div', {}, h('h4', {}, `Pista virtual: terminou em ${Math.round(crowd.final)}`), svg, h('p', { class: 'muted small' }, 'Mecânica de jogo com regras explícitas, não é uma leitura de público de verdade.'));
+}

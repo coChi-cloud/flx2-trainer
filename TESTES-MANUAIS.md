@@ -121,3 +121,12 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Exportar XML** de volta e importar no rekordbox (pela árvore "rekordbox xml" nas preferências/visualização da sua versão ⚠). A playlist nova aparece com as faixas na ordem?
 - [ ] **CSV**: exportar uma planilha simples (Título, Artista, BPM, Tom, Energia) e importar.
 - [ ] **Monte a ordem** com o jog e o pad 1 do deck 1 da FLX2.
+
+## 17. Fase 3 (15 min)
+
+- [ ] **LEDs**: com a FLX2 conectada, abrir o treino Hot cue no tempo: os pads 1 a 4 do deck 1 acendem; PLAY acende tocando; CUE acende parado. Em Controladora dá para desligar os LEDs.
+- [ ] Anotar se a mensagem "track load" (canal 16) acende alguma coisa na FLX2 quando uma faixa carrega.
+- [ ] **Gravação**: sessão no modo livre com "gravar a sessão" ligado; no fim, a gravação toca e clicar num erro da linha do tempo pula para o trecho certo.
+- [ ] **Pista virtual**: o medidor sobe com uma transição limpa e cai com silêncio.
+- [ ] **Modo Coach** com o rekordbox aberto: o app consegue abrir a FLX2 ao mesmo tempo? (macOS; no Windows só com o Windows MIDI Services). Somar os graves de propósito e ver o aviso.
+- [ ] No Modo Coach, os LEDs não devem piscar diferente do que o rekordbox manda.

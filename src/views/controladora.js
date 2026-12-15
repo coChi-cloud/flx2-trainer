@@ -6,7 +6,8 @@ import { getLog, clearLog, getEntries, saveOverride, clearOverrides, exportEffec
 import { inferEntry, captureMessages, overrideKey } from '../midi/learn.js';
 import { getControl, applyLayoutOverrides, exportLayout } from '../controls.js';
 import { virtual } from '../ui/flx2-virtual.js';
-import { load, save, getSettings } from '../storage.js';
+import { load, save, getSettings, setSetting } from '../storage.js';
+import { refreshAll as refreshLeds } from '../midi/led-sync.js';
 
 // Ordem do assistente: um deck inteiro, o mixer, depois o outro deck
 const WIZARD_ORDER = [
@@ -85,6 +86,28 @@ export function render(root, _params, app) {
   renderStatus();
   cleanups.push(bus.on('midi-status', renderStatus), bus.on('mode', renderStatus));
   root.append(statusBox);
+
+  // ---------- LEDs ----------
+  root.append(
+    h(
+      'div',
+      { class: 'card' },
+      h(
+        'label',
+        { class: 'chk' },
+        h('input', {
+          type: 'checkbox',
+          checked: getSettings().ledsOn !== false,
+          onchange: (e) => {
+            setSetting('ledsOn', e.target.checked);
+            refreshLeds();
+          },
+        }),
+        'Acender os LEDs da FLX2 real (PLAY, CUE, BEAT SYNC e pads) conforme o app',
+      ),
+      h('p', { class: 'muted small' }, 'Mensagens da lista oficial de MIDI (coluna MIDI-OUT). O jeito de acender é do app: não é igual ao rekordbox. No Modo Coach os LEDs ficam com o rekordbox.'),
+    ),
+  );
 
   // ---------- FLX2 virtual ----------
   const flxBox = h('div', { class: 'inline-flx2' });

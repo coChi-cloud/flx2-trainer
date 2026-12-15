@@ -124,3 +124,28 @@ export function selectPort(portId) {
   preferredPortId = portId;
   rescan();
 }
+
+// ---------- saída (LEDs) ----------
+function pickOutput() {
+  if (!access) return null;
+  const outs = [...access.outputs.values()].filter((p) => p.state === 'connected');
+  return outs.find(looksLikeFlx2) || outs.find((p) => /DDJ/i.test(p.name || '')) || null;
+}
+
+/** Manda bytes para a FLX2 (LEDs). Devolve false se não houver porta de saída. */
+export function send(bytes) {
+  if (status.state !== 'connected') return false;
+  const out = pickOutput();
+  if (!out) return false;
+  try {
+    out.send(bytes);
+    return true;
+  } catch (err) {
+    console.warn('[midi] falha ao enviar', err);
+    return false;
+  }
+}
+
+export function hasOutput() {
+  return !!pickOutput();
+}

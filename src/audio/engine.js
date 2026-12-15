@@ -95,6 +95,33 @@ export class AudioEngine {
     return d.faderValue * d.faderValue * this.xfGain(n);
   }
 
+  // Gravação do master (MediaRecorder). O arquivo fica só na memória do navegador.
+  startRecording() {
+    if (!this.ready || typeof MediaRecorder === 'undefined') return false;
+    if (!this.recDest) {
+      this.recDest = this.ctx.createMediaStreamDestination();
+      this.masterAnalyser.connect(this.recDest);
+    }
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+    const mimeType = types.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+    this.recChunks = [];
+    this.recorder = new MediaRecorder(this.recDest.stream, mimeType ? { mimeType } : undefined);
+    this.recorder.ondataavailable = (e) => e.data.size && this.recChunks.push(e.data);
+    this.recorder.start(1000);
+    this.recStartedAt = performance.now();
+    return true;
+  }
+
+  stopRecording() {
+    return new Promise((resolve) => {
+      const r = this.recorder;
+      if (!r || r.state === 'inactive') return resolve(null);
+      r.onstop = () => resolve(new Blob(this.recChunks, { type: r.mimeType || 'audio/webm' }));
+      r.stop();
+      this.recorder = null;
+    });
+  }
+
   // MASTER LEVEL da lateral da FLX2 (0..1). ⚠ Se o hardware também atenuar a saída, o efeito soma.
   setMasterLevel(v) {
     if (!this.ready) return;

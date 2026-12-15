@@ -12,6 +12,7 @@ import { CHALLENGES, getChallenge } from '../scoring/challenges.js';
 import { addResult, getHistory, getSettings } from '../storage.js';
 import { bus } from '../events.js';
 import { sessionReport, rankingCard } from '../ui/session-report.js';
+import { crowdInit, crowdTick, crowdTransition, crowdSilence, crowdLabel, REGRAS } from '../scoring/pista.js';
 import { getMode } from '../input.js';
 import { listTracks, loadIntoDeck, deckMeta } from '../library/tracks.js';
 
@@ -37,6 +38,8 @@ export async function render(root, _p, app) {
   let showPhase = true;
   let matchKey = true; // faixa gerada nova num tom compatível com o outro deck
   let challengeId = '';
+  let recordOn = true;
+  let crowdOn = true;
   let W = mergeWeights(getSettings().livrePesos || {});
   fetch('./src/scoring/livre-pesos.json')
     .then((r) => r.json())
@@ -297,6 +300,12 @@ export async function render(root, _p, app) {
           ),
           h('button', { class: 'primary', onclick: startSession }, 'Iniciar sessão'),
         ),
+        h(
+          'div',
+          { class: 'row' },
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: recordOn, onchange: (e) => (recordOn = e.target.checked) }), 'gravar a sessão (fica só neste computador)'),
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: crowdOn, onchange: (e) => (crowdOn = e.target.checked) }), 'pista virtual'),
+        ),
         challengeId ? h('p', { class: 'small' }, getChallenge(challengeId).descricao) : null,
       );
       return;
@@ -316,6 +325,8 @@ export async function render(root, _p, app) {
         h('div', {}, h('div', { class: 'lbl' }, 'Sessão'), h('div', { class: 'val' }, mmss((performance.now() - session.start) / 1000))),
       ),
       ch ? h('p', { class: 'small' }, `Desafio: ${ch.nome}. ${ch.check(summary()).falta || 'Cumprido até aqui ✓'}`) : null,
+      session.crowd ? crowdMeter(session.crowd) : null,
+      session.recording ? h('p', { class: 'small' }, '● gravando') : null,
       h('div', { class: 'row' }, h('button', { class: 'warn', onclick: endSession }, 'Encerrar sessão')),
     );
   }
@@ -336,7 +347,12 @@ export async function render(root, _p, app) {
       lastPath: -1,
       runs: {},
       challenge: challengeId ? getChallenge(challengeId) : null,
+      crowd: crowdOn ? crowdInit() : null,
+      crowdPath: [],
+      recording: false,
+      lastBpm: null,
     };
+    if (recordOn) session.recording = engine.startRecording();
     if (challengeId === 'subir-120-128' && range !== 'desafio') {
       range = 'desafio';
       renderTop();
@@ -389,6 +405,7 @@ export async function render(root, _p, app) {
         if (session.silentRun < 0.5 + dt * 1.5) {
           toast('Silêncio na pista!', 'warn', 1500);
           mark('silencio', 'silêncio na pista');
+          if (session.crowd) crowdSilence(session.crowd, nowSec());
         }
       }
     } else session.silentRun = 0;
@@ -399,6 +416,16 @@ export async function render(root, _p, app) {
       const main = a1 >= a2 ? 1 : 2;
       const dm = engine.deck(main);
       if (dm.playing && Math.max(a1, a2) > AUDIBLE) session.bpmPath.push({ t, bpm: dm.bpm, alone: !(a1 > AUDIBLE && a2 > AUDIBLE), deck: main });
+      if (session.crowd) session.crowdPath.push({ t, v: session.crowd.v });
+    }
+    if (session.crowd) {
+      crowdTick(session.crowd, {
+        dt,
+        playing: (d1.playing && a1 > AUDIBLE) || (d2.playing && a2 > AUDIBLE),
+        silent: session.silentRun > 0.5,
+        limiter: engine.limiterReduction() < W.nivel.limitadorDb,
+        both: a1 > AUDIBLE && a2 > AUDIBLE,
+      });
     }
 
     const both = a1 > AUDIBLE && a2 > AUDIBLE;
@@ -460,6 +487,11 @@ export async function render(root, _p, app) {
     const r = transitionScore(cur.samples, { weights: W, phrase: { offsetBeats, entryBeat: cur.entryBeat }, harmony: cur.keys });
     const t = { ...r, from: cur.from, to, sync: cur.sync, startSec: cur.startSec, endSec: nowSec(), keys: cur.keys };
     session.transitions.push(t);
+    if (session.crowd) {
+      const dFrom = engine.deck(cur.from);
+      const dTo = engine.deck(cur.from === 1 ? 2 : 1);
+      crowdTransition(session.crowd, { t: nowSec(), score: r.score, bpmFrom: dFrom.bpm, bpmTo: dTo.bpm });
+    }
     if (r.parts.frase) mark('frase', 'frase fora do lugar');
     if (r.parts.harmonia) mark('harmonia', `tons que brigam (${cur.keys.from} × ${cur.keys.to})`);
     listBox.prepend(
@@ -478,7 +510,7 @@ export async function render(root, _p, app) {
     );
   }
 
-  function endSession() {
+  async function endSession() {
     if (!session) return;
     if (session.current) closeTransition(null);
     const n = session.transitions.length;
@@ -523,10 +555,29 @@ export async function render(root, _p, app) {
           )
         : null,
     );
-    const report = n || session.events.length ? sessionReport({ durationSec: sum.durationSec, transitions: session.transitions, events: session.events, challenge: ch }) : null;
+    const rec = session.recording ? await engine.stopRecording() : null;
+    let player = null;
+    let onSeek = null;
+    if (rec && rec.size) {
+      const recUrl = URL.createObjectURL(rec);
+      const audio = h('audio', { controls: true, src: recUrl, style: { width: '100%' } });
+      const offset = (engine.recStartedAt - session.start) / 1000;
+      onSeek = (sec) => {
+        audio.currentTime = Math.max(0, sec - offset);
+        audio.play();
+      };
+      player = h(
+        'div',
+        { class: 'card' },
+        h('h3', {}, 'Gravação da sessão'),
+        audio,
+        h('p', { class: 'small' }, h('a', { href: recUrl, download: `sessao-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.webm` }, 'Baixar a gravação'), ' · Clique num erro ou numa transição da linha do tempo para ouvir o trecho. A gravação não sai deste computador.'),
+      );
+    }
+    const report = n || session.events.length ? sessionReport({ durationSec: sum.durationSec, transitions: session.transitions, events: session.events, challenge: ch, onSeek, crowd: session.crowd ? { path: session.crowdPath, final: session.crowd.v, log: session.crowd.log } : null }) : null;
     session = null;
     renderSession();
-    sessionBox.prepend(...[summaryCard, report].filter(Boolean));
+    sessionBox.prepend(...[summaryCard, player, report].filter(Boolean));
     refreshRanking();
   }
 
@@ -555,4 +606,16 @@ export async function render(root, _p, app) {
     app.practiceActive = false;
     session = null;
   };
+}
+
+function crowdMeter(crowd) {
+  const v = Math.round(crowd.v);
+  const last = crowd.log[crowd.log.length - 1];
+  return h(
+    'div',
+    { class: 'crowd' },
+    h('div', { class: 'row', style: { alignItems: 'center' } }, h('strong', {}, `Pista virtual: ${v} (${crowdLabel(v)})`), last ? h('span', { class: 'muted small' }, `último: ${last.delta > 0 ? '+' : ''}${last.delta} ${last.motivo}`) : null),
+    h('div', { class: 'meter crowd-meter' }, h('span', { style: { width: `${v}%` } })),
+    h('details', { class: 'small' }, h('summary', {}, 'Como a pista virtual funciona'), h('p', { class: 'muted' }, 'É uma mecânica de jogo com regras explícitas, não uma leitura de público de verdade.'), h('ul', {}, REGRAS.map((r) => h('li', {}, r)))),
+  );
 }

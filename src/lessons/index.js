@@ -11,8 +11,8 @@ export const CURRICULUM = [
   { id: '07-pads', n: 7, titulo: 'Performance pads', file: 'content/lessons/07-pads.md', treino: 'hotcue-no-tempo', meta: 70 },
   { id: '08-harmonica', n: 8, titulo: 'Mixagem harmônica', file: 'content/lessons/08-harmonica.md', treino: 'combina-ou-briga', meta: 70 },
   { id: '09-set', n: 9, titulo: 'Montagem de set', file: 'content/lessons/09-set.md', treino: 'monte-a-ordem', meta: 70 },
-  { id: '10-gravar', n: 10, titulo: 'Gravar e avaliar', file: null },
-  { id: '11-pista', n: 11, titulo: 'Tocar para pessoas', file: null },
+  { id: '10-gravar', n: 10, titulo: 'Gravar e avaliar', file: 'content/lessons/10-gravar.md', treino: null, meta: null },
+  { id: '11-pista', n: 11, titulo: 'Tocar para pessoas', file: 'content/lessons/11-pista.md', treino: null, meta: null },
 ];
 
 export const LESSONS = CURRICULUM.filter((l) => l.file);

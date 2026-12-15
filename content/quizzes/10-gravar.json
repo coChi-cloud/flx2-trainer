@@ -1,0 +1,10 @@
+{
+  "aula": "10-gravar",
+  "perguntas": [
+    { "p": "Por que gravar as suas mixagens?", "opcoes": ["Para postar todas", "Porque erros curtos passam batido enquanto você toca e aparecem quando você ouve depois", "Porque o rekordbox exige", "Para melhorar o volume"], "certa": 1, "explica": "Ouvindo com calma, você percebe o que a atenção dividida não deixa." },
+    { "p": "No relatório do modo livre, o que acontece ao clicar num erro?", "opcoes": ["Apaga o erro", "Toca o trecho da gravação daquele momento", "Muda a nota", "Abre o rekordbox"], "certa": 1, "explica": "Com a gravação ligada, cada erro da linha do tempo toca o trecho." },
+    { "p": "Quantos erros corrigir de cada vez?", "opcoes": ["Todos de uma vez", "Um por vez", "Nenhum", "Só os do fim"], "certa": 1, "explica": "Focar num erro por semana funciona melhor que tentar arrumar tudo." },
+    { "p": "Onde os graves somados costumam aparecer mais?", "opcoes": ["No fone", "Nas caixas", "No celular", "Em nenhum lugar"], "certa": 1, "explica": "Caixas mostram melhor o grave. Ouça nas duas." },
+    { "p": "A gravação do modo livre…", "opcoes": ["Vai para a internet", "Fica só no seu computador", "Fica no rekordbox", "É apagada na hora"], "certa": 1, "explica": "O app não tem servidor: a gravação fica no navegador e você pode baixar." }
+  ]
+}
