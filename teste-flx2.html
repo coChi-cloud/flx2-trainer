@@ -151,8 +151,8 @@
       <p class="muted small">Também teste os knobs de volume do master e do fone (nas laterais): o bipe deve ficar mais alto e mais baixo.</p>
     </section>
     <section class="card">
-      <h3 style="margin-top:0">LEDs (experimental)</h3>
-      <p class="muted small">Manda mensagens de MIDI para acender os botões e pads, um de cada vez. A lista oficial confirma poucas mensagens de LED, então alguns podem não acender mesmo com a FLX2 boa. Use só como curiosidade.</p>
+      <h3 style="margin-top:0">LEDs</h3>
+      <p class="muted small">Manda mensagens de MIDI para acender os botões e pads, um de cada vez. Pela lista oficial, os botões e pads acendem com a mesma nota que mandam (velocidade 127 acende, 0 apaga), e os LEDs "track load" ficam no canal 16.</p>
       <button id="leds">Testar LEDs</button>
       <p id="ledinfo" class="small muted"></p>
       <h3>Observações</h3>
@@ -165,8 +165,8 @@
 <script>
 'use strict';
 // ------------------------------------------------------------------
-// Controles esperados. Canais de 1 a 16. conf: oficial | provavel | convencao
-// (oficial = lista oficial de MIDI da AlphaTheta; os demais precisam ser confirmados)
+// Controles esperados. Canais de 1 a 16. Todos conferidos na lista oficial de MIDI da AlphaTheta
+// (DDJ-FLX2 List of MIDI Messages, E1) em 15/12/2026.
 // ------------------------------------------------------------------
 const PAD_MODES = [
   { id: 'hotcue', nome: 'Hot Cue', base: 0 },
@@ -181,30 +181,32 @@ for (const n of [1, 2]) {
   const col = `deck${n}`, ch = n, pc = n === 1 ? 8 : 10, psc = n === 1 ? 9 : 11;
   add({ id: `d${n}.play`, col, group: 'Transporte', nome: 'PLAY/PAUSE', kind: 'button', expect: { t: 'note', ch, d1: 11 }, conf: 'oficial' });
   add({ id: `d${n}.cue`, col, group: 'Transporte', nome: 'CUE', kind: 'button', expect: { t: 'note', ch, d1: 12 }, conf: 'oficial' });
-  add({ id: `d${n}.sync`, col, group: 'Transporte', nome: 'BEAT SYNC', kind: 'button', expect: { t: 'note', ch, d1: 88 }, conf: 'provavel' });
-  add({ id: `d${n}.shift`, col, group: 'Transporte', nome: 'SHIFT', kind: 'shift', deck: n, expect: { t: 'note', ch, d1: 63 }, conf: 'convencao',
+  add({ id: `d${n}.sync`, col, group: 'Transporte', nome: 'BEAT SYNC', kind: 'button', expect: { t: 'note', ch, d1: 88 }, conf: 'oficial' });
+  add({ id: `d${n}.shift`, col, group: 'Transporte', nome: 'SHIFT', kind: 'shift', deck: n, expect: { t: 'note', ch, d1: 63 }, conf: 'oficial',
     dica: 'Pode não mandar mensagem própria: passa também quando SHIFT + PLAY, SHIFT + CUE ou SHIFT + pad funcionam.' });
-  add({ id: `d${n}.tempo`, col, group: 'Tempo e jog', nome: 'TEMPO slider', kind: 'fader', expect: { t: 'cc14', ch, d1: 0, lsb: 32 }, conf: 'convencao' });
-  add({ id: `d${n}.jog`, col, group: 'Tempo e jog', nome: 'Jog wheel', kind: 'jog', expect: [{ t: 'rel', ch, d1: 34, label: 'por cima' }, { t: 'rel', ch, d1: 33, label: 'pela borda' }], conf: 'provavel',
+  add({ id: `d${n}.tempo`, col, group: 'Tempo e jog', nome: 'TEMPO slider', kind: 'fader', expect: { t: 'cc14', ch, d1: 0, lsb: 32 }, conf: 'oficial' });
+  add({ id: `d${n}.jog`, col, group: 'Tempo e jog', nome: 'Jog wheel', kind: 'jog', expect: [{ t: 'rel', ch, d1: 34, label: 'por cima' }, { t: 'rel', ch, d1: 33, label: 'pela borda' }, { t: 'rel', ch, d1: 35, label: 'por cima (Vinyl desligado)' }], conf: 'oficial',
     dica: 'Gire para os dois lados, por cima e pela borda.' });
-  for (let i = 1; i <= 8; i++) add({ id: `d${n}.pad${i}`, col, group: 'Pads (modo Hot Cue)', nome: `Pad ${i}`, kind: 'pad', expect: { t: 'note', ch: pc, d1: i - 1 }, conf: 'provavel' });
-  for (const m of PAD_MODES) add({ id: `d${n}.mode.${m.id}`, col, group: 'Modos dos pads (SHIFT + BEAT SYNC, depois pads 1–4)', nome: m.nome, kind: 'mode', expect: { t: 'noteRange', ch: pc, from: m.base, to: m.base + 7 }, conf: 'provavel',
+  for (let i = 1; i <= 8; i++) add({ id: `d${n}.pad${i}`, col, group: 'Pads (modo Hot Cue)', nome: `Pad ${i}`, kind: 'pad', expect: { t: 'note', ch: pc, d1: i - 1 }, conf: 'oficial' });
+  for (const m of PAD_MODES) add({ id: `d${n}.mode.${m.id}`, col, group: 'Modos dos pads (SHIFT + BEAT SYNC, depois pads 1–4)', nome: m.nome, kind: 'mode', expect: { t: 'noteRange', ch: pc, from: m.base, to: m.base + 7 }, conf: 'oficial',
     dica: `Troque para o modo ${m.nome} e aperte qualquer pad.` });
   add({ id: `d${n}.shiftplay`, col, group: 'Combinações com SHIFT', nome: 'SHIFT + PLAY', kind: 'button', expect: { t: 'note', ch, d1: 71 }, conf: 'oficial' });
   add({ id: `d${n}.shiftcue`, col, group: 'Combinações com SHIFT', nome: 'SHIFT + CUE', kind: 'button', expect: { t: 'note', ch, d1: 72 }, conf: 'oficial' });
-  add({ id: `d${n}.shiftpad`, col, group: 'Combinações com SHIFT', nome: 'SHIFT + qualquer pad', kind: 'any', expect: { t: 'noteAnyCh', ch: psc }, conf: 'provavel' });
+  add({ id: `d${n}.shiftpad`, col, group: 'Combinações com SHIFT', nome: 'SHIFT + qualquer pad', kind: 'any', expect: { t: 'noteAnyCh', ch: psc }, conf: 'oficial' });
 }
-add({ id: 'm.mastercue', col: 'mixer', group: 'Geral', nome: 'MASTER CUE', kind: 'button', expect: { t: 'note', ch: 7, d1: 99 }, conf: 'provavel' });
-add({ id: 'm.smartfader', col: 'mixer', group: 'Geral', nome: 'SMART FADER', kind: 'button', expect: { t: 'note', ch: 7, d1: 1 }, conf: 'convencao' });
-add({ id: 'm.crossfader', col: 'mixer', group: 'Geral', nome: 'Crossfader', kind: 'fader', expect: { t: 'cc14', ch: 7, d1: 31, lsb: 63 }, conf: 'provavel' });
+add({ id: 'm.mastercue', col: 'mixer', group: 'Geral', nome: 'MASTER CUE', kind: 'button', expect: { t: 'note', ch: 7, d1: 99 }, conf: 'oficial' });
+add({ id: 'm.smartfader', col: 'mixer', group: 'Geral', nome: 'SMART FADER', kind: 'button', expect: { t: 'note', ch: 7, d1: 1 }, conf: 'oficial' });
+add({ id: 'm.crossfader', col: 'mixer', group: 'Geral', nome: 'Crossfader', kind: 'fader', expect: { t: 'cc14', ch: 7, d1: 31, lsb: 63 }, conf: 'oficial' });
+add({ id: 'm.masterlevel', col: 'mixer', group: 'Geral', nome: 'MASTER LEVEL (lateral)', kind: 'knob', expect: { t: 'cc14', ch: 7, d1: 8, lsb: 40 }, conf: 'oficial' });
+add({ id: 'm.phoneslevel', col: 'mixer', group: 'Geral', nome: 'HEADPHONES LEVEL (lateral)', kind: 'knob', expect: { t: 'cc14', ch: 7, d1: 13, lsb: 45 }, conf: 'oficial' });
 for (const n of [1, 2]) {
   const g = `Canal ${n}`;
-  add({ id: `c${n}.hi`, col: 'mixer', group: g, nome: `EQ HI ${n}`, kind: 'knob', expect: { t: 'cc14', ch: n, d1: 7, lsb: 39 }, conf: 'provavel' });
-  add({ id: `c${n}.mid`, col: 'mixer', group: g, nome: `EQ MID ${n}`, kind: 'knob', expect: { t: 'cc14', ch: n, d1: 11, lsb: 43 }, conf: 'provavel' });
-  add({ id: `c${n}.low`, col: 'mixer', group: g, nome: `EQ LOW ${n}`, kind: 'knob', expect: { t: 'cc14', ch: n, d1: 15, lsb: 47 }, conf: 'provavel' });
-  add({ id: `c${n}.cfx`, col: 'mixer', group: g, nome: `CFX ${n}`, kind: 'knob', expect: { t: 'cc14', ch: 7, d1: 22 + n, lsb: 54 + n }, conf: 'convencao' });
-  add({ id: `c${n}.cue`, col: 'mixer', group: g, nome: `CUE de fone ${n}`, kind: 'button', expect: { t: 'note', ch: n, d1: 84 }, conf: 'provavel' });
-  add({ id: `c${n}.fader`, col: 'mixer', group: g, nome: `Fader do canal ${n}`, kind: 'fader', expect: { t: 'cc14', ch: n, d1: 19, lsb: 51 }, conf: 'provavel' });
+  add({ id: `c${n}.hi`, col: 'mixer', group: g, nome: `EQ HI ${n}`, kind: 'knob', expect: { t: 'cc14', ch: n, d1: 7, lsb: 39 }, conf: 'oficial' });
+  add({ id: `c${n}.mid`, col: 'mixer', group: g, nome: `EQ MID ${n}`, kind: 'knob', expect: { t: 'cc14', ch: n, d1: 11, lsb: 43 }, conf: 'oficial' });
+  add({ id: `c${n}.low`, col: 'mixer', group: g, nome: `EQ LOW ${n}`, kind: 'knob', expect: { t: 'cc14', ch: n, d1: 15, lsb: 47 }, conf: 'oficial' });
+  add({ id: `c${n}.cfx`, col: 'mixer', group: g, nome: `CFX ${n}`, kind: 'knob', expect: { t: 'cc14', ch: 7, d1: 22 + n, lsb: 54 + n }, conf: 'oficial' });
+  add({ id: `c${n}.cue`, col: 'mixer', group: g, nome: `CUE de fone ${n}`, kind: 'button', expect: { t: 'note', ch: n, d1: 84 }, conf: 'oficial' });
+  add({ id: `c${n}.fader`, col: 'mixer', group: g, nome: `Fader do canal ${n}`, kind: 'fader', expect: { t: 'cc14', ch: n, d1: 19, lsb: 51 }, conf: 'oficial' });
 }
 // Mensagens conhecidas que não são controles ("fader start")
 const IGNORE = new Set(['note:1:102', 'note:2:102', 'note:1:93', 'note:2:93', 'note:1:82', 'note:2:82']);

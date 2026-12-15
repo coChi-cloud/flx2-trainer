@@ -87,6 +87,12 @@ async function route() {
   closeOverlay();
 
   const main = document.getElementById('view');
+  if (!main._safeAppend) {
+    // as telas montam listas com itens opcionais: null/undefined/false não viram texto
+    const nativeAppend = main.append.bind(main);
+    main.append = (...nodes) => nativeAppend(...nodes.filter((n) => n !== null && n !== undefined && n !== false));
+    main._safeAppend = true;
+  }
   clear(main);
   document.querySelectorAll('.mainnav a').forEach((a) => a.classList.toggle('active', match && a.getAttribute('href') === `#/${match.r.nav}`));
   if (!match) {

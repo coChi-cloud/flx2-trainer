@@ -53,3 +53,16 @@ Roteiro curto para rodar com o hardware. Anote o que falhar. Para cada falha, co
 - [ ] A aba Actions mostra o workflow verde.
 - [ ] O app abre em `https://SEU_USUARIO.github.io/flx2-trainer/` e a versão aparece no rodapé.
 - [ ] Fazer qualquer commit pequeno, esperar o deploy e reabrir o app: deve aparecer **"Nova versão disponível — atualizar"**.
+
+## 9. FLX2 virtual x FLX2 real (5 min)
+
+Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver diferente (ou ajuste em "Ajustar layout" e exporte o JSON).
+
+- [ ] **Proporção e posições**: jog em cima; SHIFT, CUE e PLAY à esquerda; pads embaixo do jog; BEAT SYNC acima dos pads, à direita; TEMPO na ponta direita de cada deck (também no deck 2).
+- [ ] **Mixer**: HI, MID, LOW e CFX de cima para baixo; MASTER CUE e os CUE de fone 1 e 2 no centro; SMART FADER entre os faders; crossfader embaixo.
+- [ ] **Cores e acabamento** (⚠ não estão no manual): corpo preto, jog com borda texturizada, pads quadrados escuros, LEDs laranja. Anote a cor real dos LEDs dos pads e dos botões.
+- [ ] **Lateral esquerda**: saída MASTER com o knob MASTER LEVEL e saída de fone com o HEADPHONES LEVEL, nessa ordem de cima para baixo.
+- [ ] **Jog**: girar por cima e pela borda acende o jog na virtual; com a música parada, por cima procura um ponto; SHIFT + por cima avança rápido.
+- [ ] **MASTER LEVEL**: girar muda o volume no app. Se o volume cair "demais" (o hardware também atenua), anote: o app deixa de aplicar.
+- [ ] **Modo dos pads**: SHIFT + BEAT SYNC faz os pads 1–4 piscarem na virtual; apertar o pad 2 deixa "PAD FX" laranja. Na real, anote como a FLX2 mostra o modo.
+- [ ] **Testador** (`teste-flx2.html`): agora com MASTER LEVEL e HEADPHONES LEVEL; todos os itens devem bater com "oficial".

@@ -23,7 +23,19 @@ export async function initInput() {
     if (log.length > LOG_MAX) log.shift();
     bus.emit('midi-raw', { data, timeStamp, decoded });
     for (const ev of events) {
-      if (ev.padMode && ev.action === 'press') padModeByDeck[ev.control.startsWith('deck1') ? 1 : 2] = ev.padMode;
+      const deckN = ev.control.startsWith('deck1') ? 1 : 2;
+      // escolha do modo dos pads (SHIFT + BEAT SYNC, depois pads 1–4): a FLX2 manda uma nota no canal do deck
+      if (ev.selectMode) {
+        if (ev.action === 'press') {
+          padModeByDeck[deckN] = ev.selectMode;
+          bus.emit('padmode', { deck: deckN, mode: ev.selectMode, source: 'midi' });
+        }
+        continue;
+      }
+      if (ev.padMode && ev.action === 'press' && padModeByDeck[deckN] !== ev.padMode) {
+        padModeByDeck[deckN] = ev.padMode;
+        bus.emit('padmode', { deck: deckN, mode: ev.padMode, source: 'midi' });
+      }
       emitControl({ ...ev, source: 'midi', t: timeStamp || performance.now() });
     }
   });

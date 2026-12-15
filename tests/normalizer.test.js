@@ -91,3 +91,44 @@ test('entrada aprendida substitui a do mapa e respeita invert', () => {
 test('toHex', () => {
   assert.equal(toHex([0x90, 11, 127]), '90 0B 7F');
 });
+
+test('lista oficial: jog por cima (Vinyl on/off), SHIFT + topo, borda e toque', async () => {
+  const map = JSON.parse(readFileSync(new URL('../src/midi/flx2-map.json', import.meta.url), 'utf8'));
+  const n = createNormalizer(map);
+  const top = n.handle([0xb0, 34, 0x41]).events[0];
+  assert.equal(top.control, 'deck1.jog');
+  assert.equal(top.variant, 'topo');
+  assert.equal(top.delta, 1);
+  assert.equal(n.handle([0xb1, 35, 0x3f]).events[0].variant, 'topo');
+  const search = n.handle([0xb0, 41, 0x43]).events[0];
+  assert.equal(search.shift, true);
+  assert.equal(search.variant, 'topo');
+  assert.equal(n.handle([0xb1, 33, 0x40 - 3]).events[0].variant, 'borda');
+  const touch = n.handle([0x90, 54, 0x7f]).events[0];
+  assert.equal(touch.action, 'press');
+  assert.equal(touch.variant, 'toque');
+});
+
+test('lista oficial: escolha do modo dos pads e SHIFT + BEAT SYNC', () => {
+  const map = JSON.parse(readFileSync(new URL('../src/midi/flx2-map.json', import.meta.url), 'utf8'));
+  const n = createNormalizer(map);
+  assert.deepEqual(
+    [0, 5, 1, 3].map((d1) => n.handle([0x91, d1, 0x7f]).events[0].selectMode),
+    ['hotcue', 'padfx', 'beatloop', 'sampler'],
+  );
+  const ss = n.handle([0x90, 92, 0x7f]).events[0];
+  assert.equal(ss.control, 'deck1.sync');
+  assert.equal(ss.shift, true);
+  assert.equal(n.handle([0x90, 42, 0x7f]).decoded.ignored, true);
+});
+
+test('lista oficial: MASTER LEVEL e HEADPHONES LEVEL (canal 7, 14 bits)', () => {
+  const map = JSON.parse(readFileSync(new URL('../src/midi/flx2-map.json', import.meta.url), 'utf8'));
+  const n = createNormalizer(map);
+  n.handle([0xb6, 8, 0x7f]);
+  const ev = n.handle([0xb6, 40, 0x7f]).events[0];
+  assert.equal(ev.control, 'master.level');
+  assert.equal(ev.value, 1);
+  assert.equal(n.handle([0xb6, 13, 0]).events[0].control, 'phones.level');
+  for (const e of n.entries) assert.equal(e.conf, 'oficial', `${e.control} sem confirmação`);
+});

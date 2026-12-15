@@ -86,6 +86,8 @@ export function createNormalizer(map, overrides = {}) {
     decoded.control = e.control;
     const common = { control: e.control, shift: !!e.shift };
     if (e.padMode) common.padMode = e.padMode;
+    if (e.mode) common.selectMode = e.mode;
+    if (e.variant) common.variant = e.variant;
 
     if (part === 'note') {
       return { events: [{ ...common, action: velocity > 0 ? 'press' : 'release' }], decoded };
@@ -93,7 +95,7 @@ export function createNormalizer(map, overrides = {}) {
     if (part === 'rel') {
       const delta = d2 - 64;
       if (delta === 0) return { events: [], decoded };
-      return { events: [{ ...common, action: 'delta', delta, variant: e.variant }], decoded };
+      return { events: [{ ...common, action: 'delta', delta }], decoded };
     }
     let value;
     if (part === 'cc') value = d2 / 127;

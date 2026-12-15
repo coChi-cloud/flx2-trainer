@@ -20,12 +20,14 @@ A controladora tem três áreas:
 
 ## Onde fica na FLX2
 
-- **Laterais**: saída **MASTER** (mini jack) com o volume do master, e saída de **fone** com o volume do fone.
+- **Lateral esquerda**: saída **MASTER** (mini jack) com o knob **MASTER LEVEL**, e saída de **fone** com o knob **HEADPHONES LEVEL**.
 - **Traseira**: porta **USB-C** (energia e dados num cabo só).
-- **Cada deck**: jog wheel, performance pads (8), SHIFT, CUE, PLAY/PAUSE, BEAT SYNC e TEMPO.
-- **Mixer**: MASTER CUE, EQ (HI, MID, LOW), CFX, CUE de fone, faders de canal, SMART FADER e crossfader.
+- **Cada deck**: o **jog wheel** ocupa a metade de cima. Embaixo dele, à esquerda, ficam o **SHIFT**, o **CUE** e o **PLAY/PAUSE** (um embaixo do outro). No meio, os **8 performance pads** em duas fileiras de 4, com o **BEAT SYNC** acima deles, à direita. Na ponta direita do deck fica o **TEMPO** (com o "−" em cima e o "+" embaixo). Os dois decks são iguais: no deck 2 o TEMPO também fica à direita, na beirada da controladora.
+- **Mixer**: de cima para baixo, em cada canal, **HI**, **MID**, **LOW** e **CFX**. No centro, o **MASTER CUE** e os dois **CUE de fone** (1 e 2). Embaixo, os **faders de canal**, o **SMART FADER** entre eles e o **crossfader** na beirada.
 
-> ⚠ A posição exata de cada controle na FLX2 virtual é aproximada. Se algo estiver em outro lugar na sua unidade, ajuste em Controladora → Ajustar layout.
+O jog tem duas partes: o **topo** (sensível ao toque) e a **borda**. Pela borda você empurra ou segura a música; por cima, com a música parada, você procura um ponto. Com a música tocando, girar por cima faz scratch no rekordbox (modo Vinyl, que vem ligado).
+
+> A FLX2 virtual segue o desenho "Top panel" do manual. As cores e o acabamento não estão no manual: se algo parecer diferente da sua unidade, ajuste em Controladora → Ajustar layout.
 
 ## Passo a passo
 

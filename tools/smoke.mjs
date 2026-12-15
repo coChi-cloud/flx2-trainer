@@ -33,12 +33,14 @@ for (const r of routes) {
       text: (v?.innerText || '').trim().length,
       buttons: v ? v.querySelectorAll('button, a.btn, select').length : 0,
       notFound: /Página não encontrada/.test(v?.innerText || ''),
+      junk: /(^|\s)(null|undefined|NaN|\[object Object\])(\s|$)/m.test(v?.innerText || ''),
       start: [...(v?.querySelectorAll('button') || [])].some((b) => /Começar|Iniciar|Responder|Gerar|Carregar|Importar|Conectar/i.test(b.textContent)),
     };
   });
   const problems = [...errs];
   if (info.notFound) problems.push('rota não existe');
   else if (info.text < 40) problems.push(`tela quase vazia (${info.text} caracteres)`);
+  if (info.junk) problems.push('texto "null/undefined/NaN" na tela');
   if (r.kind === 'treino' && !info.start) problems.push('treino sem botão para começar');
   if (r.kind !== 'tela' && info.buttons === 0) problems.push('sem nenhum controle na tela');
   // rotas opcionais que ainda não existem não são falha

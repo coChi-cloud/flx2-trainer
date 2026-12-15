@@ -17,6 +17,8 @@ const WIZARD_ORDER = [
   'crossfader',
   ...['hi', 'mid', 'low', 'cfx', 'cue', 'fader'].map((p) => `ch2.${p}`),
   ...['play', 'cue', 'sync', 'shift', 'tempo', 'jog', 'pad1'].map((p) => `deck2.${p}`),
+  'master.level',
+  'phones.level',
 ];
 
 function instructionFor(c) {

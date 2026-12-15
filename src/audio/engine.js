@@ -95,6 +95,13 @@ export class AudioEngine {
     return d.faderValue * d.faderValue * this.xfGain(n);
   }
 
+  // MASTER LEVEL da lateral da FLX2 (0..1). ⚠ Se o hardware também atenuar a saída, o efeito soma.
+  setMasterLevel(v) {
+    if (!this.ready) return;
+    const g = 0.9 * Math.pow(Math.min(1, Math.max(0, v)), 2);
+    this.master.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02);
+  }
+
   masterPeakDb() {
     if (!this.ctx) return -100;
     this.masterAnalyser.getFloatTimeDomainData(this.masterBuf);

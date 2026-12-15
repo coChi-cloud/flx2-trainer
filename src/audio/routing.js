@@ -24,6 +24,20 @@ export function disableRouting() {
   onSyncPress = null;
 }
 
+// Na FLX2 real, girar o jog por cima com a música tocando faz scratch (modo Vinyl, padrão do
+// rekordbox). O app não simula o scratch: trata como empurrão, mas avisa uma vez por sessão.
+let topHinted = false;
+function topHint() {
+  if (topHinted) return;
+  topHinted = true;
+  toast('Dica: na FLX2 real, girar o jog por cima com a música tocando faz scratch. Para acertar a fase, gire pela borda.', 'info');
+}
+
+// MASTER LEVEL (lateral) vale sempre, mesmo nos treinos que bloqueiam o mixer.
+bus.on('control', (ev) => {
+  if (ev.control === 'master.level' && ev.action === 'change' && engine.ready) engine.setMasterLevel(ev.value);
+});
+
 function isBlocked(id) {
   return blocked.some((p) => id.startsWith(p));
 }
@@ -47,6 +61,7 @@ export function applyCurrentState() {
       d.setTempoValue(valueOf(`deck${n}.tempo`), { range: s.tempoRange, downIsFaster: s.tempoDownIsFaster });
   }
   if (!isBlocked('crossfader')) engine.setCrossfader(valueOf('crossfader'), s.crossfaderCurve);
+  engine.setMasterLevel(valueOf('master.level'));
 }
 
 bus.on('control', (ev) => {
@@ -73,7 +88,13 @@ bus.on('control', (ev) => {
   else if (part === 'cue' && ev.action === 'press' && !ev.shift) d.cuePress();
   else if (part === 'cue' && ev.action === 'release') d.cueRelease();
   else if (part === 'tempo' && ev.action === 'change') d.setTempoValue(ev.value, { range: s.tempoRange, downIsFaster: s.tempoDownIsFaster });
-  else if (part === 'jog' && ev.action === 'delta') d.jog(ev.delta);
+  else if (part === 'jog' && ev.action === 'delta') {
+    if (ev.variant === 'topo' && ev.shift) d.search(ev.delta);
+    else {
+      if (ev.variant === 'topo' && d.playing) topHint();
+      d.jog(ev.delta);
+    }
+  }
   else if (part === 'sync' && ev.action === 'press' && !ev.shift) {
     if (onSyncPress) onSyncPress(n);
     else if (d.syncOn) {

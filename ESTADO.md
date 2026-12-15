@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Estrutura, roteamento, layout escuro | Pronto |
 | 2 | Conexão MIDI (permissão, porta, reconexão, erros em PT) | Pronto. Testado só com MIDI simulado |
-| 3 | FLX2 virtual completa, espelhamento, troca automática de modo | Pronto. Posições aproximadas (ver abaixo) |
+| 3 | FLX2 virtual completa, espelhamento, troca automática de modo | Pronto. Layout do desenho oficial do manual |
 | 4 | Monitor MIDI + MIDI Learn | Pronto, como "Assistente de mapeamento" (passa por todos os controles) |
 | 5 | Motor de áudio (2 decks) + gerador de faixas | Pronto |
 | 6 | Treino Onde fica? (3 níveis) | Pronto. Verificado ponta a ponta no modo simulado |
@@ -40,6 +40,16 @@ Decisões do bloco 1:
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
 
+### Push 2: FLX2 virtual com a cara da real + mapa MIDI oficial
+
+- **Fontes**: consegui baixar o manual (DRI1917A) e a lista oficial de MIDI. As posições vêm do desenho "Top panel" do manual, medido sobre uma grade; a proporção do desenho bate com as medidas oficiais (383,2 × 208 mm). Ficaram em `referencias/` (fora do git).
+- **O que mudou de lugar** em relação ao layout antigo: o TEMPO fica à **direita** de cada deck (não na beirada esquerda); SHIFT fica acima do CUE, à esquerda; BEAT SYNC fica acima dos pads, à direita; os pads ficam embaixo do jog, ao lado de CUE e PLAY; no mixer, os CUE de fone ficam no centro (botões "1" e "2"), não embaixo de cada coluna.
+- **Novos controles**: MASTER LEVEL e HEADPHONES LEVEL (lateral esquerda). O MASTER LEVEL controla o volume do app (⚠ se o hardware também atenuar a saída, o efeito soma; conferir).
+- **Jog com topo e borda**: na virtual, arrastar no meio = topo (com toque), arrastar na borda ou usar a roda do mouse = borda. SHIFT + topo = search.
+- **Modo dos pads**: aparece no rótulo impresso acima do pad que escolhe o modo (HOT CUE, PAD FX, LOOP, SAMPLER) e os pads 1–4 piscam durante a escolha. ⚠ Na real, conferir como a FLX2 mostra o modo.
+- **Decisão**: corrigi o mapa MIDI neste mesmo push (não estava na lista da noite), porque a lista oficial apareceu junto com o manual e corrigia valores marcados como "convenção".
+- **Bug achado**: a tela inicial mostrava "null" embaixo dos cartões. As telas agora ignoram itens vazios, e o smoke test procura "null/undefined/NaN" na tela.
+
 ### Push 1: correção da Transição guiada + smoke test
 
 - **Bug**: abrindo a Transição guiada direto (sem outro treino antes), o mount chamava `values()`, que lia `engine.deck(1).faderValue` antes de os decks existirem. Agora `values()` usa a posição dos controles (`valueOf`) enquanto o motor de áudio não começou.
@@ -48,21 +58,22 @@ Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho est
 - Decisão: o Playwright **não** entra no `package.json` nem no CI (o projeto continua com zero dependências). Os scripts tentam `import('playwright')` e aceitam `PLAYWRIGHT_MODULE`/`CHROME_PATH`.
 - `window.__flx2.controlValue(id)` foi adicionado para os scripts lerem a posição de um controle.
 
-## Mapa MIDI: o que é confirmado e o que não é
+## Mapa MIDI: conferido na lista oficial
 
-A lista oficial (`DDJ-FLX2_MIDI_Message_List_E1.pdf`) só pôde ser lida em partes. Cada entrada de `src/midi/flx2-map.json` tem o campo `conf`:
+A lista oficial (`DDJ-FLX2 List of MIDI Messages`, E1) foi lida inteira em 15/12/2026 (cópia local em `referencias/`, fora do git). **Todas as entradas de `src/midi/flx2-map.json` agora são `oficial`.** O que a lista trouxe de novo:
 
-- **oficial**: PLAY (note 11, SHIFT 71) e CUE (note 12, SHIFT 72) nos canais 1/2.
-- **provavel**: pads (canais 8–11; bases 0/16/96/48 para Hot Cue/Pad FX/Beat Loop/Sampler), BEAT SYNC (88), EQ HI/MID/LOW (CC 7/11/15 + LSB), fader de canal (CC 19/51), CUE de fone (84), crossfader (canal 7, CC 31/63), MASTER CUE (canal 7, note 99), jog pela borda (CC 33).
-- **convencao** (padrão de outras Pioneer, precisa confirmar): SHIFT (63), TEMPO (CC 0/32), jog por cima (CC 34), CFX (canal 7, CC 23/55 e 24/56), SMART FADER (canal 7, note 1).
+- **Jog**: por cima manda CC 34 (modo Vinyl ligado, o padrão) ou CC 35 (Vinyl desligado); SHIFT + por cima manda CC 41 (search); pela borda, CC 33. O topo é sensível ao toque: nota 54 (SHIFT: nota 103).
+- **TEMPO**: CC 0/32; 0 = lado "−" (em cima), 127 = lado "+" (embaixo).
+- **SHIFT + BEAT SYNC**: nota 92 (liga a escolha do modo). Durante a escolha, os pads 1–4 mandam notas 0, 5, 1 e 3 no canal do deck. BEAT SYNC segurado 1 s manda a nota 42 (ignorada).
+- **SHIFT + CUE de fone** (nota 8), **SHIFT + MASTER CUE** (canal 7, nota 0), **SHIFT + SMART FADER** (canal 7, nota 9).
+- **MASTER LEVEL** (canal 7, CC 8/40) e **HEADPHONES LEVEL** (canal 7, CC 13/45), na lateral esquerda: agora são controles do app.
+- **LEDs (MIDI-OUT)**: os botões e pads acendem com a mesma nota que mandam (0x7F acende, 0x00 apaga); "track load" no canal 16, notas 0 e 1; modo Vinyl pela nota 23 no canal do deck. Usado no push da Fase 3.
 
-O **Assistente de mapeamento** (Controladora) confere tudo com a FLX2 real e salva as correções no navegador. Para deixar permanente: exporte o mapa e atualize `flx2-map.json`. Com o PDF em `referencias/`, confira também direto na lista.
-
-A direção do TEMPO (qual ponta manda 0) também é detectada pelo assistente (campo `invert`).
+O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da sua unidade.
 
 ## Desvios do SPEC (decisões tomadas)
 
-- **Layout da FLX2 virtual é aproximado.** O manual lista as partes, mas não as posições. Por isso existe "Controladora → Ajustar layout" (arrastar e exportar JSON). Com a FLX2 na mão, ajuste e traga o JSON para `src/controls.js`.
+- **Layout da FLX2 virtual segue o desenho "Top panel" do manual** (página 12), medido sobre uma grade. Cores e acabamento não estão no manual (⚠). "Controladora → Ajustar layout" continua disponível; ajustes salvos com o layout antigo são ignorados (campo `_v`).
 - **Seleção do modo dos pads**: na FLX2 virtual, SHIFT + BEAT SYNC e depois os pads 1–4 trocam o modo, como no hardware. Na FLX2 real, o modo é deduzido pela faixa de notas que os pads mandam.
 - **Pads no app**: Hot Cue e Beat Loop funcionam no motor de áudio. Pad FX e Sampler mostram um aviso ("chega na Fase 2").
 - **Calibração de latência** foi incluída na Fase 1 (Ajustes), porque os treinos de tempo dependem dela.
@@ -74,7 +85,7 @@ A direção do TEMPO (qual ponta manda 0) também é detectada pelo assistente (
 - **Sem master tempo (keylock)**: mudar o tempo muda também o tom, como no vinil.
 - **Sem pré-escuta separada no fone**: tudo sai na mesma saída estéreo. A saída pode ser escolhida em Ajustes (`setSinkId`), mas o roteamento de 4 canais (master + fone) ainda não foi feito.
 - **Política de autoplay**: o áudio só começa depois de um clique ou tecla na página. Mexer na FLX2 não conta como gesto; o app avisa com um toast.
-- **LEDs da FLX2 real**: a lista oficial só mostra LEDs de "track load" (canal 16). O feedback de LEDs ficou para a Fase 3.
+- **Scratch**: girar o jog por cima com a música tocando faz scratch no rekordbox. O app não simula o scratch: trata como empurrão e mostra uma dica uma vez por sessão.
 - **Faixas próprias** (arquivos do usuário) ficam para a Fase 2. Hoje, só faixas geradas.
 - **Modo livre**: nota por transição sem os critérios de frase e harmonia (Fase 2).
 

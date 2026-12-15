@@ -272,6 +272,12 @@ export class Deck {
     }
   }
 
+  // SHIFT + jog por cima: avança ou volta rápido (search)
+  search(delta) {
+    if (!this.buffer) return;
+    this.seek(clamp(this.position() + delta * 0.12, 0, this.duration - 0.05));
+  }
+
   tick(dt) {
     if (this.bend !== 0) {
       this.reanchor();

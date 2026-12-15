@@ -2,7 +2,7 @@
 // - Modo com controladora: espelha cada movimento da FLX2 real.
 // - Modo simulado: é a própria controladora (mouse, toque com multitoque, roda do mouse).
 // - Também serve para destacar controles (tour, treino "Onde fica?") e para ajustar o layout.
-import { CONTROLS, VIEW, getControl, PAD_MODES, exportLayout } from '../controls.js';
+import { CONTROLS, VIEW, getControl, PAD_MODES, exportLayout, DECK_DX, PAD_X, MIXER_X } from '../controls.js';
 import { bus, controlState } from '../events.js';
 import { emitVirtual, padModeByDeck } from '../input.js';
 import { load, save } from '../storage.js';
@@ -24,6 +24,41 @@ function text(x, y, str, cls = 'lbl', extra = {}) {
 }
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+// arco de círculo com centro na origem; ângulos em graus a partir do topo, sentido horário
+function arcPath(r, a0, a1) {
+  const pt = (a) => [r * Math.sin((a * Math.PI) / 180), -r * Math.cos((a * Math.PI) / 180)];
+  const [x0, y0] = pt(a0);
+  const [x1, y1] = pt(a1);
+  const large = (a1 - a0 + 360) % 360 > 180 ? 1 : 0;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+
+// borda serrilhada dos knobs
+function gearPath(r, teeth) {
+  const pts = [];
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (i * Math.PI) / teeth;
+    const rr = i % 2 ? r - 1.6 : r;
+    pts.push(`${(rr * Math.sin(a)).toFixed(2)},${(-rr * Math.cos(a)).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}Z`;
+}
+
+function boxedText(x, y, str, w) {
+  const g = s('g', { class: 'lbl' });
+  g.append(s('rect', { x: x - w / 2, y: y - 6, width: w, height: 12, rx: 2.5, class: 'print-box' }));
+  g.append(text(x, y + 0.5, str, 'print print-xs'));
+  return g;
+}
+
+function speakerIcon(x, y) {
+  return s('path', { d: `M${x - 6} ${y - 3} h3 l4 -4 v14 l-4 -4 h-3 z M${x + 3} ${y - 3} q3 3 0 6`, class: 'side-icon' });
+}
+
+function phonesIcon(x, y) {
+  return s('path', { d: `M${x - 6} ${y + 5} v-4 a6 6 0 0 1 12 0 v4 M${x - 7} ${y + 1} h3 v6 h-3 z M${x + 4} ${y + 1} h3 v6 h-3 z`, class: 'side-icon' });
+}
 
 function deckOf(c) {
   if (c.deck) return c.deck;
@@ -53,31 +88,27 @@ export class Flx2Virtual {
 
   build() {
     const svg = s('svg', {
-      viewBox: `0 0 ${VIEW.w} ${VIEW.h}`,
+      viewBox: `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`,
       class: 'flx2',
       role: 'img',
       'aria-label': 'DDJ-FLX2 virtual',
     });
     const defs = s('defs');
     defs.innerHTML = `
-      <radialGradient id="jogGrad" cx="50%" cy="45%" r="60%">
-        <stop offset="0%" stop-color="#3a414b"/><stop offset="70%" stop-color="#1d2228"/><stop offset="100%" stop-color="#111418"/>
+      <radialGradient id="platterGrad" cx="45%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2b2d32"/><stop offset="75%" stop-color="#18191c"/><stop offset="100%" stop-color="#111214"/>
       </radialGradient>
       <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#22272e"/><stop offset="100%" stop-color="#161a1f"/>
+        <stop offset="0%" stop-color="#1b1c1f"/><stop offset="100%" stop-color="#121315"/>
+      </linearGradient>
+      <linearGradient id="capGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a3c42"/><stop offset="100%" stop-color="#1f2024"/>
       </linearGradient>
       <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>`;
     svg.append(defs);
-    svg.append(s('rect', { x: 4, y: 4, width: VIEW.w - 8, height: VIEW.h - 8, rx: 28, class: 'body' }));
-    svg.append(s('rect', { x: 380, y: 24, width: 240, height: VIEW.h - 48, rx: 16, class: 'mixer-bg' }));
-    svg.append(text(500, 34, 'DDJ-FLX2', 'brand'));
-    svg.append(s('circle', { cx: 500, cy: 92, r: 4, class: 'bt-led' }));
-    svg.append(text(150, 30, 'DECK 1', 'deck-tag'));
-    svg.append(text(850, 30, 'DECK 2', 'deck-tag'));
-    this.modeBadge = { 1: text(300, 30, '', 'padmode-tag'), 2: text(700, 30, '', 'padmode-tag') };
-    svg.append(this.modeBadge[1], this.modeBadge[2]);
+    this.buildBody(svg);
     this.layer = s('g', { class: 'controls' });
     svg.append(this.layer);
     for (const c of CONTROLS) {
@@ -86,8 +117,8 @@ export class Flx2Virtual {
       this.layer.append(g);
     }
     this.blackout = s('g', { class: 'blackout', style: 'display:none' });
-    this.blackout.append(s('rect', { x: 0, y: 0, width: VIEW.w, height: VIEW.h, rx: 28 }));
-    this.blackout.append(text(500, 300, 'Olhe só para a FLX2 real 👀', 'blackout-txt'));
+    this.blackout.append(s('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, rx: 18 }));
+    this.blackout.append(text(500, 275, 'Olhe só para a FLX2 real 👀', 'blackout-txt'));
     svg.append(this.blackout);
     this.svg = svg;
     this.attachPointer();
@@ -95,64 +126,186 @@ export class Flx2Virtual {
     this.updatePadModeBadges();
   }
 
+  // Corpo e tudo o que é só impresso (não é controle). Posições do desenho "Top panel" do manual.
+  buildBody(svg) {
+    const W = VIEW.bodyW;
+    const H = VIEW.h;
+    const body = s('g', { class: 'print-layer' });
+    // conectores da lateral esquerda (saída MASTER e saída de fone)
+    body.append(s('rect', { x: -5, y: 42, width: 6, height: 18, rx: 1.5, class: 'jack' }));
+    body.append(s('rect', { x: -5, y: 169, width: 6, height: 19, rx: 1.5, class: 'jack' }));
+    body.append(s('rect', { x: 0, y: 0, width: W, height: H, rx: 18, class: 'body' }));
+    // painéis dos decks e do mixer (as linhas do desenho)
+    body.append(s('rect', { x: 5, y: 5, width: 368, height: H - 10, rx: 12, class: 'panel' }));
+    body.append(s('rect', { x: 380, y: 5, width: 239, height: H - 10, rx: 10, class: 'panel panel-mixer' }));
+    body.append(s('rect', { x: 627, y: 5, width: 368, height: H - 10, rx: 12, class: 'panel' }));
+    // ícones da lateral (alto-falante = MASTER, fone = HEADPHONES)
+    body.append(speakerIcon(14, 74), phonesIcon(14, 204));
+    this.modeLabels = { 1: [], 2: [] };
+    for (const n of [1, 2]) {
+      const dx = n === 1 ? 0 : DECK_DX;
+      body.append(text(n === 1 ? 332 : 660, 55, String(n), 'deck-num'));
+      // "+ SEARCH −" impresso junto do jog (deck 1 embaixo à esquerda, deck 2 embaixo à direita)
+      const sx = n === 1 ? 50 : 942.5;
+      const sy = n === 1 ? 272 : 280;
+      const rot = n === 1 ? 52 : -52;
+      const sg = s('g', { transform: `translate(${sx},${sy}) rotate(${rot})`, class: 'lbl' });
+      sg.append(s('rect', { x: -26, y: -6.5, width: 52, height: 13, rx: 6.5, class: 'print-box' }));
+      sg.append(text(0, 0.5, '+ SEARCH −', 'print print-xs'));
+      body.append(sg);
+      body.append(boxedText(265.5 + dx, 370, 'PAD MODE', 40));
+      PAD_MODES.forEach((m, i) => {
+        const t = text(PAD_X[i] + dx, 394, m.rotulo, 'print print-sm lbl modelbl');
+        this.modeLabels[n].push(t);
+        body.append(t);
+      });
+      body.append(text(187 + dx, 456, 'PERFORMANCE PADS', 'print print-sm lbl'));
+    }
+    // mixer
+    const bt = s('g', { class: 'bt' });
+    bt.append(s('rect', { x: 468.5, y: 4, width: 60, height: 57, rx: 6, class: 'bt-window' }));
+    bt.append(s('path', { d: 'M494 16 l7 6 -3.5 3 v-12 l3.5 3 -7 6', class: 'bt-icon' }));
+    this.btLed = s('rect', { x: 490.5, y: 41, width: 14, height: 5, rx: 2.5, class: 'bt-led' });
+    bt.append(this.btLed);
+    body.append(bt);
+    body.append(text(395, 111, 'EQ', 'print print-sm lbl'), text(602.5, 111, 'EQ', 'print print-sm lbl'));
+    body.append(text(MIXER_X, 112.5, 'DDJ-FLX2', 'brand'));
+    body.append(boxedText(MIXER_X, 174, 'SMART CFX', 42));
+    body.append(text(MIXER_X, 192, 'HEADPHONES', 'print print-sm lbl'));
+    body.append(boxedText(MIXER_X, 233.5, '◄ FX SELECT ►', 52));
+    const logo = s('g', { class: 'logo' });
+    logo.append(s('path', { d: 'M492 270 a8 8 0 1 0 14 4 M506 270 a8 8 0 1 1 -14 4', class: 'logo-mark' }));
+    logo.append(text(MIXER_X, 297, 'AlphaTheta', 'print print-xs'));
+    body.append(logo);
+    svg.append(body);
+  }
+
   buildControl(c) {
-    const g = s('g', { class: `ctl kind-${c.kind}`, 'data-id': c.id, transform: `translate(${c.x},${c.y})`, tabindex: -1 });
+    const g = s('g', { class: `ctl kind-${c.kind}${c.side ? ' side' : ''}`, 'data-id': c.id, transform: `translate(${c.x},${c.y})`, tabindex: -1 });
     const title = s('title');
     title.textContent = c.nome;
     g.append(title);
     if (c.kind === 'jog') {
+      g.append(s('circle', { r: c.r + 4, class: 'halo' }));
       g.append(s('circle', { r: c.r, class: 'jog-outer' }));
-      g.append(s('circle', { r: c.r * 0.66, class: 'jog-platter' }));
       const rot = s('g', { class: 'jog-rot' });
-      rot.append(s('line', { x1: 0, y1: -c.r * 0.64, x2: 0, y2: -c.r * 0.92, class: 'jog-marker' }));
-      rot.append(s('circle', { cx: 0, cy: -c.r * 0.5, r: 6, class: 'jog-dot' }));
+      rot.append(s('circle', { r: c.ringR, class: 'jog-ring' }));
+      // borda texturizada: ovais e pontos (como no desenho do manual)
+      const N = 18;
+      for (let i = 0; i < N; i++) {
+        const a = (i * 360) / N;
+        const mid = (c.ringR + c.platterR) / 2;
+        rot.append(s('ellipse', { cx: 0, cy: -mid, rx: 12, ry: 6.5, transform: `rotate(${a})`, class: 'jog-oval' }));
+        for (const k of [-1, 1]) rot.append(s('circle', { cx: 0, cy: -mid + k * 4, r: 1.3, transform: `rotate(${a + 10})`, class: 'jog-dotp' }));
+      }
+      rot.append(s('circle', { r: c.platterR, class: 'jog-platter' }));
+      rot.append(s('path', { d: arcPath(60, 100, 350), class: 'jog-arc' }));
+      rot.append(s('circle', { r: 54, class: 'jog-center' }));
+      const ticks = s('g', { class: 'jog-ticks' });
+      for (let i = 0; i < 72; i++) ticks.append(s('line', { x1: 0, y1: -38, x2: 0, y2: -50, transform: `rotate(${i * 5})` }));
+      rot.append(ticks);
+      rot.append(s('circle', { r: 35, class: 'jog-cap' }));
       g.append(rot);
-      g.append(s('circle', { r: 16, class: 'jog-hub' }));
-      g.append(text(0, c.r * 0.35, 'JOG', 'lbl lbl-jog'));
-    } else if (c.kind === 'button' || c.kind === 'pad') {
-      const rx = c.round ? c.hgt / 2 : c.kind === 'pad' ? 7 : 6;
-      g.append(s('rect', { x: -c.w / 2, y: -c.hgt / 2, width: c.w, height: c.hgt, rx, class: 'btn-face' }));
-      const label = c.icon === 'fone' ? '🎧 CUE' : c.label;
-      g.append(text(0, 1, label, c.kind === 'pad' ? 'lbl lbl-pad' : 'lbl lbl-btn'));
-    } else if (c.kind === 'knob') {
-      g.append(s('circle', { r: c.r + 6, class: 'knob-ring' }));
-      g.append(s('circle', { r: c.r, class: `knob-face ${c.color ? 'knob-color' : ''}` }));
-      const ind = s('g', { class: 'knob-ind' });
-      ind.append(s('line', { x1: 0, y1: -c.r * 0.15, x2: 0, y2: -c.r * 0.92, class: 'knob-line' }));
+    } else if (c.kind === 'pad') {
+      g.append(s('rect', { x: -c.w / 2 - 4, y: -c.hgt / 2 - 4, width: c.w + 8, height: c.hgt + 8, rx: 6, class: 'halo' }));
+      g.append(s('rect', { x: -c.w / 2, y: -c.hgt / 2, width: c.w, height: c.hgt, rx: 4.5, class: 'pad-frame' }));
+      g.append(s('rect', { x: -c.w / 2 + 3.5, y: -c.hgt / 2 + 3.5, width: c.w - 7, height: c.hgt - 7, rx: 2.5, class: 'btn-face pad-face' }));
+    } else if (c.kind === 'button') {
+      if (c.round) {
+        const r = c.w / 2;
+        g.append(s('circle', { r: r + 4, class: 'halo' }));
+        g.append(s('circle', { r, class: 'btn-ring' }));
+        g.append(s('circle', { r: r - 3.5, class: 'btn-face' }));
+        const lines = c.label.includes(' ') && r < 20 ? c.label.split(' ') : [c.label];
+        lines.forEach((ln, i) => g.append(text(0, (i - (lines.length - 1) / 2) * 7.5 + 0.5, ln, r < 20 ? 'lbl lbl-btn lbl-tiny' : 'lbl lbl-btn lbl-big')));
+      } else {
+        g.append(s('rect', { x: -c.w / 2 - 4, y: -c.hgt / 2 - 4, width: c.w + 8, height: c.hgt + 8, rx: 4, class: 'halo' }));
+        g.append(s('rect', { x: -c.w / 2, y: -c.hgt / 2, width: c.w, height: c.hgt, rx: 2.5, class: 'btn-face btn-rect' }));
+        g.append(text(0, 0.5, c.label, c.icon === 'fone' ? 'lbl lbl-btn lbl-num' : 'lbl lbl-btn lbl-tiny'));
+      }
+    } else if (c.kind === 'knob' && c.side) {
+      // knob da lateral: visto de cima, só a borda aparece para fora do corpo
+      g.append(s('rect', { x: -12, y: -12, width: 22, height: 24, rx: 4, class: 'halo' }));
+      g.append(s('rect', { x: -8, y: -c.r, width: 9, height: c.r * 2, rx: 2, class: 'knob-face side-knob' }));
+      const ind = s('g', { class: 'side-ind' });
+      for (let i = -3; i <= 3; i++) ind.append(s('line', { x1: -7, x2: 0, y1: i * 2.4, y2: i * 2.4 }));
       g.append(ind);
-      g.append(text(-c.r - 20, 0, c.label, 'lbl lbl-knob'));
+      g.append(s('rect', { x: -16, y: -c.r - 2, width: 18, height: c.r * 2 + 4, class: 'hit' }));
+    } else if (c.kind === 'knob') {
+      const r = c.r;
+      g.append(s('circle', { r: r + 7, class: 'halo' }));
+      // marcas impressas de mínimo e máximo
+      const feet = s('g', { class: 'knob-feet lbl' });
+      for (const a of [-135, 135]) feet.append(s('line', { x1: 0, y1: -(r + 3), x2: 0, y2: -(r + 8), transform: `rotate(${a})` }));
+      feet.append(s('line', { x1: 0, y1: -(r + 3), x2: 0, y2: -(r + 7), transform: 'rotate(0)' }));
+      g.append(feet);
+      if (c.color) {
+        // ⚠ arcos impressos em volta do CFX: posição aproximada a partir do desenho
+        g.append(s('path', { d: arcPath(r + 6, 200, 250), class: 'cfx-arc' }));
+        g.append(s('path', { d: arcPath(r + 6, 110, 160), class: 'cfx-arc' }));
+      }
+      g.append(s('path', { d: gearPath(r, 22), class: 'knob-ring' }));
+      g.append(s('circle', { r: r - 4, class: 'knob-face' }));
+      const ind = s('g', { class: 'knob-ind' });
+      ind.append(s('line', { x1: 0, y1: -r * 0.2, x2: 0, y2: -(r - 2), class: 'knob-line' }));
+      g.append(ind);
+      g.append(text(0, -(r + (c.color ? 17 : 14)), c.label, 'print print-sm lbl lbl-knob'));
     } else if (c.kind === 'fader') {
-      const v = c.orient === 'v';
-      const len = c.len;
-      if (v) g.append(s('rect', { x: -3, y: -len / 2, width: 6, height: len, rx: 3, class: 'fader-track' }));
-      else g.append(s('rect', { x: -len / 2, y: -3, width: len, height: 6, rx: 3, class: 'fader-track' }));
-      // marcas
-      const ticks = s('g', { class: 'fader-ticks' });
-      for (let i = 0; i <= 10; i++) {
-        const p = -len / 2 + (len * i) / 10;
-        if (v) ticks.append(s('line', { x1: -14, x2: -9, y1: p, y2: p }));
-        else ticks.append(s('line', { y1: -14, y2: -9, x1: p, x2: p }));
-      }
-      if (c.id.endsWith('.tempo')) {
-        // marca do centro (0%)
-        ticks.append(s('line', { x1: -16, x2: 16, y1: 0, y2: 0, class: 'tempo-zero' }));
-      }
-      g.append(ticks);
-      const cap = s('g', { class: 'fader-cap' });
-      if (v) cap.append(s('rect', { x: -17, y: -9, width: 34, height: 18, rx: 3 }));
-      else cap.append(s('rect', { x: -9, y: -17, width: 18, height: 34, rx: 3 }));
-      cap.append(s('line', v ? { x1: -14, x2: 14, y1: 0, y2: 0 } : { x1: 0, x2: 0, y1: -14, y2: 14 }));
-      g.append(cap);
-      const ly = v ? len / 2 + 16 : 30;
-      g.append(text(0, v && c.id.endsWith('.tempo') ? -len / 2 - 14 : ly, c.label, 'lbl lbl-fader'));
-      // área de toque maior
-      if (v) g.append(s('rect', { x: -24, y: -len / 2 - 10, width: 48, height: len + 20, class: 'hit' }));
-      else g.append(s('rect', { x: -len / 2 - 10, y: -24, width: len + 20, height: 48, class: 'hit' }));
+      this.buildFader(g, c);
     }
     const hint = text(0, 0, '', 'key-hint');
     g.append(hint);
     g._hint = hint;
     return g;
+  }
+
+  buildFader(g, c) {
+    const len = c.len;
+    if (c.id.endsWith('.tempo')) {
+      g.append(s('rect', { x: -30, y: -len / 2 - 14, width: 60, height: len + 28, rx: 6, class: 'halo' }));
+      // escala impressa: − em cima, 0 no meio, + embaixo
+      const pr = s('g', { class: 'fader-ticks lbl' });
+      pr.append(s('line', { x1: -24, x2: 26, y1: -len / 2, y2: -len / 2 }), s('line', { x1: -24, x2: 26, y1: len / 2, y2: len / 2 }));
+      pr.append(text(-34.5, -len / 2, '−', 'print'), text(-34.5, 0, '0', 'print print-sm'), text(-34.5, len / 2, '+', 'print'));
+      pr.append(s('line', { x1: 23, x2: 27, y1: 0, y2: 0 }));
+      g.append(pr);
+      g.append(s('rect', { x: -4.5, y: -len / 2 - 10, width: 9, height: len + 20, rx: 4, class: 'fader-track' }));
+      const cap = s('g', { class: 'fader-cap' });
+      cap.append(s('rect', { x: -22.5, y: -25.5, width: 45, height: 51, rx: 5 }));
+      cap.append(s('line', { x1: -22.5, x2: 22.5, y1: -9, y2: -9, class: 'cap-groove' }), s('line', { x1: -22.5, x2: 22.5, y1: 9, y2: 9, class: 'cap-groove' }));
+      cap.append(s('line', { x1: -20, x2: 20, y1: 0, y2: 0, class: 'cap-line' }));
+      g.append(cap);
+      g.append(text(0.5, len / 2 + 21.5, 'TEMPO', 'print print-sm lbl'));
+      g.append(s('rect', { x: -30, y: -len / 2 - 14, width: 60, height: len + 28, class: 'hit' }));
+    } else if (c.orient === 'v') {
+      g.append(s('rect', { x: -32, y: -len / 2 - 16, width: 64, height: len + 32, rx: 6, class: 'halo' }));
+      const pr = s('g', { class: 'fader-ticks lbl' });
+      for (let i = 0; i <= 8; i++) {
+        const y = -len / 2 + 12 + ((len - 12) * i) / 8;
+        const w = i === 0 ? 30 : 20;
+        pr.append(s('line', { x1: -w, x2: -10, y1: y, y2: y }), s('line', { x1: 10, x2: w, y1: y, y2: y }));
+      }
+      g.append(pr);
+      g.append(s('rect', { x: -3.5, y: -len / 2 - 2, width: 7, height: len + 4, rx: 3.5, class: 'fader-track' }));
+      const cap = s('g', { class: 'fader-cap' });
+      cap.append(s('rect', { x: -27.5, y: -12.5, width: 55, height: 25, rx: 3.5 }));
+      cap.append(s('line', { x1: -27.5, x2: 27.5, y1: -6, y2: -6, class: 'cap-groove' }), s('line', { x1: -27.5, x2: 27.5, y1: 6, y2: 6, class: 'cap-groove' }));
+      cap.append(s('line', { x1: -24, x2: 24, y1: 0, y2: 0, class: 'cap-line' }));
+      g.append(cap);
+      g.append(s('rect', { x: -32, y: -len / 2 - 16, width: 64, height: len + 32, class: 'hit' }));
+    } else {
+      g.append(s('rect', { x: -len / 2 - 22, y: -32, width: len + 44, height: 64, rx: 6, class: 'halo' }));
+      const pr = s('g', { class: 'fader-ticks lbl' });
+      pr.append(s('line', { x1: -54, x2: -54, y1: -29, y2: 29 }), s('line', { x1: 53.5, x2: 53.5, y1: -29, y2: 29 }));
+      g.append(pr);
+      g.append(s('rect', { x: -65, y: -3, width: 130, height: 6, rx: 3, class: 'fader-track' }));
+      const cap = s('g', { class: 'fader-cap' });
+      cap.append(s('rect', { x: -12.5, y: -27.5, width: 25, height: 55, rx: 3.5 }));
+      cap.append(s('line', { x1: -6, x2: -6, y1: -27.5, y2: 27.5, class: 'cap-groove' }), s('line', { x1: 6, x2: 6, y1: -27.5, y2: 27.5, class: 'cap-groove' }));
+      cap.append(s('line', { x1: 0, x2: 0, y1: -24, y2: 24, class: 'cap-line' }));
+      g.append(cap);
+      g.append(s('rect', { x: -len / 2 - 22, y: -32, width: len + 44, height: 64, class: 'hit' }));
+    }
   }
 
   // ---------- estado visual ----------
@@ -169,7 +322,10 @@ export class Flx2Virtual {
   refreshControl(c) {
     const g = this.groups.get(c.id);
     if (!g) return;
-    if (c.kind === 'knob') {
+    if (c.kind === 'knob' && c.side) {
+      g.querySelector('.side-ind').setAttribute('transform', `translate(0,${((this.valueOf(c) * 7) % 2.4).toFixed(2)})`);
+      g.querySelector('title').textContent = `${c.nome}: ${Math.round(this.valueOf(c) * 100)}%`;
+    } else if (c.kind === 'knob') {
       const angle = -135 + this.valueOf(c) * 270;
       g.querySelector('.knob-ind').setAttribute('transform', `rotate(${angle})`);
     } else if (c.kind === 'fader') {
@@ -264,21 +420,29 @@ export class Flx2Virtual {
       if (!g) continue;
       const hint = keyHintFor(c.id);
       g._hint.textContent = hint || '';
-      const off = c.kind === 'jog' ? c.r * 0.62 : c.kind === 'knob' ? c.r + 14 : c.kind === 'fader' ? 0 : (c.hgt || 20) / 2 + 10;
-      if (c.kind === 'fader') {
-        g._hint.setAttribute('x', c.orient === 'v' ? 28 : 0);
-        g._hint.setAttribute('y', c.orient === 'v' ? 0 : -26);
-      } else {
-        g._hint.setAttribute('x', 0);
-        g._hint.setAttribute('y', off);
-      }
+      let x = 0;
+      let y = 0;
+      if (c.kind === 'jog') y = c.platterR * 0.62;
+      else if (c.kind === 'pad') y = 0.5;
+      else if (c.kind === 'knob') x = c.ch === 2 ? c.r + 12 : -(c.r + 12);
+      else if (c.kind === 'fader') {
+        if (c.id.endsWith('.tempo')) y = -c.len / 2 - 20;
+        else if (c.orient === 'v') x = c.ch === 2 ? -40 : 40;
+        else y = -38;
+      } else if (c.id.endsWith('.sync')) x = -30;
+      else y = (c.hgt || 20) / 2 + 9;
+      g._hint.setAttribute('x', x);
+      g._hint.setAttribute('y', y);
     }
   }
 
+  // O modo atual dos pads aparece no rótulo impresso acima do pad que o escolhe.
+  // ⚠ Na FLX2 real, conferir como o modo aparece (cor/LED dos pads).
   updatePadModeBadges() {
+    if (!this.modeLabels) return;
     for (const d of [1, 2]) {
-      const m = PAD_MODES.find((p) => p.id === padModeByDeck[d]);
-      this.modeBadge[d].textContent = this.padSelect[d] ? 'Escolha o modo: pads 1–4' : `Pads: ${m ? m.nome : ''}`;
+      PAD_MODES.forEach((m, i) => this.modeLabels[d][i].classList.toggle('on', m.id === padModeByDeck[d]));
+      for (let p = 1; p <= 4; p++) this.groups.get(`deck${d}.pad${p}`)?.classList.toggle('selecting', this.padSelect[d]);
     }
   }
 
@@ -338,7 +502,12 @@ export class Flx2Virtual {
       return;
     }
     const st = { c, startY: p.y, startX: p.x, startVal: this.valueOf(c) };
-    if (c.kind === 'jog') st.lastAngle = Math.atan2(p.y - c.y, p.x - c.x);
+    if (c.kind === 'jog') {
+      st.lastAngle = Math.atan2(p.y - c.y, p.x - c.x);
+      // por cima (topo sensível ao toque) ou pela borda, como na FLX2 real
+      st.variant = Math.hypot(p.x - c.x, p.y - c.y) <= c.platterR ? 'topo' : 'borda';
+      if (st.variant === 'topo') emitVirtual({ control: c.id, action: 'press', shift: this.shiftFor(c), t: e.timeStamp });
+    }
     this.drags.set(e.pointerId, st);
     if (c.kind === 'button' || c.kind === 'pad') this.press(c, e.timeStamp);
     else if (c.kind === 'fader') this.setFromPoint(c, p, e.timeStamp);
@@ -367,7 +536,7 @@ export class Flx2Virtual {
       if (d < -Math.PI) d += 2 * Math.PI;
       st.lastAngle = a;
       const deg = (d * 180) / Math.PI;
-      if (Math.abs(deg) > 0.01) emitVirtual({ control: c.id, action: 'delta', delta: deg / 2.4, shift: this.shiftFor(c), t: e.timeStamp });
+      if (Math.abs(deg) > 0.01) emitVirtual({ control: c.id, action: 'delta', delta: deg / 2.4, variant: st.variant, shift: this.shiftFor(c), t: e.timeStamp });
     }
   }
 
@@ -381,6 +550,7 @@ export class Flx2Virtual {
       return;
     }
     if (st.c.kind === 'button' || st.c.kind === 'pad') this.release(st.c, e.timeStamp);
+    else if (st.c.kind === 'jog' && st.variant === 'topo') emitVirtual({ control: st.c.id, action: 'release', t: e.timeStamp });
   }
 
   onWheel(e) {
@@ -392,7 +562,7 @@ export class Flx2Virtual {
     else if (c.kind === 'fader') {
       const sign = c.id.endsWith('.tempo') ? -1 : 1;
       this.change(c, clamp01(this.valueOf(c) + sign * dir * 0.02), e.timeStamp);
-    } else if (c.kind === 'jog') emitVirtual({ control: c.id, action: 'delta', delta: dir * 2, shift: this.shiftFor(c), t: e.timeStamp });
+    } else if (c.kind === 'jog') emitVirtual({ control: c.id, action: 'delta', delta: dir * 2, variant: 'borda', shift: this.shiftFor(c), t: e.timeStamp });
   }
 
   onDbl(e) {
@@ -452,7 +622,15 @@ export class Flx2Virtual {
 
 export const virtual = new Flx2Virtual();
 
-bus.on('padmode', () => virtual.updatePadModeBadges());
+bus.on('padmode', (e) => {
+  if (e?.deck) virtual.padSelect[e.deck] = false;
+  virtual.updatePadModeBadges();
+});
 bus.on('control', (ev) => {
-  if (ev.source === 'midi' && ev.padMode) virtual.updatePadModeBadges();
+  // SHIFT + BEAT SYNC na FLX2 real liga/desliga a escolha do modo (os pads 1–4 piscam na virtual)
+  const m = /^deck([12])\.sync$/.exec(ev.control);
+  if (ev.source === 'midi' && m && ev.action === 'press' && ev.shift) {
+    virtual.padSelect[m[1]] = !virtual.padSelect[m[1]];
+    virtual.updatePadModeBadges();
+  }
 });

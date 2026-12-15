@@ -1,43 +1,66 @@
 {
-  "_sobre": "Mapa MIDI da DDJ-FLX2 -> controles internos. Canais numerados de 1 a 16. 'conf' indica a confiança: 'oficial' = lido na lista oficial de mensagens MIDI (DDJ-FLX2_MIDI_Message_List_E1.pdf); 'provavel' = lista oficial lida só em parte, valor provável; 'convencao' = padrão de outras controladoras Pioneer (DDJ-400/200), precisa ser confirmado. Rode 'Controladora -> Assistente de mapeamento' com a FLX2 conectada para confirmar tudo; o resultado fica salvo no navegador e pode ser exportado para substituir este arquivo.",
+  "_sobre": "Mapa MIDI da DDJ-FLX2 -> controles internos. Canais numerados de 1 a 16. Fonte: lista oficial 'DDJ-FLX2 List of MIDI Messages' (DDJ-FLX2_MIDI_Message_List_E1.pdf, © 2024 AlphaTheta), conferida inteira em 15/12/2026. 'conf' = 'oficial' quando o valor está na lista. O Assistente de mapeamento (Controladora) ainda pode sobrescrever qualquer entrada; o resultado fica salvo no navegador.",
   "decks": {
     "1": { "channel": 1, "padChannel": 8, "padShiftChannel": 9 },
     "2": { "channel": 2, "padChannel": 10, "padShiftChannel": 11 }
   },
   "padModes": [
-    { "id": "hotcue", "base": 0, "conf": "provavel" },
-    { "id": "padfx", "base": 16, "conf": "provavel" },
-    { "id": "beatloop", "base": 96, "conf": "provavel" },
-    { "id": "sampler", "base": 48, "conf": "provavel" }
+    { "id": "hotcue", "base": 0, "conf": "oficial" },
+    { "id": "padfx", "base": 16, "conf": "oficial" },
+    { "id": "beatloop", "base": 96, "conf": "oficial" },
+    { "id": "sampler", "base": 48, "conf": "oficial" }
   ],
   "deckEntries": [
     { "control": "play", "msg": "note", "d1": 11, "conf": "oficial" },
     { "control": "play", "msg": "note", "d1": 71, "shift": true, "conf": "oficial" },
     { "control": "cue", "msg": "note", "d1": 12, "conf": "oficial" },
     { "control": "cue", "msg": "note", "d1": 72, "shift": true, "conf": "oficial" },
-    { "control": "sync", "msg": "note", "d1": 88, "conf": "provavel" },
-    { "control": "shift", "msg": "note", "d1": 63, "conf": "convencao" },
-    { "control": "tempo", "msg": "cc14", "d1": 0, "lsb": 32, "invert": false, "conf": "convencao" },
-    { "control": "jog", "msg": "rel", "d1": 34, "variant": "topo", "conf": "convencao" },
-    { "control": "jog", "msg": "rel", "d1": 33, "variant": "borda", "conf": "provavel" }
+    { "control": "sync", "msg": "note", "d1": 88, "conf": "oficial" },
+    { "control": "sync", "msg": "note", "d1": 92, "shift": true, "conf": "oficial", "_nota": "SHIFT + BEAT SYNC liga a escolha do modo dos pads" },
+    { "control": "shift", "msg": "note", "d1": 63, "conf": "oficial" },
+    { "control": "tempo", "msg": "cc14", "d1": 0, "lsb": 32, "invert": false, "conf": "oficial", "_nota": "0 = lado '−' (em cima), 127 = lado '+' (embaixo)" },
+    { "control": "jog", "msg": "rel", "d1": 34, "variant": "topo", "conf": "oficial", "_nota": "por cima, modo Vinyl ligado (padrão)" },
+    { "control": "jog", "msg": "rel", "d1": 35, "variant": "topo", "conf": "oficial", "_nota": "por cima, modo Vinyl desligado" },
+    { "control": "jog", "msg": "rel", "d1": 41, "variant": "topo", "shift": true, "conf": "oficial", "_nota": "SHIFT + por cima = search" },
+    { "control": "jog", "msg": "rel", "d1": 33, "variant": "borda", "conf": "oficial" },
+    { "control": "jog", "msg": "note", "d1": 54, "variant": "toque", "conf": "oficial", "_nota": "toque no topo do jog" },
+    { "control": "jog", "msg": "note", "d1": 103, "variant": "toque", "shift": true, "conf": "oficial" },
+    { "control": "padmode", "msg": "note", "d1": 0, "mode": "hotcue", "conf": "oficial", "_nota": "pad 1 durante a escolha do modo" },
+    { "control": "padmode", "msg": "note", "d1": 5, "mode": "padfx", "conf": "oficial", "_nota": "pad 2 durante a escolha do modo" },
+    { "control": "padmode", "msg": "note", "d1": 1, "mode": "beatloop", "conf": "oficial", "_nota": "pad 3 durante a escolha do modo" },
+    { "control": "padmode", "msg": "note", "d1": 3, "mode": "sampler", "conf": "oficial", "_nota": "pad 4 durante a escolha do modo" }
   ],
   "channelEntries": [
-    { "control": "hi", "msg": "cc14", "d1": 7, "lsb": 39, "conf": "provavel" },
-    { "control": "mid", "msg": "cc14", "d1": 11, "lsb": 43, "conf": "provavel" },
-    { "control": "low", "msg": "cc14", "d1": 15, "lsb": 47, "conf": "provavel" },
-    { "control": "fader", "msg": "cc14", "d1": 19, "lsb": 51, "conf": "provavel" },
-    { "control": "cue", "msg": "note", "d1": 84, "conf": "provavel" }
+    { "control": "hi", "msg": "cc14", "d1": 7, "lsb": 39, "conf": "oficial" },
+    { "control": "mid", "msg": "cc14", "d1": 11, "lsb": 43, "conf": "oficial" },
+    { "control": "low", "msg": "cc14", "d1": 15, "lsb": 47, "conf": "oficial" },
+    { "control": "fader", "msg": "cc14", "d1": 19, "lsb": 51, "conf": "oficial" },
+    { "control": "cue", "msg": "note", "d1": 84, "conf": "oficial" },
+    { "control": "cue", "msg": "note", "d1": 8, "shift": true, "conf": "oficial" }
   ],
   "globalEntries": [
-    { "control": "crossfader", "msg": "cc14", "ch": 7, "d1": 31, "lsb": 63, "conf": "provavel" },
-    { "control": "ch1.cfx", "msg": "cc14", "ch": 7, "d1": 23, "lsb": 55, "conf": "convencao" },
-    { "control": "ch2.cfx", "msg": "cc14", "ch": 7, "d1": 24, "lsb": 56, "conf": "convencao" },
-    { "control": "master.cue", "msg": "note", "ch": 7, "d1": 99, "conf": "provavel" },
-    { "control": "smartfader", "msg": "note", "ch": 7, "d1": 1, "conf": "convencao" }
+    { "control": "crossfader", "msg": "cc14", "ch": 7, "d1": 31, "lsb": 63, "conf": "oficial" },
+    { "control": "ch1.cfx", "msg": "cc14", "ch": 7, "d1": 23, "lsb": 55, "conf": "oficial" },
+    { "control": "ch2.cfx", "msg": "cc14", "ch": 7, "d1": 24, "lsb": 56, "conf": "oficial" },
+    { "control": "master.cue", "msg": "note", "ch": 7, "d1": 99, "conf": "oficial" },
+    { "control": "master.cue", "msg": "note", "ch": 7, "d1": 0, "shift": true, "conf": "oficial" },
+    { "control": "smartfader", "msg": "note", "ch": 7, "d1": 1, "conf": "oficial" },
+    { "control": "smartfader", "msg": "note", "ch": 7, "d1": 9, "shift": true, "conf": "oficial" },
+    { "control": "master.level", "msg": "cc14", "ch": 7, "d1": 8, "lsb": 40, "conf": "oficial" },
+    { "control": "phones.level", "msg": "cc14", "ch": 7, "d1": 13, "lsb": 45, "conf": "oficial" }
   ],
   "ignore": [
-    { "msg": "note", "channels": [1, 2], "d1": 102, "_motivo": "mensagens de 'fader start' (PLAY)" },
+    { "msg": "note", "channels": [1, 2], "d1": 102, "_motivo": "mensagens de 'fader start' (PLAY) do fader de canal e do crossfader" },
     { "msg": "note", "channels": [1, 2], "d1": 93, "_motivo": "mensagens de 'fader start' (SYNC)" },
-    { "msg": "note", "channels": [1, 2], "d1": 82, "_motivo": "mensagens de 'fader start' (CUE)" }
-  ]
+    { "msg": "note", "channels": [1, 2], "d1": 82, "_motivo": "mensagens de 'fader start' (CUE)" },
+    { "msg": "note", "channels": [1, 2], "d1": 42, "_motivo": "BEAT SYNC segurado por 1 s (o toque já chegou como nota 88)" }
+  ],
+  "midiOut": {
+    "_sobre": "Mensagens que o computador manda para acender LEDs (coluna MIDI-OUT da lista oficial): a mesma nota da entrada, velocidade 0x7F acende e 0x00 apaga.",
+    "deckNotes": { "play": 11, "cue": 12, "sync": 88 },
+    "channelNotes": { "cue": 84 },
+    "global": { "channel": 7, "master.cue": 99, "smartfader": 1 },
+    "trackLoaded": { "channel": 16, "deck1": 0, "deck2": 1 },
+    "vinylMode": { "note": 23, "_nota": "canal 1/2; 0x7F liga (padrão), 0x00 desliga" }
+  }
 }

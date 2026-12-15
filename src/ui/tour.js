@@ -22,6 +22,8 @@ const ORDER = [
   'ch1.fader',
   'smartfader',
   'crossfader',
+  'master.level',
+  'phones.level',
 ];
 
 export function createTour(container, { onFinish } = {}) {
