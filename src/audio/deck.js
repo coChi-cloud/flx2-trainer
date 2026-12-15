@@ -15,6 +15,7 @@ export class Deck {
     this.anchorPos = 0;
     this.anchorTime = 0;
     this.baseRate = 1;
+    this.drift = 0; // desvio de velocidade imposto por um treino (ex.: "Segura a deriva")
     this.bend = 0;
     this.cuePoint = 0;
     this.cueHeld = false;
@@ -68,6 +69,7 @@ export class Deck {
     this.cuePoint = this.anchorPos;
     this.hotcues.fill(null);
     this.loop = null;
+    this.drift = 0;
     this.syncOn = false;
     this.syncUsed = false;
     this.engine.onDeckChange?.(this);
@@ -82,11 +84,18 @@ export class Deck {
   }
 
   get rate() {
-    return this.baseRate * (1 + this.bend);
+    return this.baseRate * (1 + this.drift) * (1 + this.bend);
   }
 
+  // BPM efetivo (tempo slider + deriva), sem o empurrão momentâneo do jog
   get bpm() {
-    return this.meta?.bpm ? this.meta.bpm * this.baseRate : 0;
+    return this.meta?.bpm ? this.meta.bpm * this.baseRate * (1 + this.drift) : 0;
+  }
+
+  setDrift(d) {
+    this.reanchor();
+    this.drift = d;
+    if (this.source) this.source.playbackRate.setValueAtTime(this.rate, this.ctx.currentTime);
   }
 
   get tempoPercent() {

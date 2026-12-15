@@ -17,6 +17,7 @@ const LEVELS = {
 export function mount(root) {
   let level = 1;
   let running = false;
+  let ready = false; // faixas prontas e tocando
   let startedAt = 0;
   let planA = null;
   let planB = null;
@@ -52,7 +53,7 @@ export function mount(root) {
         { disabled: running, onchange: (e) => (level = Number(e.target.value)), 'aria-label': 'Nível' },
         Object.entries(LEVELS).map(([k, v]) => h('option', { value: k, selected: Number(k) === level }, v.nome)),
       ),
-      running ? h('button', { class: 'primary', onclick: () => finish(false) }, 'Terminei') : h('button', { class: 'primary', onclick: start }, 'Começar'),
+      running ? h('button', { class: 'primary', disabled: !ready, onclick: () => finish(false) }, 'Terminei') : h('button', { class: 'primary', onclick: start }, 'Começar'),
       running ? h('button', { class: 'ghost', onclick: () => finish(true) }, 'Desistir') : null,
     );
   }
@@ -69,6 +70,7 @@ export function mount(root) {
     }
     await engine.ensure();
     running = true;
+    ready = false;
     renderControls();
     clear(resultBox);
     status.textContent = 'Gerando as faixas…';
@@ -104,6 +106,8 @@ export function mount(root) {
     // deck 2 entra deslocado entre 1/4 e 1/2 tempo
     b.anchorPos = (0.25 + Math.random() * 0.25) * (60 / bpmB);
     b.play();
+    ready = true;
+    renderControls();
     phase.style.display = L.meter ? '' : 'none';
     status.textContent = 'Iguale o deck 2 ao deck 1. Clique em "Terminei" quando os bumbos estiverem juntos.';
     startedAt = performance.now();

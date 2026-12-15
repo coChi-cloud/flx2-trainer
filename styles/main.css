@@ -219,3 +219,22 @@ svg.chart text { fill: var(--muted); font-size: 11px; }
   .dock-bar { padding: 4px 10px; gap: 8px; }
   .dock-body { padding: 0 4px 6px; }
 }
+
+/* ---------- treinos da Fase 2 ---------- */
+.poslist { list-style: none; padding-left: 0; margin: 8px 0; }
+.poslist li { padding: 4px 0; color: var(--muted); }
+.poslist li.ok { color: var(--ok); }
+.steps { display: grid; gap: 6px; margin: 10px 0; }
+.step { border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 9px; padding: 8px 12px; background: var(--panel); }
+.step.now { border-left-color: #ffd27a; background: #1d1a10; }
+.step.done { border-left-color: var(--ok); }
+.step.miss { border-left-color: var(--err); }
+.step .when { color: var(--muted); font-size: 0.85rem; }
+.countdown { font-size: clamp(2rem, 8vw, 4rem); font-weight: 800; text-align: center; letter-spacing: 2px; }
+.countdown.go { color: var(--ok); }
+.lowbars { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.lowbars .lbl { color: var(--muted); font-size: 0.85rem; }
+.lowbars .bar2 { height: 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; position: relative; }
+.lowbars .bar2 > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--d2); width: 0; }
+.lowbars .bar2.d1 > span { background: var(--d1); }
+.lowbars .bar2 .mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; opacity: 0.5; }

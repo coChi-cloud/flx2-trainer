@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Última atualização: 14/12/2026. A Fase 1 foi construída numa sessão do Claude (chat), sem acesso à FLX2 real. Os 47 testes automáticos passam, e o app foi verificado num Chrome headless com uma FLX2 simulada por software (Web MIDI falso). **Nada foi testado ainda com o hardware.**
+Última atualização: 14/12/2026 (Fase 2, bloco 1). A Fase 1 foi construída numa sessão do Claude (chat), sem acesso à FLX2 real. Os 47 testes automáticos passam, e o app foi verificado num Chrome headless com uma FLX2 simulada por software (Web MIDI falso). **Nada foi testado ainda com o hardware.**
 
 ## Fase 1: situação por item do SPEC
 
@@ -18,6 +18,23 @@
 | 10 | Histórico separado por modo, com gráfico | Pronto |
 | 11 | Modo livre básico (sincronia, graves, nível, silêncio) | Pronto. Transições detectadas e pontuadas com motivo |
 | 12 | Deploy e atualização automáticos | Pronto. Workflow ainda não rodou no GitHub |
+
+## Fase 2: situação por bloco
+
+| Bloco | Conteúdo | Situação |
+|---|---|---|
+| 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
+| 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | A fazer |
+| 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | A fazer |
+| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | A fazer |
+
+Decisões do bloco 1:
+
+- **Posição inicial dos controles** (`src/drills/common.js`, `preparePositions`): no simulado o app posiciona a FLX2 virtual sozinho; com a FLX2 real, mostra a lista do que posicionar e só libera "Começar" quando estiver tudo certo (ou se o usuário escolher "Começar mesmo assim").
+- **Deriva no deck** (`Deck.setDrift`): desvio de velocidade imposto pelo treino, somado ao tempo slider. Zera ao carregar outra faixa.
+- **Volume igual**: o fader do canal 1 fica fixo em 60% e o deck 2 nunca vem mais de 7 dB mais baixo; assim sempre dá para igualar com o fader do canal 2 (que não passa de 100%). A diferença é calculada pelos ganhos (trim e faders), não medida no áudio, porque os dois decks tocam a mesma faixa.
+- **Transição guiada**: a faixa que entra é gerada com 32 tempos de silêncio no começo, então os dois decks começam juntos e já em fase. O treino controla o transporte; só faders e EQ respondem.
+- Nos treinos que precisam de "Terminei", o botão só é liberado depois que as faixas estão tocando.
 
 ## Mapa MIDI: o que é confirmado e o que não é
 
@@ -65,5 +82,5 @@ window.__send = (b) => input.onmidimessage?.({ data: new Uint8Array(b), timeStam
 ## Próximos passos sugeridos
 
 1. Rodar o roteiro de `TESTES-MANUAIS.md` com a FLX2 e corrigir o mapa e o layout.
-2. Fase 2, na ordem do SPEC: práticas da tabela "Práticas por módulo", modo livre completo, faixas próprias, planejador de set, aulas 4 a 11 e quizzes.
+2. Fase 2: blocos 2, 3 e 4 da tabela acima.
 3. Fase 3: Modo Coach, LEDs, gravação com erros marcados, pista virtual.

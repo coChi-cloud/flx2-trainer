@@ -6,10 +6,6 @@ import { getHistory } from '../storage.js';
 const PLANNED = [
   ['Grade certa', 2],
   ['Ache a seção', 3],
-  ['Segura a deriva', 4],
-  ['Troca de graves', 5],
-  ['Volume igual', 5],
-  ['Transição guiada', 6],
   ['Transição por técnica', 6],
   ['Hot cue no tempo', 7],
   ['Loop no tempo', 7],
@@ -46,7 +42,7 @@ export async function render(root, [id], app) {
           );
         }),
       ),
-      h('h2', {}, 'Chegando na Fase 2'),
+      h('h2', {}, 'Chegando nos próximos blocos'),
       h('p', { class: 'muted' }, PLANNED.map(([n, m]) => `${n} (módulo ${m})`).join(' · ')),
     );
     return;

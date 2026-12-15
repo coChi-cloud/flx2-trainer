@@ -4,12 +4,12 @@ Aplicação web para aprender a discotecar na **AlphaTheta (Pioneer DJ) DDJ-FLX2
 
 Projeto pessoal e não oficial. DDJ-FLX2 e rekordbox são marcas da AlphaTheta.
 
-## O que tem na Fase 1
+## O que já tem
 
 - **Controladora**: conexão Web MIDI, FLX2 virtual que espelha a real, monitor MIDI, assistente de mapeamento e ajuste do layout virtual.
 - **Modos**: com controladora e simulado, com troca automática ao plugar e desplugar.
-- **Treinos**: Onde fica?, Conte a frase e Beatmatch de ouvido.
-- **Aulas**: 1 (setup e tour), 2 (biblioteca no rekordbox) e 3 (ouvido musical).
+- **Treinos**: Onde fica?, Conte a frase, Beatmatch de ouvido, Segura a deriva, Troca de graves, Volume igual e Transição guiada.
+- **Aulas**: 1 a 6 (setup e tour, biblioteca, ouvido musical, beatmatching, volume e EQ, transições).
 - **Modo livre básico**: dois decks com faixas geradas no próprio app e nota por transição (sincronia, graves, volume e silêncio).
 - **Progresso**: histórico por treino separado por modo, backup em JSON.
 - **Deploy**: GitHub Pages automático a cada push, com atualização automática do app aberto.

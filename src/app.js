@@ -3,7 +3,7 @@
 import { bus } from './events.js';
 import { load, getSettings } from './storage.js';
 import { applyLayoutOverrides } from './controls.js';
-import { initInput, getMode } from './input.js';
+import { initInput, getMode, emitVirtual } from './input.js';
 import * as midi from './midi/connection.js';
 import { virtual } from './ui/flx2-virtual.js';
 import { initKeyboard } from './ui/keyboard.js';
@@ -252,7 +252,7 @@ async function main() {
   });
   bus.on('dock', (ev) => setDockCollapsed(!!ev.collapsed));
   // atalho para depuração no console do navegador (útil no Claude Code)
-  window.__flx2 = { engine, bus, virtual, getMode };
+  window.__flx2 = { engine, bus, virtual, getMode, emitVirtual };
   document.getElementById('mode-pill').addEventListener('click', () => (location.hash = '#/controladora'));
 
   // Política de autoplay: o áudio só começa depois de um clique/tecla. MIDI não conta como gesto.

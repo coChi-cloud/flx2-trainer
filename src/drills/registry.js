@@ -29,6 +29,42 @@ export const DRILLS = [
     controles: 'tempo slider e jog do deck 2',
     load: () => import('./beatmatch.js'),
   },
+  {
+    id: 'segura-a-deriva',
+    nome: 'Segura a deriva',
+    modulo: 4,
+    fase: 2,
+    descricao: 'As faixas começam juntas e o deck 2 vai escorregando. Mantenha o encaixe com o JOG e o TEMPO do deck 2.',
+    controles: 'tempo slider e jog do deck 2',
+    load: () => import('./segura-a-deriva.js'),
+  },
+  {
+    id: 'troca-de-graves',
+    nome: 'Troca de graves',
+    modulo: 5,
+    fase: 2,
+    descricao: 'No começo da frase, abra o LOW de uma faixa e corte o da outra ao mesmo tempo. Três rodadas.',
+    controles: 'EQ LOW dos canais 1 e 2',
+    load: () => import('./troca-de-graves.js'),
+  },
+  {
+    id: 'volume-igual',
+    nome: 'Volume igual',
+    modulo: 5,
+    fase: 2,
+    descricao: 'O deck 2 vem mais alto ou mais baixo. Compare com o crossfader e iguale com o fader do canal 2.',
+    controles: 'fader do canal 2 e crossfader',
+    load: () => import('./volume-igual.js'),
+  },
+  {
+    id: 'transicao-guiada',
+    nome: 'Transição guiada',
+    modulo: 6,
+    fase: 2,
+    descricao: 'Uma mixagem completa com troca de graves, seguindo um roteiro com o que mexer e quando.',
+    controles: 'faders e EQ LOW dos canais 1 e 2',
+    load: () => import('./transicao-guiada.js'),
+  },
 ];
 
 export function getDrill(id) {

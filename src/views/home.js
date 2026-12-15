@@ -2,6 +2,7 @@ import { h } from '../ui/dom.js';
 import { getHistory, getLessonState } from '../storage.js';
 import { LESSONS } from '../lessons/index.js';
 import { getMode } from '../input.js';
+import { DRILLS } from '../drills/registry.js';
 
 export function render(root, _p, app) {
   const done = LESSONS.filter((l) => getLessonState(l.id).done).length;
@@ -22,7 +23,7 @@ export function render(root, _p, app) {
         h('h3', {}, '1. Aulas'),
         h('p', { class: 'muted' }, `${done} de ${LESSONS.length} aulas concluídas. Comece pelo tour da controladora.`),
       ),
-      h('a', { class: 'card link', href: '#/treinos' }, h('h3', {}, '2. Treinos'), h('p', { class: 'muted' }, 'Onde fica?, Conte a frase e Beatmatch de ouvido.')),
+      h('a', { class: 'card link', href: '#/treinos' }, h('h3', {}, '2. Treinos'), h('p', { class: 'muted' }, `${DRILLS.length} treinos: da posição dos controles até a transição completa.`)),
       h('a', { class: 'card link', href: '#/livre' }, h('h3', {}, '3. Modo livre'), h('p', { class: 'muted' }, 'Dois decks, faixas geradas e nota para cada transição.')),
       h(
         'a',

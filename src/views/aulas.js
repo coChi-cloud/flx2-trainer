@@ -14,7 +14,7 @@ function bestScore(drillId) {
 function lessonStatus(l) {
   const st = getLessonState(l.id);
   if (st.done) return h('span', { class: 'tag ok' }, 'concluída');
-  if (!l.file) return h('span', { class: 'tag' }, 'Fase 2');
+  if (!l.file) return h('span', { class: 'tag' }, 'em breve');
   return h('span', { class: 'tag warn' }, 'em andamento');
 }
 
@@ -39,7 +39,7 @@ export async function render(root, [id], app) {
 
   const lesson = getLesson(id);
   if (!lesson?.file) {
-    root.append(h('h1', {}, 'Aula ainda não disponível'), h('p', {}, 'Esta aula chega na Fase 2.'), h('a', { href: '#/aulas' }, '← Voltar às aulas'));
+    root.append(h('h1', {}, 'Aula ainda não disponível'), h('p', {}, 'Esta aula chega num dos próximos blocos.'), h('a', { href: '#/aulas' }, '← Voltar às aulas'));
     return;
   }
   app.placeVirtual(null, { collapsed: true });
