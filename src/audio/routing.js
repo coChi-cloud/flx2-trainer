@@ -6,7 +6,6 @@ import { engine } from './engine.js';
 import { slotFor } from './sampler.js';
 import { getSettings } from '../storage.js';
 import { padModeByDeck } from '../input.js';
-import { toast } from '../ui/dom.js';
 
 let enabled = false;
 let blocked = []; // prefixos bloqueados, ex.: ['deck1.pad', 'deck2.sync']
@@ -23,15 +22,6 @@ export function disableRouting() {
   enabled = false;
   blocked = [];
   onSyncPress = null;
-}
-
-// Na FLX2 real, girar o jog por cima com a música tocando faz scratch (modo Vinyl, padrão do
-// rekordbox). O app não simula o scratch: trata como empurrão, mas avisa uma vez por sessão.
-let topHinted = false;
-function topHint() {
-  if (topHinted) return;
-  topHinted = true;
-  toast('Dica: na FLX2 real, girar o jog por cima com a música tocando faz scratch. Para acertar a fase, gire pela borda.', 'info');
 }
 
 // MASTER LEVEL (lateral) vale sempre, mesmo nos treinos que bloqueiam o mixer.
@@ -89,14 +79,15 @@ bus.on('control', (ev) => {
   else if (part === 'cue' && ev.action === 'press' && !ev.shift) d.cuePress();
   else if (part === 'cue' && ev.action === 'release') d.cueRelease();
   else if (part === 'tempo' && ev.action === 'change') d.setTempoValue(ev.value, { range: s.tempoRange, downIsFaster: s.tempoDownIsFaster });
-  else if (part === 'jog' && ev.action === 'delta') {
+  else if (part === 'jog' && (ev.action === 'press' || ev.action === 'release')) {
+    // toque no topo do jog: com o modo Vinyl ligado, segura o prato (scratch); SHIFT + topo é search
+    if (ev.action === 'release') d.scratch.end();
+    else if (!ev.shift && s.vinylMode !== false) d.scratch.start();
+  } else if (part === 'jog' && ev.action === 'delta') {
     if (ev.variant === 'topo' && ev.shift) d.search(ev.delta);
-    else {
-      if (ev.variant === 'topo' && d.playing) topHint();
-      d.jog(ev.delta);
-    }
-  }
-  else if (part === 'sync' && ev.action === 'press' && !ev.shift) {
+    else if (d.scratch.active && ev.variant === 'topo' && ev.vinyl !== false) d.scratch.move(ev.delta * (s.scratchSens || 0.012));
+    else d.jog(ev.delta);
+  } else if (part === 'sync' && ev.action === 'press' && !ev.shift) {
     if (onSyncPress) onSyncPress(n);
     else if (d.syncOn) {
       d.syncOn = false;

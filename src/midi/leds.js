@@ -25,6 +25,15 @@ export function ledMessage(controlId, on, { padMode = 'hotcue' } = {}) {
   return null;
 }
 
+/** Modo Vinyl (canal 1/2, nota 23). A FLX2 não troca o modo sozinha: quem manda é o app. */
+export function vinylModeMessages(on) {
+  const v = on ? 0x7f : 0x00;
+  return [
+    [0x90, 23, v],
+    [0x91, 23, v],
+  ];
+}
+
 export function trackLoadMessage(deck) {
   return [0x9f, deck - 1, 0x7f];
 }

@@ -2,6 +2,10 @@
 titulo: Novidades
 ---
 
+## 15/12/2026 (noite) — Scratch
+
+- **Scratch no jog**: encostar no topo do jog para a música; girar faz scratch para a frente e para trás; soltar volta a tocar. Dá para desligar (Modo Vinyl) e ajustar a sensibilidade em Ajustes.
+
 ## 15/12/2026 (noite) — Sampler
 
 - O modo **Sampler** dos pads agora toca: 16 sons do app (deck 1 = slots 1 a 8, deck 2 = 9 a 16). SHIFT + pad para o som.

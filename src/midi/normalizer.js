@@ -88,6 +88,7 @@ export function createNormalizer(map, overrides = {}) {
     if (e.padMode) common.padMode = e.padMode;
     if (e.mode) common.selectMode = e.mode;
     if (e.variant) common.variant = e.variant;
+    if (e.vinyl !== undefined) common.vinyl = e.vinyl;
 
     if (part === 'note') {
       return { events: [{ ...common, action: velocity > 0 ? 'press' : 'release' }], decoded };

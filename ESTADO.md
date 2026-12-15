@@ -44,6 +44,15 @@ Decisões do bloco 1:
 - LEDs: no modo Sampler, o pad fica aceso enquanto o som toca.
 - ⚠ No rekordbox cada slot toca o que você carregou nele.
 
+### Push 13: scratch no jog
+
+- `src/audio/scratch.js`: tocar no topo do jog (modo Vinyl ligado) segura o prato, e a música para. Girar move a música para a frente ou para trás com som; soltar volta a tocar de onde o prato ficou (se estava tocando). Com a música parada, o scratch só move o ponto, com som, e não dá play.
+- Como o Web Audio não toca de trás para a frente, o som sai em grãos de 25 ms: para a frente, do próprio arquivo; para trás, de uma janela de 3 s invertida, refeita quando o prato sai dela. Velocidade máxima 4x. Testado em `tests/scratch.test.js` com um contexto de áudio de mentira.
+- **Modo Vinyl** em Ajustes → Jog e scratch (ligado por padrão, como no rekordbox). A lista MIDI diz que a FLX2 não troca o modo sozinha: o app manda a nota 23 (canal 1/2, 0x7F liga, 0x00 desliga) ao conectar e ao mudar a opção. Desligado, o topo funciona como a borda (empurra/segura). Se a FLX2 mandar o giro pelo CC 35 (Vinyl desligado nela), o app trata como empurrão mesmo com a opção ligada.
+- SHIFT + topo continua sendo search, sem scratch. A borda nunca faz scratch.
+- Saiu a dica "na FLX2 real, girar por cima faz scratch" (agora o app faz).
+- Decisão: sensibilidade padrão 12 ms de música por passo do jog. Na FLX2 virtual, uma volta inteira anda 1,8 s, como um disco a 33 rpm. ⚠ Na FLX2 real, quantos passos o jog manda por volta não está na lista MIDI: ajustar em Ajustes (4 a 30 ms) e anotar o valor bom.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
@@ -51,7 +60,7 @@ Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho est
 ### Push 11: extras
 
 - **Prática do dia** (`#/pratica`, menu "Hoje", e um cartão na tela inicial): rotina de 15 a 20 minutos montada por `src/lessons/pratica.js` a partir das aulas concluídas e do histórico: aquecimento (tour da aula 1 para quem começa; senão Onde fica? se estiver fraco ou esquecido, ou Camelot rápido), foco (treino principal do primeiro módulo não concluído), ponto fraco (pior média recente; senão o treino mais esquecido), fechamento (modo livre depois da aula 6; antes, o quiz com a menor nota) e, se faltar tempo, mais uma rodada do foco um nível acima ou o treino da próxima aula. O nível sugerido sobe quando a melhor nota no nível atual passa de 85. Treinos feitos hoje são marcados sozinhos.
-- **Glossário** (`#/glossario`, link no rodapé): 48 termos em `content/glossario.json`, com busca sem acento.
+- **Glossário** (`#/glossario`, link no rodapé): 48 termos (49 desde o push 13) em `content/glossario.json`, com busca sem acento.
 - **Novidades** (`#/novidades`, link no rodapé com uma bolinha laranja quando há novidade não vista): `content/novidades.md`, uma seção por atualização.
 - **Backup**: o de Progresso já existia (localStorage: progresso, ajustes, mapa, layout, planejador). Agora inclui, se você marcar, a análise das faixas da Biblioteca (sem o áudio); ao restaurar, as faixas voltam como "só a análise" se o arquivo não estiver no navegador.
 - A tabela de aulas em Progresso usa a mesma regra de módulo concluído da tela de aulas.
@@ -173,7 +182,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 - **Sem master tempo (keylock)**: mudar o tempo muda também o tom, como no vinil.
 - **Sem pré-escuta separada no fone**: tudo sai na mesma saída estéreo. A saída pode ser escolhida em Ajustes (`setSinkId`), mas o roteamento de 4 canais (master + fone) ainda não foi feito.
 - **Política de autoplay**: o áudio só começa depois de um clique ou tecla na página. Mexer na FLX2 não conta como gesto; o app avisa com um toast.
-- **Scratch**: girar o jog por cima com a música tocando faz scratch no rekordbox. O app não simula o scratch: trata como empurrão e mostra uma dica uma vez por sessão.
+- **Scratch**: o app faz scratch pelo topo do jog, mas em grãos de 25 ms; não tem o som "contínuo" do rekordbox e não tem o modo "Slip". A sensibilidade com a FLX2 real precisa ser ajustada (⚠).
 - **Tom das faixas próprias** não é detectado: copie do rekordbox.
 - **Modo livre**: a nota de frase supõe frases de 32 tempos a partir do primeiro "1" da faixa.
 

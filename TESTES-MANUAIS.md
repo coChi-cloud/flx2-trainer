@@ -141,3 +141,15 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 ## 19. Sampler (2 min)
 
 - [ ] SHIFT + BEAT SYNC e pad 4 (modo Sampler). Os 8 pads do deck 1 e os 8 do deck 2 tocam sons diferentes; apertar de novo recomeça; SHIFT + pad para. O pad fica aceso enquanto o som toca.
+
+## 20. Scratch no jog (5 min)
+
+1. Ajustes → Jog e scratch: deixe o **Modo Vinyl** ligado. Conecte a FLX2.
+2. Modo livre, deck 1 tocando. Encoste a mão no topo do jog: a música deve parar na hora.
+3. Gire o topo para a frente e para trás: deve sair som de scratch, nos dois sentidos. Solte: a música volta a tocar de onde o prato ficou.
+4. Anote se o scratch está rápido ou lento demais para o giro da mão e ajuste a **Sensibilidade do scratch** até soar natural. Anote o valor que ficou bom (para virar o padrão).
+5. SHIFT + girar o topo: deve avançar/voltar rápido (search), sem parar a música.
+6. Girar pela borda: continua empurrando/segurando, sem scratch.
+7. Desligue o Modo Vinyl em Ajustes e repita o passo 2: a música não para e o topo só empurra/segura. Confira na tela "Controladora" (ou no teste-flx2.html) se o giro por cima passou a chegar pelo CC 35.
+8. Ligue de novo e confira que volta a chegar pelo CC 34.
+

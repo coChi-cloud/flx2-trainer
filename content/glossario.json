@@ -27,7 +27,7 @@
   { "termo": "Frase", "def": "Bloco de tempos (geralmente 32, ou 8 compassos) em que a música muda alguma coisa no começo do próximo." },
   { "termo": "Hot cue", "def": "Ponto marcado num pad: apertar pula direto para ele. SHIFT + pad apaga." },
   { "termo": "Intro e outro", "def": "Começo e fim de uma faixa de pista, geralmente só com batida: bons para mixar." },
-  { "termo": "Jog wheel", "def": "O prato grande de cada deck. Pela borda empurra ou segura a música (acerta a fase); por cima, parado, procura um ponto; tocando, no modo Vinyl do rekordbox, faz scratch." },
+  { "termo": "Jog wheel", "def": "O prato grande de cada deck. Pela borda empurra ou segura a música (acerta a fase); por cima, com o modo Vinyl ligado, faz scratch (com a música parada, serve para procurar um ponto)." },
   { "termo": "Limitador", "def": "Proteção que segura o volume no máximo. Se ele trabalha o tempo todo, o volume está alto demais." },
   { "termo": "Master", "def": "O som que sai para as caixas. Na FLX2, o volume fica no MASTER LEVEL, na lateral esquerda." },
   { "termo": "MASTER CUE", "def": "Botão que manda para o fone o som que está saindo para a pista." },
@@ -40,11 +40,12 @@
   { "termo": "Quantize", "def": "Opção do rekordbox que encaixa hot cues e loops na grade mesmo se você apertar um pouco fora." },
   { "termo": "rekordbox", "def": "O software de DJ da AlphaTheta (Pioneer DJ) que a FLX2 controla." },
   { "termo": "Sampler", "def": "Modo dos pads que toca sons curtos guardados no software." },
+  { "termo": "Scratch", "def": "Mexer a música para a frente e para trás com a mão no jog, como num disco. Na FLX2, pelo topo do jog com o modo Vinyl ligado; a borda não faz scratch." },
   { "termo": "Set", "def": "A sequência de músicas que você toca numa apresentação." },
   { "termo": "SHIFT", "def": "Botão que, segurado, dá uma segunda função aos outros botões e pads." },
   { "termo": "SMART FADER", "def": "Transição assistida: ao mover o crossfader, o software ajusta volume, BPM e graves sozinho." },
   { "termo": "TEMPO slider", "def": "Controle vertical na ponta direita de cada deck: muda o BPM. Na FLX2, \"−\" em cima e \"+\" embaixo." },
   { "termo": "Tom", "def": "A \"casa\" das notas de uma música. Tons que combinam tocam juntos sem soar desafinado." },
   { "termo": "Troca de graves", "def": "Abrir o LOW da faixa nova e cortar o da antiga ao mesmo tempo, no começo de uma frase." },
-  { "termo": "Vinyl mode", "def": "Modo do rekordbox em que girar o jog por cima com a música tocando faz scratch. Vem ligado." }
+  { "termo": "Vinyl mode", "def": "Modo em que encostar no topo do jog segura a música e girar por cima faz scratch. Vem ligado no rekordbox e no app (Ajustes → Jog e scratch)." }
 ]

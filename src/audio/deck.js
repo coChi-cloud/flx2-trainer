@@ -2,6 +2,7 @@
 // Sem master tempo (keylock) na Fase 1: mudar o tempo muda também o tom, como no vinil.
 
 import { PadFx } from './padfx.js';
+import { Scratch } from './scratch.js';
 import { bus } from '../events.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -57,6 +58,7 @@ export class Deck {
     // Pad FX entre o fader e a saída (ver padfx.js)
     this.padFx = new PadFx(this);
     this.padFx.wire(this.fader, this.output);
+    this.scratch = new Scratch(this);
     this.fader.connect(this.analyser);
     this.levelBuf = new Float32Array(this.analyser.fftSize);
     this.eqValues = { hi: 0.5, mid: 0.5, low: 0.5 };
@@ -67,6 +69,7 @@ export class Deck {
 
   load(buffer, meta) {
     this.padFx?.releaseAll();
+    this.scratch?.cancel();
     bus.emit('deck-loaded', this.n);
     this.stopSource();
     this.buffer = buffer;
@@ -111,6 +114,7 @@ export class Deck {
 
   // posição (s) no instante de contexto t
   positionAt(t = this.ctx.currentTime) {
+    if (this.scratch?.active) return this.scratch.pos;
     if (!this.playing) return this.anchorPos;
     let p = this.anchorPos + (t - this.anchorTime) * this.rate;
     if (this.loop && p > this.loop.end) p = this.loop.start + ((p - this.loop.start) % (this.loop.end - this.loop.start));
@@ -183,6 +187,11 @@ export class Deck {
 
   play() {
     if (!this.buffer || this.playing) return;
+    if (this.scratch?.active) {
+      // PLAY com o dedo no prato: volta a tocar quando soltar
+      this.scratch.wasPlaying = true;
+      return;
+    }
     if (this.anchorPos >= this.duration - 0.05) this.anchorPos = this.cuePoint;
     this.playing = true;
     this.startSource(this.anchorPos);
@@ -190,6 +199,7 @@ export class Deck {
   }
 
   pause() {
+    if (this.scratch?.active) this.scratch.wasPlaying = false;
     if (!this.playing) return;
     this.anchorPos = this.position();
     this.playing = false;

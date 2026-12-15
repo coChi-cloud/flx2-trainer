@@ -1,7 +1,7 @@
 // Liga o estado do app aos LEDs da FLX2 real (quando conectada e com a opção ligada em Ajustes).
 import { bus } from '../events.js';
 import * as midi from './connection.js';
-import { createLedMirror, trackLoadMessage } from './leds.js';
+import { createLedMirror, trackLoadMessage, vinylModeMessages } from './leds.js';
 import { padModeByDeck } from '../input.js';
 import { engine } from '../audio/engine.js';
 import { getSettings } from '../storage.js';
@@ -62,11 +62,20 @@ export function suspendLeds(v) {
   suspended = v;
 }
 
+/** Manda à FLX2 o modo Vinyl escolhido em Ajustes (não é LED: vale mesmo com os LEDs desligados). */
+export function sendVinylMode() {
+  if (suspended || midi.getStatus().state !== 'connected') return;
+  for (const m of vinylModeMessages(getSettings().vinylMode !== false)) midi.send(m);
+}
+
 export function initLedSync() {
   bus.on('midi-status', (st) => {
     if (st.state === 'connected') {
       mirror.reset();
-      setTimeout(refreshAll, 300);
+      setTimeout(() => {
+        sendVinylMode();
+        refreshAll();
+      }, 300);
     }
   });
   bus.on('padmode', () => {

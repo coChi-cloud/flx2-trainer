@@ -7,6 +7,7 @@ import { eventToAudioTime } from '../audio/timing.js';
 import { bus } from '../events.js';
 import { DEFAULT_KEYMAP, keyLabel } from '../ui/keyboard.js';
 import { getControl } from '../controls.js';
+import { sendVinylMode } from '../midi/led-sync.js';
 
 export function render(root, _p, app) {
   app.hideVirtual();
@@ -192,6 +193,58 @@ export function render(root, _p, app) {
           h('option', { value: 'suave', selected: s.crossfaderCurve === 'suave' }, 'Suave (mixagem longa)'),
           h('option', { value: 'corte', selected: s.crossfaderCurve === 'corte' }, 'Corte (scratch/cortes rápidos)'),
         ),
+      ),
+    ),
+  );
+
+  // ---------- jog e scratch ----------
+  const sensLabel = h('span', { class: 'muted' });
+  const showSens = (v) => (sensLabel.textContent = `${Math.round(v * 1000)} ms de música por passo do jog`);
+  showSens(s.scratchSens || 0.012);
+  root.append(
+    h('h2', {}, 'Jog e scratch'),
+    h(
+      'div',
+      { class: 'card' },
+      h(
+        'p',
+        {},
+        h(
+          'label',
+          { class: 'chk' },
+          h('input', {
+            type: 'checkbox',
+            checked: s.vinylMode !== false,
+            onchange: (e) => {
+              setSetting('vinylMode', e.target.checked);
+              sendVinylMode();
+            },
+          }),
+          'Modo Vinyl: o topo do jog faz scratch (desligado, o topo só acelera ou freia a música, como a borda)',
+        ),
+      ),
+      h(
+        'div',
+        { class: 'row' },
+        h('span', {}, 'Sensibilidade do scratch:'),
+        h('input', {
+          type: 'range',
+          min: 4,
+          max: 30,
+          step: 1,
+          value: Math.round((s.scratchSens || 0.012) * 1000),
+          oninput: (e) => {
+            const v = Number(e.target.value) / 1000;
+            setSetting('scratchSens', v);
+            showSens(v);
+          },
+        }),
+        sensLabel,
+      ),
+      h(
+        'p',
+        { class: 'muted' },
+        'Com a FLX2 conectada, o app avisa a controladora do modo escolhido (ela não troca o modo sozinha). ⚠ A sensibilidade padrão é um chute: ajuste até um giro de mão no jog soar natural.',
       ),
     ),
   );

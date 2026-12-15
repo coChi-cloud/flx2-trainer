@@ -174,7 +174,10 @@ export class AudioEngine {
 
   stopAll() {
     this.sampler?.stopAll();
-    for (const d of this.decks || []) d.padFx?.releaseAll();
+    for (const d of this.decks || []) {
+      d.padFx?.releaseAll();
+      d.scratch?.cancel();
+    }
     for (const d of this.decks) {
       d.pause();
       d.stopSource();

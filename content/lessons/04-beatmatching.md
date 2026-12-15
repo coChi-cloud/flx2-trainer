@@ -21,7 +21,7 @@ Como saber de ouvido que está fora? Quando a fase está errada, você ouve um b
 ## Onde fica na FLX2
 
 - **TEMPO slider** (um por deck, na ponta direita do deck): muda o BPM. Na FLX2 o "−" fica em cima e o "+" embaixo: puxar para baixo acelera.
-- **JOG**: com a música tocando, girar **pela borda** para a frente empurra (acelera por um instante) e para trás segura. Serve para acertar a fase. Não gire por cima com a música tocando: no rekordbox, com o modo Vinyl ligado (o padrão), o topo faz scratch.
+- **JOG**: com a música tocando, girar **pela borda** para a frente empurra (acelera por um instante) e para trás segura. Serve para acertar a fase. Não gire por cima com a música tocando: com o modo Vinyl ligado (o padrão, aqui e no rekordbox), encostar no topo para a música e girar faz scratch.
 - **CUE de fone** do canal (no mixer): manda o canal para o fone, para você acertar a faixa antes de ela ir para a pista.
 - **BEAT SYNC**: faz tudo isso sozinho. É uma ferramenta legítima, mas sem saber fazer de ouvido você fica na mão quando a grade da música estiver errada.
 

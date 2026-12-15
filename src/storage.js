@@ -12,6 +12,8 @@ const DEFAULTS = {
     forcedMode: null, // null = automático | 'controladora' | 'simulado'
     showKeyHints: true,
     ledsOn: true, // acender os LEDs da FLX2 real (MIDI-OUT)
+    vinylMode: true, // topo do jog faz scratch (como o modo Vinyl do rekordbox)
+    scratchSens: 0.012, // segundos de música por "passo" do jog no scratch (⚠ ajustar com a FLX2)
   },
   lessons: {}, // { [lessonId]: { checklist: {idx: true}, done: bool } }
   history: [], // [{ drill, score, mode, date, details }]
