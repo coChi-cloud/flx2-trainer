@@ -1,6 +1,8 @@
 // Progresso: histórico por treino (separado por modo), aulas concluídas e backup.
 import { h, clear, downloadText, toast, scoreClass } from '../ui/dom.js';
-import { getHistory, exportBackup, importBackup, resetAll, getLessonState } from '../storage.js';
+import { getHistory, exportBackup, importBackup, resetAll } from '../storage.js';
+import { lessonStatus } from '../lessons/status.js';
+import { db } from '../library/db.js';
 import { DRILLS } from '../drills/registry.js';
 import { CURRICULUM } from '../lessons/index.js';
 
@@ -85,17 +87,28 @@ export function render(root, _p, app) {
       'table',
       { class: 'simple' },
       h('tr', {}, h('th', {}, 'Aula'), h('th', {}, 'Situação')),
-      CURRICULUM.map((l) => h('tr', {}, h('td', {}, `${l.n}. ${l.titulo}`), h('td', {}, !l.file ? 'Fase 2' : getLessonState(l.id).done ? '✓ concluída' : 'em andamento'))),
+      CURRICULUM.map((l) => {
+        const st = l.file ? lessonStatus(l) : null;
+        return h('tr', {}, h('td', {}, `${l.n}. ${l.titulo}`), h('td', {}, !st ? 'em breve' : st.done ? '✓ concluída' : st.started ? 'em andamento' : 'não começou', st?.quizBest !== null && st?.quizBest !== undefined ? ` · quiz ${st.quizBest}%` : ''));
+      }),
     ),
   );
 
   const fileInput = h('input', { type: 'file', accept: 'application/json', style: { display: 'none' } });
+  const withLib = h('input', { type: 'checkbox', checked: true });
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files[0];
     if (!f) return;
     try {
-      importBackup(await f.text());
-      toast('Backup importado.');
+      const text = await f.text();
+      importBackup(text);
+      // análise das faixas (sem os arquivos de áudio)
+      const lib = JSON.parse(text).biblioteca || [];
+      for (const t of lib) {
+        const had = await db.getFile(t.id).catch(() => null);
+        await db.putTrack({ ...t, hasFile: !!had?.blob });
+      }
+      toast(`Backup importado${lib.length ? ` (com ${lib.length} faixa(s) da Biblioteca, sem o áudio)` : ''}.`);
       location.reload();
     } catch (err) {
       toast(err.message || 'Não foi possível importar.', 'err');
@@ -103,11 +116,22 @@ export function render(root, _p, app) {
   });
   root.append(
     h('h2', {}, 'Backup'),
-    h('p', { class: 'muted' }, 'Seu progresso fica só neste navegador. Exporte de vez em quando para não perder (limpar dados do navegador apaga tudo).'),
+    h('p', { class: 'muted' }, 'Seu progresso, os ajustes, o mapa da FLX2, o planejador de set e (se você quiser) a análise das suas faixas ficam só neste navegador. Exporte de vez em quando para não perder: limpar os dados do navegador apaga tudo. Os arquivos de áudio não entram no backup.'),
     h(
       'div',
       { class: 'row' },
-      h('button', { onclick: () => downloadText(`flx2-trainer-backup-${new Date().toISOString().slice(0, 10)}.json`, exportBackup()) }, 'Exportar backup'),
+      h(
+        'button',
+        {
+          onclick: async () => {
+            const data = JSON.parse(exportBackup());
+            if (withLib.checked) data.biblioteca = (await db.listTracks().catch(() => [])).map((t) => ({ ...t, hasFile: false }));
+            downloadText(`flx2-trainer-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2));
+          },
+        },
+        'Exportar backup',
+      ),
+      h('label', { class: 'small' }, withLib, ' incluir a análise das faixas da Biblioteca (sem o áudio)'),
       h('button', { onclick: () => fileInput.click() }, 'Importar backup'),
       h(
         'button',

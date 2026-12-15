@@ -1,0 +1,64 @@
+---
+titulo: Novidades
+---
+
+## 15/12/2026 — Extras
+
+- **Prática do dia**: uma rotina de 15 a 20 minutos montada pelo seu progresso (aquecimento, foco, ponto fraco e fechamento).
+- **Glossário** com os termos de DJ explicados em português.
+- **Novidades**: esta tela.
+- **Backup** agora também leva a análise das suas faixas (sem os arquivos de áudio).
+
+## 15/12/2026 — Fase 3
+
+- **Aulas 10 e 11** com quiz.
+- **Gravação** da sessão do modo livre: clicar num erro da linha do tempo toca o trecho.
+- **Pista virtual** no modo livre, com as regras à mostra.
+- **Modo Coach**: escuta a FLX2 enquanto você toca no rekordbox e avisa de riscos no mixer.
+- **LEDs da FLX2** acendem conforme o app (PLAY, CUE, BEAT SYNC, pads).
+
+## 15/12/2026 — Módulo 9
+
+- **Aula 9** com quiz.
+- **Planejador de set**: CSV, XML do rekordbox e Biblioteca; nota de cada passagem, curva de energia e sugestão de ordem.
+- Treino **Monte a ordem**.
+
+## 15/12/2026 — Módulo 8
+
+- **Aula 8** com quiz e a roda Camelot interativa.
+- Treinos **Combina ou briga?** e **Camelot rápido**.
+
+## 15/12/2026 — Módulo 7
+
+- **Aula 7** com quiz.
+- Treinos **Hot cue no tempo** e **Loop no tempo**, com nota pela precisão em milissegundos.
+
+## 15/12/2026 — Transição por técnica e Pad FX
+
+- Treino **Transição por técnica**: blend longo, filtro, echo out e loop e corte.
+- O modo **Pad FX** agora tem som: echo, roll, filtros e trans.
+
+## 15/12/2026 — Modo livre completo
+
+- Nota por **frase** e por **harmonia** (roda Camelot).
+- **Relatório** com linha do tempo clicável, **desafios** e **ranking** separado com e sem SYNC.
+- Pesos da nota editáveis em Ajustes.
+
+## 15/12/2026 — Suas músicas
+
+- **Biblioteca**: arraste suas músicas; o app acha o BPM e deixa você conferir a grade. Nada sai do seu computador.
+- Suas faixas no **modo livre** e no **Beatmatch**.
+
+## 15/12/2026 — Módulos 2 e 3 e quizzes
+
+- **Quiz** em cada aula e regra de módulo concluído.
+- Treinos **Grade certa** e **Ache a seção**.
+
+## 15/12/2026 — FLX2 virtual nova
+
+- A FLX2 virtual agora segue o desenho oficial do manual (o TEMPO fica à direita de cada deck).
+- O mapa MIDI foi conferido inteiro na lista oficial da AlphaTheta.
+
+## 15/12/2026 — Correções
+
+- O treino **Transição guiada** abre direto pelo link.

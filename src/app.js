@@ -22,6 +22,10 @@ import * as configView from './views/config.js';
 import * as bibliotecaView from './views/biblioteca.js';
 import * as planejadorView from './views/planejador.js';
 import * as coachView from './views/coach.js';
+import * as praticaView from './views/pratica.js';
+import * as glossarioView from './views/glossario.js';
+import * as novidadesView from './views/novidades.js';
+import { latestNewsId } from './views/novidades.js';
 
 const ROUTES = [
   { re: /^$/, view: homeView, nav: '' },
@@ -34,6 +38,9 @@ const ROUTES = [
   { re: /^biblioteca$/, view: bibliotecaView, nav: 'biblioteca' },
   { re: /^planejador$/, view: planejadorView, nav: 'planejador' },
   { re: /^coach$/, view: coachView, nav: 'coach' },
+  { re: /^pratica$/, view: praticaView, nav: 'pratica' },
+  { re: /^glossario$/, view: glossarioView, nav: 'glossario' },
+  { re: /^novidades$/, view: novidadesView, nav: 'novidades' },
 ];
 
 export const app = {
@@ -265,6 +272,12 @@ async function main() {
     setDockCollapsed(!document.getElementById('dock').classList.contains('collapsed'));
   });
   bus.on('dock', (ev) => setDockCollapsed(!!ev.collapsed));
+  // bolinha em "Novidades" quando há uma atualização que você ainda não viu
+  latestNewsId().then((id) => {
+    if (id && load().lastNews !== id && !document.querySelector('.news-dot')) {
+      document.getElementById('news-link')?.after(Object.assign(document.createElement('span'), { className: 'news-dot', title: 'Novidade' }));
+    }
+  });
   // atalho para depuração no console do navegador (útil no Claude Code)
   window.__flx2 = { engine, bus, virtual, getMode, emitVirtual, controlValue: (id) => controlState.get(id) };
   document.getElementById('mode-pill').addEventListener('click', () => (location.hash = '#/controladora'));

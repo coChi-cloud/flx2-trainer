@@ -130,3 +130,10 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Pista virtual**: o medidor sobe com uma transição limpa e cai com silêncio.
 - [ ] **Modo Coach** com o rekordbox aberto: o app consegue abrir a FLX2 ao mesmo tempo? (macOS; no Windows só com o Windows MIDI Services). Somar os graves de propósito e ver o aviso.
 - [ ] No Modo Coach, os LEDs não devem piscar diferente do que o rekordbox manda.
+
+## 18. Extras (5 min)
+
+- [ ] **Hoje** (Prática do dia): a rotina faz sentido para o ponto em que você está? Depois de fazer um treino, ele aparece marcado ao voltar.
+- [ ] **Glossário**: procurar "jog" e "fase".
+- [ ] **Novidades**: a bolinha laranja some depois de abrir a tela.
+- [ ] **Backup** com a Biblioteca: exportar, abrir o app em outro navegador (ou janela anônima), importar e conferir o progresso e as faixas ("só a análise").

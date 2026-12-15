@@ -16,6 +16,12 @@ export function render(root, _p, app) {
       'Aulas curtas, treinos com nota e um modo livre para praticar. Funciona com a FLX2 conectada (Chrome ou Edge) ou sem ela, com a FLX2 virtual.',
     ),
     h(
+      'a',
+      { class: 'card link today', href: '#/pratica' },
+      h('h3', {}, 'Prática do dia'),
+      h('p', { class: 'muted' }, 'Uma rotina de 15 a 20 minutos montada pelo seu progresso.'),
+    ),
+    h(
       'div',
       { class: 'grid' },
       h(

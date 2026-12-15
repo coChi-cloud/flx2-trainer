@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Última atualização: 15/12/2026 (trabalho da madrugada, ver "Registro das decisões"). A Fase 1 foi construída numa sessão do Claude (chat), sem acesso à FLX2 real. Os 47 testes automáticos passam, e o app foi verificado num Chrome headless com uma FLX2 simulada por software (Web MIDI falso). **Nada foi testado ainda com o hardware.**
+Última atualização: 15/12/2026 (trabalho da madrugada: 11 pushes, ver "Registro das decisões"). Testes: 97 automáticos, smoke test em 39 telas e "DJ perfeito" com nota 100 em todos os 16 treinos e no modo livre, tudo no Chrome headless. **Ainda nada foi testado com a FLX2 real.** A Fase 1 foi construída numa sessão do Claude (chat), sem acesso à FLX2 real. Os 47 testes automáticos passam, e o app foi verificado num Chrome headless com uma FLX2 simulada por software (Web MIDI falso). **Nada foi testado ainda com o hardware.**
 
 ## Fase 1: situação por item do SPEC
 
@@ -39,6 +39,14 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 11: extras
+
+- **Prática do dia** (`#/pratica`, menu "Hoje", e um cartão na tela inicial): rotina de 15 a 20 minutos montada por `src/lessons/pratica.js` a partir das aulas concluídas e do histórico: aquecimento (tour da aula 1 para quem começa; senão Onde fica? se estiver fraco ou esquecido, ou Camelot rápido), foco (treino principal do primeiro módulo não concluído), ponto fraco (pior média recente; senão o treino mais esquecido), fechamento (modo livre depois da aula 6; antes, o quiz com a menor nota) e, se faltar tempo, mais uma rodada do foco um nível acima ou o treino da próxima aula. O nível sugerido sobe quando a melhor nota no nível atual passa de 85. Treinos feitos hoje são marcados sozinhos.
+- **Glossário** (`#/glossario`, link no rodapé): 48 termos em `content/glossario.json`, com busca sem acento.
+- **Novidades** (`#/novidades`, link no rodapé com uma bolinha laranja quando há novidade não vista): `content/novidades.md`, uma seção por atualização.
+- **Backup**: o de Progresso já existia (localStorage: progresso, ajustes, mapa, layout, planejador). Agora inclui, se você marcar, a análise das faixas da Biblioteca (sem o áudio); ao restaurar, as faixas voltam como "só a análise" se o arquivo não estiver no navegador.
+- A tabela de aulas em Progresso usa a mesma regra de módulo concluído da tela de aulas.
 
 ### Push 10: Fase 3
 

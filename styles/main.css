@@ -330,3 +330,13 @@ svg.setchart .bpmdot { fill: #ff8a1f; }
 .crowd-meter > span { background: linear-gradient(90deg, #8f7bff, #ff8a1f); }
 svg.crowdchart { width: 100%; max-width: 700px; height: auto; background: #0b0d10; border-radius: 8px; }
 svg.crowdchart polyline { fill: none; stroke: #ff8a1f; stroke-width: 2; }
+
+/* extras */
+.news-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff8a1f; margin-left: 4px; vertical-align: 1px; }
+.card.today { display: block; border-color: #ff8a1f; margin-bottom: 14px; }
+ol.routine { list-style: none; padding: 0; }
+ol.routine li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 8px 0; background: var(--panel2, #1c2129); border-radius: 10px; }
+ol.routine li .rb { flex: 1; }
+ol.routine li.done { opacity: 0.6; }
+dl.glossario dt { font-weight: 700; margin-top: 12px; }
+dl.glossario dd { margin: 2px 0 0; color: var(--muted); }

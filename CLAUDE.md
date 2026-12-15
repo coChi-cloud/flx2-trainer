@@ -6,6 +6,7 @@
 - O site roda no GitHub Pages em `/flx2-trainer/`: use sempre caminhos relativos (`./src/...`), inclusive no service worker e no manifest.
 - Ao fim de cada bloco: rode `node --test`, `node tools/smoke.mjs` e `node tools/perfect-dj.mjs`, faça commit e push e atualize `TESTES-MANUAIS.md` e `ESTADO.md`.
 - Treino novo também ganha um roteiro em `tools/perfect-dj-scenarios.mjs`.
+- Aula nova ganha um quiz em `content/quizzes/<id>.json`. Cada atualização ganha uma seção em `content/novidades.md`.
 
 ## Convenções
 

@@ -6,12 +6,15 @@ Projeto pessoal e não oficial. DDJ-FLX2 e rekordbox são marcas da AlphaTheta.
 
 ## O que já tem
 
-- **Controladora**: conexão Web MIDI, FLX2 virtual que espelha a real, monitor MIDI, assistente de mapeamento e ajuste do layout virtual.
+- **Controladora**: conexão Web MIDI com o mapa conferido na lista oficial da AlphaTheta, FLX2 virtual desenhada a partir do manual, LEDs pelo MIDI-OUT, monitor MIDI, assistente de mapeamento e ajuste do layout.
 - **Modos**: com controladora e simulado, com troca automática ao plugar e desplugar.
-- **Treinos**: Onde fica?, Conte a frase, Beatmatch de ouvido, Segura a deriva, Troca de graves, Volume igual e Transição guiada.
-- **Aulas**: 1 a 6 (setup e tour, biblioteca, ouvido musical, beatmatching, volume e EQ, transições).
-- **Modo livre básico**: dois decks com faixas geradas no próprio app e nota por transição (sincronia, graves, volume e silêncio).
-- **Progresso**: histórico por treino separado por modo, backup em JSON.
+- **Aulas 1 a 11**, cada uma com checklist, quiz e regra de módulo concluído (checklist + meta do treino, sem bloquear nada).
+- **16 treinos**: Onde fica?, Grade certa, Conte a frase, Ache a seção, Beatmatch de ouvido, Segura a deriva, Troca de graves, Volume igual, Transição guiada, Transição por técnica, Hot cue no tempo, Loop no tempo, Combina ou briga?, Camelot rápido e Monte a ordem.
+- **Modo livre**: faixas geradas ou suas, nota por transição (sincronia, graves, volume, frase, harmonia e silêncio, com pesos em JSON), relatório com linha do tempo, gravação com os erros clicáveis, pista virtual, desafios e ranking com e sem SYNC.
+- **Biblioteca**: suas músicas por arrastar e soltar, BPM e grade corrigíveis, tudo só no navegador.
+- **Set**: planejador com CSV e XML do rekordbox, curva de energia e sugestão de ordem.
+- **Coach**: escuta a FLX2 enquanto você toca no rekordbox e avisa de riscos no mixer.
+- **Hoje**: prática do dia montada pelo seu progresso. Mais glossário, novidades e backup em JSON.
 - **Deploy**: GitHub Pages automático a cada push, com atualização automática do app aberto.
 
 Detalhes, desvios do spec e limitações: [`ESTADO.md`](ESTADO.md). Especificação completa: [`SPEC.md`](SPEC.md).
@@ -75,8 +78,11 @@ src/
   scoring/          pontuação (pura, testada) e roda Camelot
   drills/           treinos (um arquivo cada) + registry.js
   lessons/          currículo e renderizador Markdown
-  views/            telas
+  views/            telas (início, Hoje, aulas, treinos, modo livre, Biblioteca, Set, Coach, progresso, controladora, ajustes, glossário, novidades)
+  library/          faixas próprias (IndexedDB), importação de CSV e XML do rekordbox
 content/lessons/    aulas em Markdown
+content/quizzes/    um quiz (JSON) por aula
+content/glossario.json, content/novidades.md
 tests/              testes (node --test)
 tools/              smoke test e "DJ perfeito" (Playwright, só para desenvolvimento)
 ```
