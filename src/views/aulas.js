@@ -7,6 +7,7 @@ import { createTour } from '../ui/tour.js';
 import { DRILLS } from '../drills/registry.js';
 import { lessonStatus as computeStatus, bestScore } from '../lessons/status.js';
 import { quizCard } from '../ui/quiz.js';
+import { camelotWheel } from '../ui/camelot-wheel.js';
 
 function lessonStatus(l) {
   if (!l.file) return h('span', { class: 'tag' }, 'em breve');
@@ -67,6 +68,10 @@ export async function render(root, [id], app) {
           h('a', { class: 'btn primary', href: `#/treinos/${d.dataset.arg}` }, 'Abrir o treino'),
         ),
       );
+    }
+    if (kind === 'roda') {
+      const info = h('p', { class: 'muted small' }, 'Clique num código para ver com quais ele combina (em verde).');
+      d.append(h('div', { class: 'card' }, camelotWheel({ selected: '8A' }).el, info));
     }
     if (kind === 'calibrar') {
       d.append(h('a', { class: 'btn', href: '#/config' }, 'Fazer a calibração de latência'));

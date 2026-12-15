@@ -1,0 +1,12 @@
+{
+  "aula": "08-harmonica",
+  "perguntas": [
+    { "p": "Na roda Camelot, o que significam as letras A e B?", "opcoes": ["A = menor, B = maior", "A = rápido, B = lento", "A = deck 1, B = deck 2", "A = com vocal, B = sem vocal"], "certa": 0, "explica": "A é tom menor e B é tom maior. O número vai de 1 a 12." },
+    { "p": "Com quais códigos o 8A combina?", "opcoes": ["8A, 7A, 9A e 8B", "Só o 8A", "8A, 10A, 6A e 8B", "Qualquer A"], "certa": 0, "explica": "O mesmo código, um passo para cada lado com a mesma letra e a outra letra no mesmo número." },
+    { "p": "Qual vem depois do 12A, andando um passo?", "opcoes": ["13A", "1A", "12B", "11A"], "certa": 1, "explica": "A roda é como um relógio: depois do 12 vem o 1." },
+    { "p": "O que acontece com o tom se você acelera uma faixa uns 6% sem master tempo?", "opcoes": ["Nada", "Sobe cerca de um semitom (7 casas na roda)", "Vira o relativo maior", "Cai uma oitava"], "certa": 1, "explica": "Uns 6% de velocidade é cerca de um semitom. Por isso o master tempo (keylock) existe." },
+    { "p": "8A e 8B são…", "opcoes": ["Tons que brigam", "Tons relativos: combinam", "O mesmo tom", "Tons com BPM diferente"], "certa": 1, "explica": "Mesmo número, letra diferente: relativo menor e maior. Combinam." },
+    { "p": "Duas faixas têm o mesmo BPM, mas tons que brigam. O que é mais provável na transição?", "opcoes": ["Nada de diferente", "Um som desafinado enquanto tocam juntas", "O BPM muda sozinho", "O SYNC não funciona"], "certa": 1, "explica": "Com tons que brigam, as notas se esfregam. Uma saída é um corte seco ou um echo out, sem as duas tocarem juntas." },
+    { "p": "Onde você vê o tom de cada faixa?", "opcoes": ["Num botão da FLX2", "Na coleção do rekordbox, numa coluna de tom", "No jog", "Só ouvindo"], "certa": 1, "explica": "O rekordbox analisa o tom. Confira o formato de exibição na sua versão." }
+  ]
+}

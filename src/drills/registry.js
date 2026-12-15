@@ -110,6 +110,24 @@ export const DRILLS = [
     controles: 'pads do deck 1 (modo Beat Loop)',
     load: () => import('./loop-no-tempo.js'),
   },
+  {
+    id: 'combina-ou-briga',
+    nome: 'Combina ou briga?',
+    modulo: 8,
+    fase: 2,
+    descricao: 'Dois trechos tonais, um depois do outro e depois juntos. Diga se os tons combinam ou brigam.',
+    controles: 'pads 1 e 2 (ou os botões)',
+    load: () => import('./combina-ou-briga.js'),
+  },
+  {
+    id: 'camelot-rapido',
+    nome: 'Camelot rápido',
+    modulo: 8,
+    fase: 2,
+    descricao: 'Perguntas cronometradas sobre a roda Camelot: maior ou menor, relativo, vizinhos e o que combina.',
+    controles: 'pads 1 a 4 (ou os botões)',
+    load: () => import('./camelot-rapido.js'),
+  },
 ];
 
 export function getDrill(id) {

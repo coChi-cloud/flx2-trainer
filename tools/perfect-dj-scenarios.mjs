@@ -356,4 +356,31 @@ export const SCENARIOS = {
       return readScore(page, 5000);
     },
   },
+  'combina-ou-briga': {
+    async run(page) {
+      await clickStart(page);
+      for (let i = 0; i < 10; i++) {
+        await until(page, () => window.__flx2.debug?.par && !document.querySelector('.answers button[disabled]'), null, 20000);
+        const combina = await page.evaluate(() => window.__flx2.debug.par.combina);
+        await press(page, combina ? 'deck1.pad1' : 'deck1.pad2');
+        if (i < 9) {
+          await page.click('.answers button:has-text("Próxima")');
+          await page.waitForTimeout(200);
+        }
+      }
+      return readScore(page, 5000);
+    },
+  },
+  'camelot-rapido': {
+    async run(page) {
+      await clickStart(page);
+      for (let i = 0; i < 12; i++) {
+        await until(page, () => window.__flx2.debug?.pergunta && document.querySelectorAll('.answers button:not([disabled])').length > 0, null, 20000);
+        const k = await page.evaluate(() => window.__flx2.debug.pergunta.certa);
+        await page.click(`.answers button >> nth=${k}`);
+        await page.waitForTimeout(950);
+      }
+      return readScore(page, 5000);
+    },
+  },
 };

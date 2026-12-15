@@ -26,7 +26,7 @@
 | 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
 | 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | Pronto (Biblioteca, modo livre e Beatmatch) |
 | 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | Pronto |
-| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Módulos 2, 3 e 7 prontos (com quizzes 1–7); 8 e 9 nos próximos pushes |
+| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Módulos 2, 3, 7 e 8 prontos (com quizzes 1–8); 9 no próximo push |
 
 Decisões do bloco 1:
 
@@ -39,6 +39,13 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 8: módulo 8 (mixagem harmônica)
+
+- **Aula 8** com quiz e uma **roda Camelot interativa** (diretiva `[[roda]]` no Markdown; `src/ui/camelot-wheel.js`). Fatos de rekordbox que não consegui confirmar ficaram com ⚠ (formato de exibição do tom; onde liga o master tempo).
+- **Combina ou briga?**: o gerador ganhou `planHarmony` (acordes e baixo num tom Camelot; menor i–VI–III–VII, maior I–V–vi–IV) e `mergePlans`. Cada rodada toca A, B e os dois juntos; resposta pelos botões, pads 1/2 ou teclas 1/2. Nível 3 traz casos difíceis (±2, semitom, letra trocada). A explicação de cada resposta vem de `relation()`.
+- **Camelot rápido**: 12 perguntas cronometradas (maior/menor, relativo, um passo, o que combina e, no nível 3, o tom depois de acelerar 6%). Certa = 70 + até 30 pela rapidez.
+- `CAMELOT_PC` (nota de cada código) foi conferido por teste contra a tabela do gerador e contra a regra das quintas.
 
 ### Push 7: módulo 7 (performance pads)
 

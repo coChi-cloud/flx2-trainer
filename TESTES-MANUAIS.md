@@ -108,3 +108,9 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Hot cue no tempo** com a FLX2 (modo Hot Cue): os pads 1–4 pulam para o ponto certo. Erro médio abaixo de ~40 ms depois da calibração.
 - [ ] **Loop no tempo** com a FLX2 (modo Beat Loop): pad 5 = loop de 4 tempos, apertar de novo solta.
 - [ ] Se todos os toques vierem atrasados ou adiantados por um valor parecido, refazer a calibração em Ajustes e repetir.
+
+## 15. Módulo 8 — harmonia (5 min)
+
+- [ ] **Combina ou briga?** nível 2: com fone ou caixa, os pares que "brigam" soam desafinados quando tocam juntos. Responder com os pads 1 e 2 da FLX2.
+- [ ] **Camelot rápido**: responder com os pads 1 a 4 da FLX2.
+- [ ] Aula 8: conferir no rekordbox como ele mostra o tom (nome ou número e letra) e anotar onde liga o master tempo.

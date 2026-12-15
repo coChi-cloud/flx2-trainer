@@ -65,3 +65,90 @@ export function shiftByRate(code, rate) {
   const num = ((((x.num - 1 + 7 * semis) % 12) + 12) % 12) + 1;
   return `${num}${x.letter}`;
 }
+
+// Nota fundamental (0 = Dó … 11 = Si) de cada código
+export const CAMELOT_PC = {
+  '1A': 8, '2A': 3, '3A': 10, '4A': 5, '5A': 0, '6A': 7, '7A': 2, '8A': 9, '9A': 4, '10A': 11, '11A': 6, '12A': 1,
+  '1B': 11, '2B': 6, '3B': 1, '4B': 8, '5B': 3, '6B': 10, '7B': 5, '8B': 0, '9B': 7, '10B': 2, '11B': 9, '12B': 4,
+};
+
+/** Relação entre dois tons, em palavras (para explicar a resposta). */
+export function relation(a, b) {
+  const x = parseCamelot(a);
+  const y = parseCamelot(b);
+  if (!x || !y) return 'tom desconhecido';
+  if (x.num === y.num && x.letter === y.letter) return 'o mesmo tom';
+  if (x.num === y.num) return 'relativos (mesmo número, maior e menor): combinam';
+  const d = (((y.num - x.num) % 12) + 12) % 12;
+  if (x.letter === y.letter && (d === 1 || d === 11)) return 'vizinhos na roda (±1, mesma letra): combinam';
+  if (x.letter === y.letter && (d === 2 || d === 10)) return 'dois passos na roda: costuma brigar (alguns DJs usam como "subida de energia", com cuidado)';
+  if (x.letter === y.letter && (d === 7 || d === 5)) return 'um semitom de distância (±7 na roda): briga';
+  return `${Math.min(d, 12 - d)} passo(s) na roda${x.letter !== y.letter ? ' e letra diferente' : ''}: briga`;
+}
+
+const step = (code, n) => {
+  const x = parseCamelot(code);
+  return `${((((x.num - 1 + n) % 12) + 12) % 12) + 1}${x.letter}`;
+};
+const flip = (code) => {
+  const x = parseCamelot(code);
+  return `${x.num}${x.letter === 'A' ? 'B' : 'A'}`;
+};
+
+/** Pares para o treino "Combina ou briga?". Nível 3 inclui casos difíceis (±2, ±7, letra trocada). */
+export function makePair(level, rnd = Math.random) {
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const a = pick(CAMELOT_CODES);
+  const combine = rnd() < 0.5;
+  let b;
+  if (combine) b = pick([a, step(a, 1), step(a, -1), flip(a)]);
+  else if (level >= 3) b = pick([step(a, 2), step(a, -2), step(a, 7), step(a, -7), flip(step(a, 1))]);
+  else b = pick([step(a, 3), step(a, -3), step(a, 4), step(a, 5), step(a, 6), flip(step(a, 3))]);
+  return { a, b, combina: isCompatible(a, b) };
+}
+
+/**
+ * Perguntas do "Camelot rápido". Cada uma: { pergunta, opcoes, certa, explica }.
+ * Tipos: 'combina' (qual combina com X), 'relativo', 'sobe' (um passo), 'letra' (maior/menor),
+ * 'tempo' (tom depois de acelerar ~6% sem master tempo).
+ */
+export function makeQuestion(type, rnd = Math.random) {
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const shuffle = (arr) => arr.map((v) => [rnd(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  const a = pick(CAMELOT_CODES);
+  const nome = (c) => CAMELOT_NAMES[c];
+  let pergunta;
+  let certa;
+  let erradas;
+  let explica;
+  if (type === 'combina') {
+    certa = pick([step(a, 1), step(a, -1), flip(a)]);
+    erradas = [step(a, 3), step(a, -4), step(a, 6), flip(step(a, 2)), step(a, 7)];
+    pergunta = `Qual destes combina com ${a}?`;
+    explica = `${a} combina com ${neighbors(a).join(', ')} (mesmo código, ±1 com a mesma letra, ou a outra letra no mesmo número).`;
+  } else if (type === 'relativo') {
+    certa = flip(a);
+    erradas = [step(a, 1), flip(step(a, 1)), step(a, -1), flip(step(a, -1))];
+    pergunta = `Qual é o relativo ${a.endsWith('A') ? 'maior' : 'menor'} de ${a}?`;
+    explica = `Relativos têm o mesmo número e a outra letra: ${a} (${nome(a)}) e ${certa} (${nome(certa)}).`;
+  } else if (type === 'sobe') {
+    certa = step(a, 1);
+    erradas = [step(a, -1), step(a, 2), flip(a), step(a, 7)];
+    pergunta = `Andando um passo no sentido do relógio a partir de ${a}, você chega em…`;
+    explica = `A roda dá a volta: depois do 12 vem o 1. ${a} + 1 = ${certa}.`;
+  } else if (type === 'letra') {
+    const menor = a.endsWith('A');
+    pergunta = `${a} é um tom maior ou menor?`;
+    certa = menor ? 'Menor' : 'Maior';
+    erradas = [menor ? 'Maior' : 'Menor', 'Depende do BPM', 'Nenhum dos dois'];
+    explica = `Na roda Camelot, A = menor e B = maior. ${a} = ${nome(a)}.`;
+  } else {
+    // tempo: +6% ≈ +1 semitom = +7 na roda
+    certa = step(a, 7);
+    erradas = [step(a, 1), a, step(a, -7), flip(a)];
+    pergunta = `Sem master tempo, uma faixa em ${a} tocada uns 6% mais rápida soa em qual tom?`;
+    explica = `+6% de velocidade ≈ +1 semitom, e cada semitom anda 7 casas na roda: ${a} vira ${certa}. Por isso o master tempo (keylock) existe.`;
+  }
+  const opts = shuffle([certa, ...shuffle(erradas.filter((e) => e !== certa)).slice(0, 3)]);
+  return { type, pergunta, opcoes: opts, certa: opts.indexOf(certa), explica };
+}

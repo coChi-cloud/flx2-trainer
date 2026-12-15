@@ -63,7 +63,7 @@ export function renderMarkdown(src) {
       continue;
     }
     let m;
-    if ((m = /^\[\[(tour|treino:[\w-]+|calibrar)\]\]$/.exec(line.trim()))) {
+    if ((m = /^\[\[(tour|treino:[\w-]+|calibrar|roda)\]\]$/.exec(line.trim()))) {
       flushAll();
       const [kind, arg] = m[1].split(':');
       html.push(`<div class="directive" data-kind="${kind}"${arg ? ` data-arg="${escapeHtml(arg)}"` : ''}></div>`);

@@ -183,6 +183,51 @@ export function planTrack(o) {
   };
 }
 
+/**
+ * Trecho tonal curto (acordes + baixo, com chimbal leve) num tom Camelot, para ouvir combinações.
+ * Menor (A): i – VI – III – VII. Maior (B): I – V – vi – IV. Um acorde por compasso.
+ * @param {object} o { pc (0..11), minor (bool), bars, bpm, startBeat, hats }
+ */
+export function planHarmony({ pc, minor = true, bars = 4, bpm = 120, startBeat = 0, hats = true }) {
+  const beatSec = 60 / bpm;
+  const prog = minor
+    ? [
+        { off: 0, triad: [0, 3, 7] },
+        { off: 8, triad: [0, 4, 7] },
+        { off: 3, triad: [0, 4, 7] },
+        { off: 10, triad: [0, 4, 7] },
+      ]
+    : [
+        { off: 0, triad: [0, 4, 7] },
+        { off: 7, triad: [0, 4, 7] },
+        { off: 9, triad: [0, 3, 7] },
+        { off: 5, triad: [0, 4, 7] },
+      ];
+  const ev = Object.fromEntries([...ELEMENTS, 'crash', 'fill'].map((k) => [k, []]));
+  for (let bar = 0; bar < bars; bar++) {
+    const ch = prog[bar % 4];
+    const b0 = startBeat + bar * 4;
+    const down = ch.off > 6 ? 12 : 0;
+    ev.chord.push({ beat: b0, dur: 4, notes: ch.triad.map((t) => 48 + pc + ch.off + t - down) });
+    for (let k = 0; k < 4; k++) {
+      ev.bass.push({ beat: b0 + k + 0.5, dur: 0.35, midi: 36 + pc + ch.off - down });
+      if (hats) ev.hat.push(b0 + k + 0.5);
+    }
+  }
+  return { bpm, beatSec, beats: startBeat + bars * 4, durationSec: (startBeat + bars * 4) * beatSec + 1.5, firstBeatSec: 0, events: ev };
+}
+
+/** Junta os eventos de vários planos (mesmo BPM) num só, para tocar dois tons juntos. */
+export function mergePlans(...plans) {
+  const out = { ...plans[0], events: Object.fromEntries(Object.keys(plans[0].events).map((k) => [k, []])) };
+  for (const p of plans) {
+    for (const [k, list] of Object.entries(p.events)) out.events[k].push(...list);
+    out.beats = Math.max(out.beats, p.beats);
+    out.durationSec = Math.max(out.durationSec, p.durationSec);
+  }
+  return out;
+}
+
 // ---------------- síntese (navegador) ----------------
 
 function noiseBuffer(ctx, seconds = 1, seed = 7) {

@@ -9,7 +9,7 @@ export const CURRICULUM = [
   { id: '05-volume-eq', n: 5, titulo: 'Volume e EQ', file: 'content/lessons/05-volume-eq.md', treino: 'troca-de-graves', meta: 70 },
   { id: '06-transicoes', n: 6, titulo: 'Transições essenciais', file: 'content/lessons/06-transicoes.md', treino: 'transicao-guiada', meta: 70 },
   { id: '07-pads', n: 7, titulo: 'Performance pads', file: 'content/lessons/07-pads.md', treino: 'hotcue-no-tempo', meta: 70 },
-  { id: '08-harmonica', n: 8, titulo: 'Mixagem harmônica', file: null },
+  { id: '08-harmonica', n: 8, titulo: 'Mixagem harmônica', file: 'content/lessons/08-harmonica.md', treino: 'combina-ou-briga', meta: 70 },
   { id: '09-set', n: 9, titulo: 'Montagem de set', file: null },
   { id: '10-gravar', n: 10, titulo: 'Gravar e avaliar', file: null },
   { id: '11-pista', n: 11, titulo: 'Tocar para pessoas', file: null },
