@@ -45,7 +45,7 @@ Roteiro curto para rodar com o hardware. Anote o que falhar. Para cada falha, co
 - [ ] **Segura a deriva** nível 1: com a FLX2, os bumbos se separam aos poucos e o JOG do deck 2 traz de volta; o TEMPO do deck 2 para a deriva.
 - [ ] **Troca de graves** nível 1: antes de começar, o app pede o LOW do canal 1 no meio e o do canal 2 cortado; a lista some quando estiver certo. Girar os dois LOW no "AGORA!" dá nota alta.
 - [ ] **Volume igual**: com o crossfader dá para ouvir só um deck de cada vez; o fader do canal 2 muda o volume.
-- [ ] **Transição guiada**: o app pede fader 1 em cima, fader 2 embaixo, LOW 1 no meio e LOW 2 cortado; seguindo o roteiro, a nota passa de 80.
+- [ ] **Transição guiada**: abrir o treino direto pelo link (sem rodar outro antes): o nível, o botão Começar e os 4 passos aparecem. O app pede fader 1 em cima, fader 2 embaixo, LOW 1 no meio e LOW 2 cortado; seguindo o roteiro, a nota passa de 80.
 - [ ] Aulas 4, 5 e 6 abrem com o checklist e os cartões dos treinos.
 
 ## 8. Deploy e atualização (depois do primeiro push)

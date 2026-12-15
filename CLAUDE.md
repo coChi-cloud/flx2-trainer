@@ -4,7 +4,8 @@
 - O estado atual do projeto (o que já existe, o que falta, desvios do spec e limitações) está em `ESTADO.md`. Leia também, e atualize-o ao fim de cada bloco.
 - O manual e a lista MIDI da FLX2 estão em `referencias/` (fora do git). Use-os em vez de inventar valores. Se não estiverem lá, peça.
 - O site roda no GitHub Pages em `/flx2-trainer/`: use sempre caminhos relativos (`./src/...`), inclusive no service worker e no manifest.
-- Ao fim de cada bloco: rode `node --test`, faça commit e push e atualize `TESTES-MANUAIS.md` e `ESTADO.md`.
+- Ao fim de cada bloco: rode `node --test`, `node tools/smoke.mjs` e `node tools/perfect-dj.mjs`, faça commit e push e atualize `TESTES-MANUAIS.md` e `ESTADO.md`.
+- Treino novo também ganha um roteiro em `tools/perfect-dj-scenarios.mjs`.
 
 ## Convenções
 
@@ -18,6 +19,7 @@
 ## Como testar
 
 - Testes automáticos: `node --test`.
+- Smoke test e "DJ perfeito" no Chrome headless: `node tools/smoke.mjs` e `node tools/perfect-dj.mjs` (Playwright instalado fora do projeto; ver README).
 - Rodar local: `python -m http.server 8000` e abrir `http://localhost:8000` no Chrome ou Edge (localhost conta como contexto seguro para o Web MIDI; o service worker não é registrado em localhost).
 - No console do navegador, `window.__flx2` expõe `engine`, `bus`, `virtual` e `getMode` para depuração.
 - Sem acesso à FLX2 real: use a FLX2 virtual (mouse/teclado) ou simule o Web MIDI sobrescrevendo `navigator.requestMIDIAccess` (veja o roteiro em `ESTADO.md`).

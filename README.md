@@ -32,6 +32,16 @@ Testes automáticos (Node 18 ou mais novo, sem instalar nada):
 node --test
 ```
 
+Testes no navegador (scripts de desenvolvimento, fora do CI). Precisam do Playwright instalado **fora** do projeto (o projeto continua sem dependências):
+
+```bash
+npm i -g playwright && npx playwright install chromium   # uma vez
+node tools/smoke.mjs        # abre todas as telas, aulas e treinos; falha com erro de JS ou tela vazia
+node tools/perfect-dj.mjs   # um "DJ perfeito" roda cada treino até o fim e precisa tirar nota alta
+```
+
+Variáveis opcionais: `PLAYWRIGHT_MODULE` (caminho do módulo do Playwright) e `CHROME_PATH` (usar um Chrome já instalado).
+
 ## Publicar no GitHub Pages
 
 1. O repositório precisa ser **público** (no plano gratuito do GitHub, o Pages só publica repositórios públicos).
@@ -68,6 +78,7 @@ src/
   views/            telas
 content/lessons/    aulas em Markdown
 tests/              testes (node --test)
+tools/              smoke test e "DJ perfeito" (Playwright, só para desenvolvimento)
 ```
 
 ## Adicionar uma aula

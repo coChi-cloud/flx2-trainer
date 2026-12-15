@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Última atualização: 14/12/2026 (Fase 2, bloco 1). A Fase 1 foi construída numa sessão do Claude (chat), sem acesso à FLX2 real. Os 47 testes automáticos passam, e o app foi verificado num Chrome headless com uma FLX2 simulada por software (Web MIDI falso). **Nada foi testado ainda com o hardware.**
+Última atualização: 15/12/2026 (trabalho da madrugada, ver "Registro das decisões"). A Fase 1 foi construída numa sessão do Claude (chat), sem acesso à FLX2 real. Os 47 testes automáticos passam, e o app foi verificado num Chrome headless com uma FLX2 simulada por software (Web MIDI falso). **Nada foi testado ainda com o hardware.**
 
 ## Fase 1: situação por item do SPEC
 
@@ -35,6 +35,18 @@ Decisões do bloco 1:
 - **Volume igual**: o fader do canal 1 fica fixo em 60% e o deck 2 nunca vem mais de 7 dB mais baixo; assim sempre dá para igualar com o fader do canal 2 (que não passa de 100%). A diferença é calculada pelos ganhos (trim e faders), não medida no áudio, porque os dois decks tocam a mesma faixa.
 - **Transição guiada**: a faixa que entra é gerada com 32 tempos de silêncio no começo, então os dois decks começam juntos e já em fase. O treino controla o transporte; só faders e EQ respondem.
 - Nos treinos que precisam de "Terminei", o botão só é liberado depois que as faixas estão tocando.
+
+## Registro das decisões da noite de 14 para 15/12/2026
+
+Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 1: correção da Transição guiada + smoke test
+
+- **Bug**: abrindo a Transição guiada direto (sem outro treino antes), o mount chamava `values()`, que lia `engine.deck(1).faderValue` antes de os decks existirem. Agora `values()` usa a posição dos controles (`valueOf`) enquanto o motor de áudio não começou.
+- **Smoke test** (`tools/smoke.mjs`): abre cada tela, aula e treino numa página nova e falha com erro de JS, tela vazia ou treino sem botão para começar. Telas que ainda não existem aparecem como "ainda não existe" sem falhar.
+- **DJ perfeito** (`tools/perfect-dj.mjs` + `tools/perfect-dj-scenarios.mjs`): um roteiro por treino; exige nota ≥ 90 (Conte a frase ≥ 80, porque o toque sai pelo relógio do navegador e tem ~20 ms de jitter no headless).
+- Decisão: o Playwright **não** entra no `package.json` nem no CI (o projeto continua com zero dependências). Os scripts tentam `import('playwright')` e aceitam `PLAYWRIGHT_MODULE`/`CHROME_PATH`.
+- `window.__flx2.controlValue(id)` foi adicionado para os scripts lerem a posição de um controle.
 
 ## Mapa MIDI: o que é confirmado e o que não é
 

@@ -8,7 +8,7 @@ import { evaluateSteps } from '../scoring/metrics.js';
 import { addResult } from '../storage.js';
 import { getMode } from '../input.js';
 import { virtual } from '../ui/flx2-virtual.js';
-import { preparePositions, beatClock } from './common.js';
+import { preparePositions, beatClock, valueOf } from './common.js';
 
 const LEAD = 32; // tempos de preparação antes da mixagem
 const END = 40; // tempo da mixagem em que o treino termina
@@ -63,6 +63,8 @@ export function mount(root) {
   function values() {
     const a = engine.deck(1);
     const b = engine.deck(2);
+    // antes do primeiro engine.ensure() os decks ainda não existem: usa a posição dos controles
+    if (!a || !b) return Object.fromEntries(STEPS.map((st) => [st.control, valueOf(st.control)]));
     return { 'ch1.fader': a.faderValue, 'ch2.fader': b.faderValue, 'ch1.low': a.eqValues.low, 'ch2.low': b.eqValues.low };
   }
 
