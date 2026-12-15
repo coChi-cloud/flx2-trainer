@@ -3,6 +3,7 @@
 import { bus, controlState } from '../events.js';
 import { getControl } from '../controls.js';
 import { engine } from './engine.js';
+import { slotFor } from './sampler.js';
 import { getSettings } from '../storage.js';
 import { padModeByDeck } from '../input.js';
 import { toast } from '../ui/dom.js';
@@ -112,6 +113,11 @@ bus.on('control', (ev) => {
     if (ev.action !== 'press') return;
     if (mode === 'hotcue') d.hotcue(i, { shift: ev.shift });
     else if (mode === 'beatloop') d.beatLoop(i);
-    else toast('O modo Sampler não toca sons neste app. Use Hot Cue, Pad FX ou Beat Loop.', 'info');
+    else if (mode === 'sampler') {
+      // deck 1 = slots 1–8, deck 2 = slots 9–16 (manual); SHIFT + pad para o som
+      const slot = slotFor(n, i + 1);
+      if (ev.shift) engine.sampler?.stop(slot);
+      else engine.sampler?.play(slot);
+    }
   }
 });

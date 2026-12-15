@@ -137,3 +137,7 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Glossário**: procurar "jog" e "fase".
 - [ ] **Novidades**: a bolinha laranja some depois de abrir a tela.
 - [ ] **Backup** com a Biblioteca: exportar, abrir o app em outro navegador (ou janela anônima), importar e conferir o progresso e as faixas ("só a análise").
+
+## 19. Sampler (2 min)
+
+- [ ] SHIFT + BEAT SYNC e pad 4 (modo Sampler). Os 8 pads do deck 1 e os 8 do deck 2 tocam sons diferentes; apertar de novo recomeça; SHIFT + pad para. O pad fica aceso enquanto o som toca.

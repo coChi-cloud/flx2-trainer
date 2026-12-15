@@ -36,6 +36,14 @@ Decisões do bloco 1:
 - **Transição guiada**: a faixa que entra é gerada com 32 tempos de silêncio no começo, então os dois decks começam juntos e já em fase. O treino controla o transporte; só faders e EQ respondem.
 - Nos treinos que precisam de "Terminei", o botão só é liberado depois que as faixas estão tocando.
 
+## Continuação (15/12/2026, noite): itens que tinham ficado de fora
+
+### Push 12: Sampler com som
+
+- `src/audio/sampler.js`: 16 sons gerados pelo app (deck 1 = slots 1–8, deck 2 = slots 9–16, como no manual). Apertar de novo recomeça; SHIFT + pad para. O sampler sai direto no master (não passa pelo fader do canal), como um sampler de software. Os sons são gerados meio segundo depois de o áudio ligar, sem travar a tela.
+- LEDs: no modo Sampler, o pad fica aceso enquanto o som toca.
+- ⚠ No rekordbox cada slot toca o que você carregou nele.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
@@ -155,7 +163,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 
 - **Layout da FLX2 virtual segue o desenho "Top panel" do manual** (página 12), medido sobre uma grade. Cores e acabamento não estão no manual (⚠). "Controladora → Ajustar layout" continua disponível; ajustes salvos com o layout antigo são ignorados (campo `_v`).
 - **Seleção do modo dos pads**: na FLX2 virtual, SHIFT + BEAT SYNC e depois os pads 1–4 trocam o modo, como no hardware. Na FLX2 real, o modo é deduzido pela faixa de notas que os pads mandam.
-- **Pads no app**: Hot Cue, Beat Loop e Pad FX funcionam no motor de áudio. O Sampler mostra um aviso.
+- **Pads no app**: os quatro modos (Hot Cue, Pad FX, Beat Loop e Sampler) funcionam no motor de áudio.
 - **Calibração de latência** foi incluída na Fase 1 (Ajustes), porque os treinos de tempo dependem dela.
 - **Treino Beatmatch** exige o TEMPO do deck 2 no centro antes de começar (no simulado, o app centraliza sozinho).
 - **No treino Beatmatch**, o mixer fica fixo (os dois decks audíveis) e só tempo, jog e transporte do deck 2 respondem.

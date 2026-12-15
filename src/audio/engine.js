@@ -1,5 +1,6 @@
 // Motor de áudio: dois decks, crossfader, limitador e medidores no master.
 import { Deck } from './deck.js';
+import { Sampler } from './sampler.js';
 
 export class AudioEngine {
   constructor() {
@@ -47,6 +48,8 @@ export class AudioEngine {
     this.decks = [new Deck(this, 1), new Deck(this, 2)];
     this.decks.forEach((d, i) => d.output.connect(this.xfGains[i]).connect(this.master));
     this.master.connect(this.limiter).connect(this.masterAnalyser).connect(ctx.destination);
+    this.sampler = new Sampler(this);
+    setTimeout(() => this.sampler.prepare(), 500); // gera os sons do sampler sem travar a abertura
     this.setCrossfader(this.xfValue);
     this.startTick();
   }
@@ -170,6 +173,7 @@ export class AudioEngine {
   }
 
   stopAll() {
+    this.sampler?.stopAll();
     for (const d of this.decks || []) d.padFx?.releaseAll();
     for (const d of this.decks) {
       d.pause();

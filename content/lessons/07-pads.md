@@ -24,6 +24,9 @@ O segredo não é saber apertar, é saber **quando** apertar: no "1" do compasso
 - **Hot Cue**: pad vazio marca, pad marcado pula; **SHIFT + pad** apaga o hot cue (manual).
 - **Beat Loop**: pads 1 a 8 = 1/4, 1/2, 1, 2, 4, 8, 16 e 32 tempos. Apertar o mesmo pad de novo solta o loop (manual).
 - **Pad FX**: segure o pad para o efeito; solte para parar. Com SHIFT, os pads têm um segundo banco de efeitos (manual).
+- **Sampler**: os pads do deck 1 tocam os slots 1 a 8 e os do deck 2, os slots 9 a 16. Apertar de novo recomeça o som; **SHIFT + pad** para o som que está tocando (manual).
+
+> ⚠ No rekordbox, cada slot do sampler toca o que você carregou nele (o painel SAMPLER tem bancos de 16 slots). No app, os 16 slots já vêm com sons gerados: bumbo, palma, caixa, chimbal aberto, prato, subida, descida e impacto no deck 1; tons, aro, sino, acorde, baixo, laser e sirene no deck 2.
 
 > ⚠ Quais efeitos ficam em cada pad no modo Pad FX depende do rekordbox e da sua configuração (o manual só chama de "Effect A" a "Effect P"). Confira na tela do rekordbox. No app, os efeitos são: pads 1–3 Echo, 4 Roll, 5 filtro que abafa, 6 filtro que afina, 7–8 Trans.
 

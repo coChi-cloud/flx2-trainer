@@ -31,6 +31,7 @@ function baseState(id) {
     if (mode === 'hotcue') return d.hotcues?.[i] !== null && d.hotcues?.[i] !== undefined;
     if (mode === 'beatloop') return !!d.loop && !d.loop.roll && d.loop.beats === LOOP_SIZES_ALL[i];
     if (mode === 'padfx') return d.padFx?.active.has(i + 1) || false;
+    if (mode === 'sampler') return engine.sampler?.isPlaying((Number(m[1]) - 1) * 8 + i + 1) || false;
   }
   return false;
 }
@@ -76,4 +77,5 @@ export function initLedSync() {
     for (const id of DECK_IDS(d.n)) apply(id);
   });
   bus.on('deck-loaded', (n) => enabled() && midi.send(trackLoadMessage(n)));
+  bus.on('sampler', ({ slot }) => apply(`deck${slot <= 8 ? 1 : 2}.pad${((slot - 1) % 8) + 1}`));
 }

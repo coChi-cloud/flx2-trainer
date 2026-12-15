@@ -2,6 +2,10 @@
 titulo: Novidades
 ---
 
+## 15/12/2026 (noite) — Sampler
+
+- O modo **Sampler** dos pads agora toca: 16 sons do app (deck 1 = slots 1 a 8, deck 2 = 9 a 16). SHIFT + pad para o som.
+
 ## 15/12/2026 — Extras
 
 - **Prática do dia**: uma rotina de 15 a 20 minutos montada pelo seu progresso (aquecimento, foco, ponto fraco e fechamento).
