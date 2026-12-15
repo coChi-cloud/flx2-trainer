@@ -1,6 +1,8 @@
 // Um deck: toca um AudioBuffer com tempo variável, CUE estilo Pioneer, jog, hot cues e loops.
 // Sem master tempo (keylock) na Fase 1: mudar o tempo muda também o tom, como no vinil.
 
+import { PadFx } from './padfx.js';
+
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export class Deck {
@@ -51,7 +53,9 @@ export class Deck {
     this.analyser.fftSize = 1024;
     this.output = ctx.createGain();
     this.input.connect(this.low).connect(this.mid).connect(this.high).connect(this.lp).connect(this.hp).connect(this.fader);
-    this.fader.connect(this.output);
+    // Pad FX entre o fader e a saída (ver padfx.js)
+    this.padFx = new PadFx(this);
+    this.padFx.wire(this.fader, this.output);
     this.fader.connect(this.analyser);
     this.levelBuf = new Float32Array(this.analyser.fftSize);
     this.eqValues = { hi: 0.5, mid: 0.5, low: 0.5 };
@@ -61,6 +65,7 @@ export class Deck {
   }
 
   load(buffer, meta) {
+    this.padFx?.releaseAll();
     this.stopSource();
     this.buffer = buffer;
     this.meta = { firstBeatSec: 0, ...meta };
@@ -379,6 +384,25 @@ export class Deck {
     this.loop = { start, end: Math.min(this.duration, start + beats * bs), beats };
     if (this.playing) this.startSource(this.positionAt());
     this.engine.onDeckChange?.(this);
+  }
+
+  // Roll (Pad FX): repete um pedaço curto enquanto o pad está apertado
+  rollStart(beats) {
+    if (!this.buffer || !this.meta?.bpm) return;
+    const bs = 60 / this.meta.bpm;
+    const first = this.meta.firstBeatSec || 0;
+    const pos = this.position();
+    const start = first + Math.floor((pos - first) / (bs * beats)) * bs * beats;
+    this.rollPrev = this.loop;
+    this.loop = { start, end: Math.min(this.duration, start + beats * bs), beats, roll: true };
+    if (this.playing) this.startSource(this.positionAt());
+  }
+
+  rollEnd(slipPos) {
+    if (!this.loop?.roll) return;
+    this.loop = this.rollPrev || null;
+    this.rollPrev = null;
+    if (this.playing) this.startSource(clamp(slipPos, 0, this.duration));
   }
 
   exitLoop() {

@@ -143,6 +143,7 @@ export class AudioEngine {
   }
 
   stopAll() {
+    for (const d of this.decks || []) d.padFx?.releaseAll();
     for (const d of this.decks) {
       d.pause();
       d.stopSource();

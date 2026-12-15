@@ -83,6 +83,15 @@ export const DRILLS = [
     controles: 'faders e EQ LOW dos canais 1 e 2',
     load: () => import('./transicao-guiada.js'),
   },
+  {
+    id: 'transicao-tecnica',
+    nome: 'Transição por técnica',
+    modulo: 6,
+    fase: 2,
+    descricao: 'Blend longo, filtro, echo out e loop e corte: cada técnica com os seus critérios, no tempo certo.',
+    controles: 'faders, EQ LOW, CFX e pads do deck 1 (Pad FX e Beat Loop)',
+    load: () => import('./transicao-tecnica.js'),
+  },
 ];
 
 export function getDrill(id) {

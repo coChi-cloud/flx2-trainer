@@ -101,11 +101,17 @@ bus.on('control', (ev) => {
       d.syncOn = false;
       engine.onDeckChange(d);
     } else d.syncTo(engine.deck(n === 1 ? 2 : 1));
-  } else if (part.startsWith('pad') && ev.action === 'press') {
+  } else if (part.startsWith('pad') && (ev.action === 'press' || ev.action === 'release')) {
     const i = Number(part.slice(3)) - 1;
     const mode = ev.padMode || padModeByDeck[n];
+    if (mode === 'padfx') {
+      if (ev.action === 'press') d.padFx.press(i);
+      else d.padFx.release(i);
+      return;
+    }
+    if (ev.action !== 'press') return;
     if (mode === 'hotcue') d.hotcue(i, { shift: ev.shift });
     else if (mode === 'beatloop') d.beatLoop(i);
-    else toast(`O modo ${mode === 'padfx' ? 'Pad FX' : 'Sampler'} chega na Fase 2. Use Hot Cue ou Beat Loop.`, 'info');
+    else toast('O modo Sampler não toca sons neste app. Use Hot Cue, Pad FX ou Beat Loop.', 'info');
   }
 });

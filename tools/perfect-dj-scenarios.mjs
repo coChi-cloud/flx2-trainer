@@ -249,4 +249,63 @@ export const SCENARIOS = {
       return readScore(page, 5000);
     },
   },
+  'transicao-tecnica': {
+    async run(page) {
+      // o deck 2 começa com 16 tempos de silêncio: a posição dele é o tempo da mixagem
+      const mixBeat = (b) => until(page, (x) => window.__flx2.engine.deck(2)?.playing && window.__flx2.engine.deck(2).beatPosition() >= x, b, 60000);
+      const hold = (c, on) => page.evaluate(([c, on]) => window.__flx2.emitVirtual({ control: c, action: on ? 'press' : 'release' }), [c, on]);
+      const notas = {};
+      const runOne = async (tec, script) => {
+        await page.selectOption('#view select[aria-label="Técnica"]', tec);
+        await clickStart(page);
+        try {
+          await script();
+          notas[tec] = await readScore(page, 60000);
+        } catch (e) {
+          throw new Error(`${tec}: ${e.message.split('\n')[0]} (tela: ${await page.textContent('.prompt')})`);
+        }
+      };
+      await runOne('blend', async () => {
+        await mixBeat(0);
+        await emit(page, 'ch2.fader', 0.8);
+        await mixBeat(16);
+        await emit(page, 'ch2.low', 0.5);
+        await emit(page, 'ch1.low', 0);
+        await mixBeat(26);
+        await emit(page, 'ch1.fader', 0);
+      });
+      await runOne('filtro', async () => {
+        await mixBeat(0);
+        await emit(page, 'ch2.fader', 0.8);
+        for (let k = 0; k <= 12; k++) {
+          await mixBeat(k);
+          await emit(page, 'ch1.cfx', 0.5 - 0.0375 * k);
+          if (k === 8) {
+            await emit(page, 'ch2.low', 0.5);
+            await emit(page, 'ch1.low', 0);
+          }
+        }
+        await mixBeat(14);
+        await emit(page, 'ch1.fader', 0);
+      });
+      await runOne('echo', async () => {
+        await mixBeat(-2);
+        await hold('deck1.pad2', true);
+        await mixBeat(0);
+        await emit(page, 'ch1.fader', 0);
+        await emit(page, 'ch2.fader', 0.8);
+        await mixBeat(1);
+        await hold('deck1.pad2', false);
+      });
+      await runOne('loop', async () => {
+        await mixBeat(-7.98);
+        await press(page, 'deck1.pad5');
+        await mixBeat(0);
+        await emit(page, 'ch1.fader', 0);
+        await emit(page, 'ch2.fader', 0.8);
+      });
+      console.log('   ', JSON.stringify(notas));
+      return Math.min(...Object.values(notas));
+    },
+  },
 };

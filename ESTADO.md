@@ -40,6 +40,18 @@ Decisões do bloco 1:
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
 
+### Push 6: Transição por técnica + Pad FX no motor de áudio
+
+- **Pad FX do app** (`src/audio/padfx.js`): segurar o pad liga o efeito, soltar desliga. Pads 1–3 Echo (1/2, 1 e 2 tempos), 4 Roll 1/4 com "slip" (ao soltar, volta para onde a música estaria), 5 filtro passa-baixa, 6 passa-alta, 7–8 Trans (corta o som em 1/4 e 1/8 de tempo, alinhado à grade). O echo é pós-fader e volta direto na saída do canal: abaixar o fader ou pausar deixa o eco sumir sozinho (é o "echo out"). ⚠ No rekordbox os efeitos de cada pad dependem da versão; a aula avisa.
+- O modo Sampler continua sem som no app (aviso na tela).
+- **Transição por técnica** (`src/drills/transicao-tecnica.js`, nota em `src/scoring/tecnicas.js`): as faixas já vêm sincronizadas e alinhadas na frase; o "1" da mixagem é o começo do outro da faixa que sai.
+  - Blend longo (32 tempos): entrada perto do "1", pelo menos 16 tempos juntos, graves nunca somados, troca no começo de um bloco de 8, saída até o fim, fader da nova em cima.
+  - Filtro (16 tempos): CFX do canal 1 girado pelo menos 0,3 do centro e aos poucos (≥ 4 tempos), graves, saída e CFX do canal 2 neutro no fim.
+  - Echo out: echo ligado nos 4 tempos antes do "1", corte no "1" (±0,5 tempo), nova no "1" (±1) e no máximo 2 tempos das duas juntas.
+  - Loop e corte: loop no deck 1 antes do corte, começando no "1" de um compasso, corte e entrada no "1" (±0,5) e corte seco (≤ 1 tempo entre as duas).
+- No simulado, o treino coloca os pads do deck 1 no modo certo; com a FLX2, avisa se os pads estiverem em outro modo.
+- **Decisão**: a audibilidade usa fader × crossfader (curva do app), então dá para cortar pelo crossfader também.
+
 ### Push 5: modo livre completo (Fase 2, bloco 3)
 
 - **Frase** (por transição): (1) alinhamento das frases das duas faixas durante a mixagem (mediana da diferença de posição, módulo 32 tempos; tolerância 1,5 tempo) e (2) a nova entrou no começo de um bloco de 8 tempos da faixa que já tocava. Nas faixas próprias, as frases contam a partir do "1" marcado na grade (⚠ isso supõe que o primeiro "1" é começo de frase).
@@ -103,7 +115,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 
 - **Layout da FLX2 virtual segue o desenho "Top panel" do manual** (página 12), medido sobre uma grade. Cores e acabamento não estão no manual (⚠). "Controladora → Ajustar layout" continua disponível; ajustes salvos com o layout antigo são ignorados (campo `_v`).
 - **Seleção do modo dos pads**: na FLX2 virtual, SHIFT + BEAT SYNC e depois os pads 1–4 trocam o modo, como no hardware. Na FLX2 real, o modo é deduzido pela faixa de notas que os pads mandam.
-- **Pads no app**: Hot Cue e Beat Loop funcionam no motor de áudio. Pad FX e Sampler mostram um aviso ("chega na Fase 2").
+- **Pads no app**: Hot Cue, Beat Loop e Pad FX funcionam no motor de áudio. O Sampler mostra um aviso.
 - **Calibração de latência** foi incluída na Fase 1 (Ajustes), porque os treinos de tempo dependem dela.
 - **Treino Beatmatch** exige o TEMPO do deck 2 no centro antes de começar (no simulado, o app centraliza sozinho).
 - **No treino Beatmatch**, o mixer fica fixo (os dois decks audíveis) e só tempo, jog e transporte do deck 2 respondem.

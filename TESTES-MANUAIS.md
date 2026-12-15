@@ -94,3 +94,10 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] Mexer no EQ durante o desafio "Só filtro e fader": o desafio falha.
 - [ ] Encerrar a sessão: o ranking separa "de ouvido" e "com SYNC".
 - [ ] Ajustes → Pesos do modo livre: mudar "graves.porTempo" para 5, salvar, e conferir que a nota de graves somados cai mais.
+
+## 13. Pad FX e Transição por técnica (10 min)
+
+- [ ] Na FLX2: SHIFT + BEAT SYNC e pad 2 (modo Pad FX). Segurar os pads 1 a 8 do deck 1 com a música tocando: echo, roll, filtros e trans funcionam e param ao soltar.
+- [ ] Echo out: segurar o pad 2 e abaixar o fader do canal 1: o eco continua sumindo sozinho.
+- [ ] **Transição por técnica**, as quatro técnicas no nível 1, com a FLX2. No echo out e no loop e corte, conferir que o aviso aparece se os pads estiverem no modo errado.
+- [ ] Anotar se o Roll (pad 4) volta para o lugar certo da música ao soltar.

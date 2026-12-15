@@ -44,6 +44,12 @@ Faça o roteiro acima no treino **Transição guiada** até tirar pelo menos **7
 
 [[treino:transicao-guiada]]
 
+Depois, treine as quatro técnicas, cada uma com os seus critérios (blend, filtro, echo out e loop e corte):
+
+[[treino:transicao-tecnica]]
+
+> No app, o modo Pad FX tem: pads 1–3 Echo (1/2, 1 e 2 tempos), pad 4 Roll, pad 5 filtro que abafa, pad 6 filtro que afina, pads 7–8 Trans. No rekordbox, os efeitos de cada pad dependem da versão: ⚠ confira na tela do rekordbox.
+
 Depois, no **Modo livre**, faça pelo menos 3 transições de cada tipo e compare as notas.
 
 ## Erros comuns de iniciante
