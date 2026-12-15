@@ -2,6 +2,10 @@
 titulo: Novidades
 ---
 
+## 15/12/2026 (noite) — Suas músicas em mais treinos
+
+- **Segura a deriva** e **Volume igual** agora aceitam as suas músicas (seletor "Minhas faixas"). No Volume igual, o app mede o volume de cada música (LUFS) para dar a nota.
+
 ## 15/12/2026 (noite) — Palpite de tom
 
 - A **Biblioteca** agora dá um palpite do tom das suas músicas ao importar, com a confiança. Dá para confirmar ("Está certo") ou trocar pelo tom do rekordbox. Músicas importadas antes ganham o botão "Detectar o tom".

@@ -62,6 +62,14 @@ Decisões do bloco 1:
 - Modo livre mostra "(palpite)" depois do tom do deck. O planejador e a nota de harmonia usam o palpite como se fosse o tom (decisão: melhor que nada; a tela da Biblioteca avisa).
 - ⚠ Não testado com música de verdade (aqui só há faixas geradas): ver TESTES-MANUAIS §21.
 
+### Push 15: suas faixas em Segura a deriva e Volume igual
+
+- **Segura a deriva**: seletor "Minhas faixas (grade conferida)". Duas faixas suas com BPM até 5% de diferença (ou a mesma nos dois decks, se só houver uma), começando num "1" uns 32 tempos depois do primeiro (antes, se a faixa for curta para o nível) e no BPM do deck 1. A deriva é medida a partir desse ponto: o deck 2 recebe a razão de BPM como deriva de base, e cada "escorregão" multiplica por cima dela. O resto (medidor, nota) é igual.
+- **Volume igual**: seletor "Minhas faixas" (não precisa de grade). Duas músicas suas; o app mede o volume de cada uma no trecho que vai tocar (LUFS da ITU-R BS.1770 em `src/audio/loudness.js`, com teste: o filtro K bate com a tabela da norma em 48 kHz e o seno de 1 kHz dá −3,01 LUFS) e ajusta o ganho extra do deck 2 para que a diferença ouvida no começo seja a do nível. A nota usa a diferença real (ganho extra + diferença das músicas). O resultado mostra os LUFS de cada uma.
+- Decisão: no Volume igual, "igual" é igual em LUFS. ⚠ Entre músicas muito diferentes (uma cheia de grave, outra só de agudo), o ouvido pode discordar um pouco do LUFS.
+- Utilitários novos em `src/drills/common.js`: `sourceSelect`, `pickOwnPair`, `ownStart`.
+- "DJ perfeito": cenários novos `segura-a-deriva-minhas` (faixas de 124 e 125,5 BPM) e `volume-igual-minhas` (a mesma faixa com metade da amplitude: o app tem de medir os 6,02 dB sozinho), com `seedOwnTracks` para pôr faixas geradas na Biblioteca.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
@@ -134,7 +142,7 @@ Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho est
 - **Tudo local**: análise e (opcional, ligado por padrão) o próprio arquivo ficam no IndexedDB do navegador (`src/library/db.js`). Não existe envio para lugar nenhum. A tela mostra o espaço usado.
 - **Editor de grade** (`src/ui/grid-editor.js`): forma de onda com a grade, BPM com ±0,01/0,1/1, ÷2, ×2, tap tempo (pad 1/espaço), "Marcar o 1" (pad 2), ±5 ms, ±1 tempo, atalhos para o meio e o fim da faixa e clique na grade. "Salvar grade conferida" marca a faixa como pronta.
 - **Tom e energia**: o app não detecta tom (⚠ precisaria de um analisador de tom; decisão: o aluno copia o tom do rekordbox, em notação Camelot). Energia de 1 a 5 é manual e vai servir ao planejador de set.
-- **Onde as faixas próprias entram**: no **modo livre** (seletor "Minhas faixas" em cada deck; marcas de frase a cada 32 tempos a partir do "1") e no **Beatmatch de ouvido** ("Minhas faixas (grade conferida)": o deck 2 recebe um desvio fixo para chegar ao desafio do nível). Os outros treinos dependem de saber a estrutura da faixa (frases, seções), então continuam com faixas geradas.
+- **Onde as faixas próprias entram**: no **modo livre** (seletor "Minhas faixas" em cada deck; marcas de frase a cada 32 tempos a partir do "1") e no **Beatmatch de ouvido** ("Minhas faixas (grade conferida)": o deck 2 recebe um desvio fixo para chegar ao desafio do nível). Os outros treinos dependem de saber a estrutura da faixa (frases, seções), então continuam com faixas geradas. (Desde o push 15, Segura a deriva e Volume igual também aceitam as suas.)
 - **Correção**: o SYNC do app agora considera a deriva do deck ao igualar o BPM.
 
 ### Push 3: quizzes das aulas 1–6, módulo concluído, Grade certa e Ache a seção

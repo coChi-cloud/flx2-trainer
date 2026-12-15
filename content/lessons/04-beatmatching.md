@@ -50,6 +50,8 @@ Depois, treine manter o encaixe enquanto o deck 2 escorrega, no **Segura a deriv
 
 [[treino:segura-a-deriva]]
 
+Quando estiver bom com as faixas do app, troque para **"Minhas faixas"** nos dois treinos: com as suas músicas (grade conferida na Biblioteca), o bumbo e o resto da faixa são outros, e o ouvido precisa se acostumar.
+
 ## Erros comuns de iniciante
 
 - **Mexer muito no TEMPO de uma vez**: o deck passa do ponto e você fica indo e voltando. Ajustes pequenos.

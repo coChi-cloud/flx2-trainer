@@ -45,6 +45,8 @@ Primeiro, iguale o volume de ouvido no **Volume igual**:
 
 [[treino:volume-igual]]
 
+Com **"Minhas faixas"**, o treino usa duas músicas suas, que já chegam com volumes diferentes (como na vida real); o app mede o volume de cada uma para dar a nota.
+
 Depois, pratique a troca no **Troca de graves** até tirar pelo menos **70**:
 
 [[treino:troca-de-graves]]

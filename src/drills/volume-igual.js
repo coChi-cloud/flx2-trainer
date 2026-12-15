@@ -8,6 +8,9 @@ import { volumeDiffDb, volumeMatchScore } from '../scoring/metrics.js';
 import { addResult } from '../storage.js';
 import { getMode, emitVirtual } from '../input.js';
 import { virtual } from '../ui/flx2-virtual.js';
+import { sourceSelect, pickOwnPair, ownStart } from './common.js';
+import { loadIntoDeck, deckMeta } from '../library/tracks.js';
+import { bufferLoudness } from '../audio/loudness.js';
 
 const LEVELS = {
   1: { nome: 'Nível 1 — diferença grande (8 a 12 dB)', min: 8, max: 12 },
@@ -25,6 +28,9 @@ export function mount(root) {
   let trimDb = 0;
   let maxReduction = 0;
   let raf = null;
+  let source = 'geradas';
+  let contentDb = 0; // suas faixas: quanto o deck 2 já é mais alto que o deck 1 (LUFS do trecho)
+  let ownInfo = '';
 
   const controls = h('div', { class: 'row' });
   const status = h('div', { class: 'prompt' }, 'Escolha o nível e clique em Começar.');
@@ -33,7 +39,7 @@ export function mount(root) {
     h(
       'p',
       { class: 'muted' },
-      'Músicas diferentes chegam com volumes diferentes. Se a próxima entrar mais alta, a pista leva um susto; se entrar mais baixa, a energia cai. A FLX2 não tem knob de ganho (trim), então o ajuste aqui é com o fader do canal. Os dois decks tocam a mesma faixa, mas o deck 2 vem com outro volume. Use o crossfader para comparar (todo à esquerda = só o deck 1, todo à direita = só o deck 2) e mexa só no fader do canal 2 até os dois soarem iguais.',
+      'Músicas diferentes chegam com volumes diferentes. Se a próxima entrar mais alta, a pista leva um susto; se entrar mais baixa, a energia cai. A FLX2 não tem knob de ganho (trim), então o ajuste aqui é com o fader do canal. Com as faixas do app, os dois decks tocam a mesma faixa, mas o deck 2 vem com outro volume. Com as suas, são duas músicas suas, e o app mede o volume de cada uma (LUFS) para dar a nota. Use o crossfader para comparar (todo à esquerda = só o deck 1, todo à direita = só o deck 2) e mexa só no fader do canal 2 até os dois soarem iguais.',
     ),
     controls,
     status,
@@ -47,6 +53,7 @@ export function mount(root) {
         { disabled: running, onchange: (e) => (level = Number(e.target.value)), 'aria-label': 'Nível' },
         Object.entries(LEVELS).map(([k, v]) => h('option', { value: k, selected: Number(k) === level }, v.nome)),
       ),
+      sourceSelect(source, (v) => (source = v), { disabled: running, label: 'Minhas faixas' }),
       running ? h('button', { class: 'primary', disabled: !ready, onclick: () => finish(false) }, 'Terminei') : h('button', { class: 'primary', onclick: start }, 'Começar'),
       running ? h('button', { class: 'ghost', onclick: () => finish(true) }, 'Desistir') : null,
     );
@@ -58,19 +65,57 @@ export function mount(root) {
     ready = false;
     renderControls();
     clear(resultBox);
-    status.textContent = 'Gerando a faixa…';
     const L = LEVELS[level];
     const r = L.min + Math.random() * (L.max - L.min);
-    trimDb = Math.random() < 0.5 ? r : -Math.min(r, MAX_QUIETER);
-    const bpm = Math.round((120 + Math.random() * 6) * 10) / 10;
-    const plan = planTrack({ bpm, structure: 'loop', bars: 16, camelot: '8A', phraseCue: 'none' });
-    const buf = await renderTrack(plan);
-    if (!running) return;
-    const loopEnd = plan.beats * plan.beatSec;
+    // diferença que o aluno vai ouvir no começo (deck 2 em relação ao deck 1)
+    const target = Math.random() < 0.5 ? r : -Math.min(r, MAX_QUIETER);
     const a = engine.deck(1);
     const b = engine.deck(2);
-    a.load(buf, { bpm, loopTrack: true, loopEnd, title: 'Deck 1' });
-    b.load(buf, { bpm, loopTrack: true, loopEnd, title: 'Deck 2' });
+    contentDb = 0;
+    ownInfo = '';
+    if (source === 'minhas') {
+      status.textContent = 'Abrindo e medindo as suas faixas…';
+      const pair = await pickOwnPair({ needGrid: false });
+      if (pair.error) {
+        running = false;
+        renderControls();
+        status.textContent = pair.error;
+        return;
+      }
+      const { tA, tB } = pair;
+      let bufA;
+      let bufB;
+      try {
+        bufA = await loadIntoDeck(a, tA);
+        bufB = await loadIntoDeck(b, tB);
+      } catch (e) {
+        running = false;
+        renderControls();
+        status.textContent = e.message;
+        return;
+      }
+      if (!running) return;
+      // começa num trecho cheio (uns 32 tempos depois do primeiro "1"; sem BPM, em 1/4 da faixa)
+      const startOf = (t, d) => (t.bpm ? ownStart(deckMeta(t), d.duration, 90).pos : Math.min(d.duration / 4, Math.max(0, d.duration - 90)));
+      a.anchorPos = startOf(tA, a);
+      b.anchorPos = startOf(tB, b);
+      const lA = bufferLoudness(bufA, { start: a.anchorPos, dur: 60 });
+      const lB = bufferLoudness(bufB, { start: b.anchorPos, dur: 60 });
+      contentDb = Number.isFinite(lA) && Number.isFinite(lB) ? lB - lA : 0;
+      ownInfo = tA.id === tB.id ? 'a mesma faixa sua nos dois decks' : `deck 1: ${fmt(lA, 1)} LUFS · deck 2: ${fmt(lB, 1)} LUFS (sem mexer em nada)`;
+    } else {
+      status.textContent = 'Gerando a faixa…';
+      const bpm = Math.round((120 + Math.random() * 6) * 10) / 10;
+      const plan = planTrack({ bpm, structure: 'loop', bars: 16, camelot: '8A', phraseCue: 'none' });
+      const buf = await renderTrack(plan);
+      if (!running) return;
+      const loopEnd = plan.beats * plan.beatSec;
+      a.load(buf, { bpm, loopTrack: true, loopEnd, title: 'Deck 1' });
+      b.load(buf, { bpm, loopTrack: true, loopEnd, title: 'Deck 2' });
+    }
+    // ganho extra no deck 2 para chegar à diferença sorteada (nas suas faixas, descontando a diferença que já existe)
+    trimDb = target - contentDb;
+    if (window.__flx2) window.__flx2.debug = { volumeIgual: { startDb: target, contentDb } };
     for (const d of [a, b]) {
       d.setBaseRate(1);
       for (const band of ['hi', 'mid', 'low']) d.setEq(band, 0.5);
@@ -107,14 +152,15 @@ export function mount(root) {
     engine.deck(2).input.gain.value = 1;
     virtual.clearHighlight();
     renderControls();
+    const startDb = trimDb + contentDb;
     if (gaveUp) {
-      status.textContent = `O deck 2 estava ${fmt(Math.abs(trimDb), 1)} dB ${trimDb > 0 ? 'mais alto' : 'mais baixo'}.`;
+      status.textContent = `O deck 2 estava ${fmt(Math.abs(startDb), 1)} dB ${startDb > 0 ? 'mais alto' : 'mais baixo'}.`;
       return;
     }
-    const diff = volumeDiffDb({ trimDb, fader1: FADER1, fader2 });
+    const diff = volumeDiffDb({ trimDb: startDb, fader1: FADER1, fader2 });
     const score = volumeMatchScore(diff);
     const mode = getMode();
-    addResult({ drill: 'volume-igual', drillName: 'Volume igual', score, mode, level, details: { trimDb, fader2, diffDb: diff, limiterDb: maxReduction } });
+    addResult({ drill: 'volume-igual', drillName: 'Volume igual', score, mode, level, details: { trimDb, contentDb, faixas: source, fader2, diffDb: diff, limiterDb: maxReduction } });
     status.textContent = 'Resultado';
     const dir = diff > 0.25 ? 'mais alto' : diff < -0.25 ? 'mais baixo' : 'igual';
     clear(resultBox).append(
@@ -126,11 +172,13 @@ export function mount(root) {
           'dl',
           { class: 'kv' },
           h('dt', {}, 'No começo'),
-          h('dd', {}, `deck 2 ${fmt(Math.abs(trimDb), 1)} dB ${trimDb > 0 ? 'mais alto' : 'mais baixo'}`),
+          h('dd', {}, `deck 2 ${fmt(Math.abs(startDb), 1)} dB ${startDb > 0 ? 'mais alto' : 'mais baixo'}`),
           h('dt', {}, 'No final'),
           h('dd', {}, Number.isFinite(diff) ? (dir === 'igual' ? 'praticamente igual' : `deck 2 ${fmt(Math.abs(diff), 1)} dB ${dir}`) : 'deck 2 sem som (fader embaixo)'),
           h('dt', {}, 'Fader do canal 2'),
           h('dd', {}, `${Math.round(fader2 * 100)}%`),
+          ownInfo ? h('dt', {}, 'Suas faixas') : null,
+          ownInfo ? h('dd', {}, ownInfo) : null,
         ),
         h(
           'p',

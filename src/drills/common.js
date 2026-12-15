@@ -69,3 +69,50 @@ export function beatClock(ctx, bpm, startTime) {
 export function fmtBeat(b) {
   return Math.max(0, Math.floor(b));
 }
+
+// ---------- suas faixas nos treinos ----------
+
+/** Seletor "Faixas geradas pelo app" / "Minhas faixas". */
+export function sourceSelect(value, onChange, { disabled = false, label = 'Minhas faixas (grade conferida)' } = {}) {
+  return h(
+    'select',
+    { disabled, onchange: (e) => onChange(e.target.value), 'aria-label': 'Faixas' },
+    h('option', { value: 'geradas', selected: value === 'geradas' }, 'Faixas geradas pelo app'),
+    h('option', { value: 'minhas', selected: value === 'minhas' }, label),
+  );
+}
+
+/**
+ * Escolhe duas faixas suas (de preferência diferentes e com BPM parecido).
+ * @param {{needGrid?:boolean, maxBpmDiff?:number}} o needGrid = só faixas com a grade conferida
+ * @returns {Promise<{tA:object, tB:object}|{error:string}>}
+ */
+export async function pickOwnPair({ needGrid = true, maxBpmDiff = 0.05 } = {}) {
+  const { listTracks } = await import('../library/tracks.js');
+  const all = (await listTracks().catch(() => [])).filter((t) => t.hasFile && (!needGrid || (t.gridChecked && t.bpm)));
+  if (!all.length) {
+    return {
+      error: needGrid
+        ? 'Nenhuma faixa sua com a grade conferida. Abra a Biblioteca, arraste músicas e confira a grade de pelo menos uma.'
+        : 'Nenhuma faixa sua na Biblioteca (com o arquivo guardado). Abra a Biblioteca e arraste algumas músicas.',
+    };
+  }
+  const tA = all[Math.floor(Math.random() * all.length)];
+  const others = all.filter((t) => t.id !== tA.id);
+  const near = needGrid ? others.filter((t) => Math.abs(t.bpm / tA.bpm - 1) < maxBpmDiff) : others;
+  const pool = near.length ? near : others.length && !needGrid ? others : [];
+  const tB = pool.length ? pool[Math.floor(Math.random() * pool.length)] : tA;
+  return { tA, tB };
+}
+
+/**
+ * Posição (s) de um "1" da faixa a uns 32 tempos do começo da grade, deixando `needSec` segundos
+ * de música depois dela (se a faixa for curta, começa mais cedo). Volta o número do compasso também.
+ */
+export function ownStart(meta, duration, needSec, bar = null) {
+  const beat = 60 / meta.bpm;
+  const first = meta.firstBeatSec || 0;
+  const lastBar = Math.floor((duration - needSec - first) / (4 * beat));
+  const b = Math.max(0, Math.min(bar ?? 8, lastBar));
+  return { bar: b, pos: first + b * 4 * beat };
+}

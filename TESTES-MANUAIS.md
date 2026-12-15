@@ -162,3 +162,9 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 5. Mande a contagem (ex.: 6 iguais, 2 relativos, 1 vizinho, 1 errado) junto com os nomes das erradas.
 6. Se você tinha faixas na Biblioteca antes desta versão: deve aparecer o botão "Detectar o tom" nelas (ou "Detectar o tom das N faixas"). O tom que você tinha copiado do rekordbox não pode mudar.
 
+## 22. Suas músicas em Segura a deriva e Volume igual (10 min)
+
+1. Tenha pelo menos duas músicas na Biblioteca com a grade conferida e BPM parecido (até 5% de diferença).
+2. Treinos → Segura a deriva → "Minhas faixas (grade conferida)" → Começar. As duas devem começar encaixadas (bumbos juntos), no mesmo BPM. Depois de uns 5 s, o deck 2 escorrega; corrija com o TEMPO e o JOG (pela borda) do deck 2 até o fim. A nota deve fazer sentido com o que você ouviu.
+3. Treinos → Volume igual → "Minhas faixas" → Começar. Iguale com o fader do canal 2 comparando pelo crossfader e clique em Terminei. Anote se a nota bate com o que o seu ouvido achou "igual" e os LUFS que aparecem no resultado (principalmente se uma das músicas tiver muito mais grave que a outra).
+

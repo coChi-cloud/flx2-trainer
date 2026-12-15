@@ -18,6 +18,45 @@ export async function chooseLevel(page, value) {
   if (sel) await sel.selectOption(String(value));
 }
 
+// Põe faixas geradas na Biblioteca como se fossem músicas do usuário (grade conferida).
+// specs: [{ name, bpm, camelot?, gain? }]
+export async function seedOwnTracks(page, specs) {
+  await page.evaluate(async (specs) => {
+    const { planTrack, renderTrack } = await import('./src/audio/generator.js');
+    const { importFiles, updateTrack } = await import('./src/library/tracks.js');
+    const wav = (buf) => {
+      const n = buf.length;
+      const ch = buf.numberOfChannels;
+      const sr = buf.sampleRate;
+      const dv = new DataView(new ArrayBuffer(44 + n * ch * 2));
+      const w = (o, str) => [...str].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF');
+      dv.setUint32(4, 36 + n * ch * 2, true);
+      w(8, 'WAVE');
+      w(12, 'fmt ');
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true);
+      dv.setUint16(22, ch, true);
+      dv.setUint32(24, sr, true);
+      dv.setUint32(28, sr * ch * 2, true);
+      dv.setUint16(32, ch * 2, true);
+      dv.setUint16(34, 16, true);
+      w(36, 'data');
+      dv.setUint32(40, n * ch * 2, true);
+      const chans = [...Array(ch)].map((_, c) => buf.getChannelData(c));
+      for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) dv.setInt16(44 + (i * ch + c) * 2, Math.max(-1, Math.min(1, chans[c][i])) * 32767, true);
+      return new Blob([dv], { type: 'audio/wav' });
+    };
+    for (const sp of specs) {
+      const plan = planTrack({ bpm: sp.bpm, structure: 'full', camelot: sp.camelot || '8A' });
+      const buf = await renderTrack(plan);
+      if (sp.gain) for (let c = 0; c < buf.numberOfChannels; c++) buf.getChannelData(c).forEach((v, i, arr) => (arr[i] = v * sp.gain));
+      const [r] = await importFiles([new File([wav(buf)], sp.name, { type: 'audio/wav', lastModified: 1 })]);
+      await updateTrack(r.meta.id, { gridChecked: true, bpm: sp.bpm, downbeatSec: plan.firstBeatSec });
+    }
+  }, specs);
+}
+
 export const SCENARIOS = {
   'onde-fica': {
     async run(page) {
@@ -95,10 +134,21 @@ export const SCENARIOS = {
           if (!b.playing) return clearInterval(timer);
           if (b.drift) b.setDrift(0);
           const ph = ((b.beatPosition() - a.beatPosition()) % 1 + 1.5) % 1 - 0.5;
-          if (Math.abs(ph) > 0.004) b.syncTo(a);
+          if (Math.abs(ph) > 0.004 || Math.abs(b.bpm - a.bpm) > 0.01) b.syncTo(a);
         }, 30);
       });
       return readScore(page, 100000);
+    },
+  },
+  'segura-a-deriva-minhas': {
+    route: 'treinos/segura-a-deriva',
+    async run(page) {
+      await seedOwnTracks(page, [
+        { name: 'minha-a.wav', bpm: 124 },
+        { name: 'minha-b.wav', bpm: 125.5, camelot: '9A' },
+      ]);
+      await page.selectOption('#view select[aria-label="Faixas"]', 'minhas');
+      return SCENARIOS['segura-a-deriva'].run(page);
     },
   },
   'troca-de-graves': {
@@ -120,6 +170,31 @@ export const SCENARIOS = {
       await page.waitForSelector('#view button:has-text("Terminei"):not([disabled])', { timeout: 20000 });
       const trim = await page.evaluate(() => 20 * Math.log10(window.__flx2.engine.deck(2).input.gain.value / 0.6));
       await emit(page, 'ch2.fader', 0.6 * Math.pow(10, -trim / 40));
+      await page.waitForTimeout(200);
+      await page.click('#view button:has-text("Terminei")');
+      return readScore(page, 5000);
+    },
+  },
+  'volume-igual-minhas': {
+    route: 'treinos/volume-igual',
+    async run(page) {
+      // a faixa B é a A com metade da amplitude: o app precisa medir os −6 dB sozinho
+      await seedOwnTracks(page, [
+        { name: 'alta.wav', bpm: 124 },
+        { name: 'baixa.wav', bpm: 124, gain: 0.5 },
+      ]);
+      await page.selectOption('#view select[aria-label="Faixas"]', 'minhas');
+      await clickStart(page);
+      await page.waitForSelector('#view button:has-text("Terminei"):not([disabled])', { timeout: 30000 });
+      // diferença real = ganho extra do deck 2 + a diferença das faixas (conhecida: ±6,02 dB conforme a ordem)
+      const real = await page.evaluate(() => {
+        const e = window.__flx2.engine;
+        const trim = 20 * Math.log10(e.deck(2).input.gain.value / 0.6);
+        const bIsQuiet = /baixa/.test(e.deck(2).meta.title);
+        const aIsQuiet = /baixa/.test(e.deck(1).meta.title);
+        return trim + (bIsQuiet === aIsQuiet ? 0 : bIsQuiet ? -6.02 : 6.02);
+      });
+      await emit(page, 'ch2.fader', 0.6 * Math.pow(10, -real / 40));
       await page.waitForTimeout(200);
       await page.click('#view button:has-text("Terminei")');
       return readScore(page, 5000);
