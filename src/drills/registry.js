@@ -128,6 +128,15 @@ export const DRILLS = [
     controles: 'pads 1 a 4 (ou os botões)',
     load: () => import('./camelot-rapido.js'),
   },
+  {
+    id: 'monte-a-ordem',
+    nome: 'Monte a ordem',
+    modulo: 9,
+    fase: 2,
+    descricao: 'Uma lista embaralhada de faixas: monte a ordem pelo BPM, pelo tom e pela curva de energia.',
+    controles: 'tela (ou jog e pad 1 do deck 1)',
+    load: () => import('./monte-a-ordem.js'),
+  },
 ];
 
 export function getDrill(id) {

@@ -19,6 +19,7 @@ import * as progressoView from './views/progresso.js';
 import * as controladoraView from './views/controladora.js';
 import * as configView from './views/config.js';
 import * as bibliotecaView from './views/biblioteca.js';
+import * as planejadorView from './views/planejador.js';
 
 const ROUTES = [
   { re: /^$/, view: homeView, nav: '' },
@@ -29,6 +30,7 @@ const ROUTES = [
   { re: /^controladora$/, view: controladoraView, nav: 'controladora' },
   { re: /^config$/, view: configView, nav: 'config' },
   { re: /^biblioteca$/, view: bibliotecaView, nav: 'biblioteca' },
+  { re: /^planejador$/, view: planejadorView, nav: 'planejador' },
 ];
 
 export const app = {

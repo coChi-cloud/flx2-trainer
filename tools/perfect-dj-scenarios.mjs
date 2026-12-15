@@ -383,4 +383,23 @@ export const SCENARIOS = {
       return readScore(page, 5000);
     },
   },
+  'monte-a-ordem': {
+    async run(page) {
+      await chooseLevel(page, 3);
+      await clickStart(page);
+      const target = await page.evaluate(async () => {
+        const { suggestOrder } = await import('./src/scoring/set.js');
+        return suggestOrder(window.__flx2.debug.monte.slice()).map((t) => t.titulo);
+      });
+      for (let i = 0; i < target.length; i++) {
+        let j = await page.evaluate((t) => window.__flx2.debug.monte.findIndex((x) => x.titulo === t), target[i]);
+        while (j > i) {
+          await page.click(`#view button[aria-label="Subir ${target[i]}"]`);
+          j--;
+        }
+      }
+      await page.click('#view button:has-text("Terminei")');
+      return readScore(page, 5000);
+    },
+  },
 };

@@ -26,7 +26,7 @@
 | 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
 | 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | Pronto (Biblioteca, modo livre e Beatmatch) |
 | 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | Pronto |
-| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Módulos 2, 3, 7 e 8 prontos (com quizzes 1–8); 9 no próximo push |
+| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Pronto (módulos 2, 3, 7, 8 e 9, planejador de set e quizzes 1–9) |
 
 Decisões do bloco 1:
 
@@ -39,6 +39,14 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 9: módulo 9 (montagem de set)
+
+- **Aula 9** com quiz.
+- **Planejador de set** (`#/planejador`, menu "Set"): faixas à mão, por **CSV** (separador detectado; colunas em português ou inglês; tom em nome clássico ou Camelot), pelo **XML do rekordbox** (coleção e playlists, inclusive dentro de pastas) ou da **Biblioteca**. Nota de cada passagem (`src/scoring/set.js`: BPM até 40 pontos, tom até 35, energia até 25), nota da ordem (menos 10 se o pico de energia vier no primeiro terço), curva de energia e BPM, **sugestão de ordem** (busca em feixe) e exportação em CSV. A lista fica salva no navegador.
+- ⚠ **XML do rekordbox**: implementado pelo formato conhecido (`DJ_PLAYLISTS` > `COLLECTION` > `TRACK` com `TrackID`, `Name`, `Artist`, `AverageBpm`, `Tonality`, `Location`; `PLAYLISTS` > `NODE` Type 1 com `TRACK Key`). Não tive um export real para conferir. A **exportação de volta** (uma playlist nova com as faixas na ordem, reaproveitando a linha `TRACK` da coleção com o caminho do arquivo) é experimental: os cues e a grade (TEMPO, POSITION_MARK) não vão junto; o rekordbox deve achar as faixas pelo caminho.
+- **Monte a ordem**: lista embaralhada gerada com uma boa ordem escondida (tons vizinhos, BPM subindo devagar, energia crescendo). A nota compara a sua ordem com a melhor que o app acha. Dá para reordenar com o jog do deck 1 e o pad 1 (pega e solta).
+- A energia não vem do rekordbox: o aluno preenche (1 a 5).
 
 ### Push 8: módulo 8 (mixagem harmônica)
 

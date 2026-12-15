@@ -1,0 +1,11 @@
+{
+  "aula": "09-set",
+  "perguntas": [
+    { "p": "Qual é a ideia de uma boa curva de energia?", "opcoes": ["Começar no pico e manter", "Subir aos poucos e chegar ao pico perto do fim", "Alternar pico e calma a cada faixa", "Energia não importa"], "certa": 1, "explica": "Um set conta uma história: subir aos poucos dá para onde ir." },
+    { "p": "Até quanto de diferença de BPM costuma dar para igualar sem estranhar?", "opcoes": ["Uns 3–4%", "Uns 15%", "Qualquer diferença", "Precisa ser exatamente igual"], "certa": 0, "explica": "Pequenas diferenças somem com o TEMPO; saltos grandes soam como acelerada ou freada." },
+    { "p": "Para subir de 120 para 128 BPM, o que é melhor?", "opcoes": ["Pular direto numa faixa de 128", "Subir aos poucos ao longo de várias faixas", "Usar só o SYNC", "Baixar o volume"], "certa": 1, "explica": "Pequenos passos entre faixas fazem a subida passar despercebida." },
+    { "p": "De onde vem a energia de cada faixa no planejador?", "opcoes": ["O rekordbox calcula sozinho", "Você dá uma nota de 1 a 5", "Do BPM", "Do tom"], "certa": 1, "explica": "Energia é uma leitura sua da faixa. Guarde sempre no mesmo lugar do rekordbox." },
+    { "p": "Por que ter faixas \"coringa\" no set?", "opcoes": ["Para encher o tempo", "Para ter opções se a pista pedir outra coisa", "Porque o rekordbox exige", "Para usar o Sampler"], "certa": 1, "explica": "O plano é ponto de partida; ler a pista é o que manda." },
+    { "p": "No planejador, o que a nota de uma passagem mede?", "opcoes": ["Se a música é boa", "BPM perto, tons que combinam e passo de energia", "O volume das faixas", "O tamanho do arquivo"], "certa": 1, "explica": "Só o que dá para medir. Gosto fica com você." }
+  ]
+}

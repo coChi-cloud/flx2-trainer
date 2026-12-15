@@ -16,6 +16,7 @@ const DEFAULTS = {
   history: [], // [{ drill, score, mode, date, details }]
   midiMapOverrides: {}, // { [entryKey]: entry } salvos pelo MIDI Learn / assistente
   layoutOverrides: {}, // { [controlId]: {x, y} } ajustes da FLX2 virtual
+  planner: { nome: 'Meu set', tracks: [] }, // planejador de set (lista em ordem)
 };
 
 function clone(o) {

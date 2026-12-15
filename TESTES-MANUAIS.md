@@ -114,3 +114,10 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Combina ou briga?** nível 2: com fone ou caixa, os pares que "brigam" soam desafinados quando tocam juntos. Responder com os pads 1 e 2 da FLX2.
 - [ ] **Camelot rápido**: responder com os pads 1 a 4 da FLX2.
 - [ ] Aula 8: conferir no rekordbox como ele mostra o tom (nome ou número e letra) e anotar onde liga o master tempo.
+
+## 16. Módulo 9 — set (10 min)
+
+- [ ] **XML do rekordbox (importante)**: no rekordbox, exportar a coleção em xml e importar no Planejador de set. Conferir: nomes, BPM, tons e as playlists (inclusive dentro de pastas). Se algo vier errado, guarde o XML (sem músicas, só o arquivo) para corrigir o leitor.
+- [ ] **Exportar XML** de volta e importar no rekordbox (pela árvore "rekordbox xml" nas preferências/visualização da sua versão ⚠). A playlist nova aparece com as faixas na ordem?
+- [ ] **CSV**: exportar uma planilha simples (Título, Artista, BPM, Tom, Energia) e importar.
+- [ ] **Monte a ordem** com o jog e o pad 1 do deck 1 da FLX2.
