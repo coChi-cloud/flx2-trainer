@@ -25,7 +25,7 @@
 |---|---|---|
 | 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
 | 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | Pronto (Biblioteca, modo livre e Beatmatch) |
-| 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | A fazer |
+| 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | Pronto |
 | 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Grade certa, Ache a seção e quizzes 1–6 prontos; o resto nos próximos pushes |
 
 Decisões do bloco 1:
@@ -39,6 +39,16 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 5: modo livre completo (Fase 2, bloco 3)
+
+- **Frase** (por transição): (1) alinhamento das frases das duas faixas durante a mixagem (mediana da diferença de posição, módulo 32 tempos; tolerância 1,5 tempo) e (2) a nova entrou no começo de um bloco de 8 tempos da faixa que já tocava. Nas faixas próprias, as frases contam a partir do "1" marcado na grade (⚠ isso supõe que o primeiro "1" é começo de frase).
+- **Harmonia**: com os dois tons conhecidos (faixas geradas sempre; faixas próprias se você preencher o tom), compara pela roda Camelot. Como o app não tem master tempo, o tom efetivo muda com a velocidade: cada semitom anda 7 casas na roda; abaixo de 3/4 de semitom (uns 4,5%) o tom é mantido. Faixas geradas novas saem num tom compatível com o outro deck (opção na tela).
+- **Pesos em JSON**: `src/scoring/livre-pesos.json` (o teste garante que é igual ao padrão do código) e editor em Ajustes → Pesos do modo livre (salvo só no navegador).
+- **Relatório da sessão** (`src/ui/session-report.js`): linha do tempo com as transições (cor pela nota) e os erros (sincronia, graves, volume, silêncio, frase, harmonia) marcados no começo de cada ocorrência; clicar mostra o detalhe. O gancho `onSeek` fica pronto para a gravação da Fase 3.
+- **Desafios** (`src/scoring/challenges.js`): 5 transições em 10 min; só filtro e fader (nenhum movimento de EQ); sem SYNC (3 transições ≥ 70); de 120 para 128 BPM sem salto (nenhuma mudança > 1,5% em 2 s numa faixa tocando sozinha). O progresso aparece durante a sessão.
+- **Ranking**: duas colunas, "de ouvido" e "com SYNC", com o modo (controladora/simulado) marcado em cada sessão.
+- **Bug corrigido** durante o teste: a escolha do tom compatível sorteava de novo a cada comparação e às vezes não achava nada.
 
 ### Push 4: faixas próprias (Fase 2, bloco 2)
 
@@ -105,7 +115,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 - **Política de autoplay**: o áudio só começa depois de um clique ou tecla na página. Mexer na FLX2 não conta como gesto; o app avisa com um toast.
 - **Scratch**: girar o jog por cima com a música tocando faz scratch no rekordbox. O app não simula o scratch: trata como empurrão e mostra uma dica uma vez por sessão.
 - **Tom das faixas próprias** não é detectado: copie do rekordbox.
-- **Modo livre**: nota por transição sem os critérios de frase e harmonia (Fase 2).
+- **Modo livre**: a nota de frase supõe frases de 32 tempos a partir do primeiro "1" da faixa.
 
 ## Como testar sem a FLX2
 

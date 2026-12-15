@@ -1,11 +1,17 @@
-// Modo livre (básico, Fase 1): dois decks com faixas geradas e nota para cada transição.
-// Critérios medidos: sincronia, graves somados, volume (limitador) e silêncio.
+// Modo livre: dois decks (faixas geradas ou suas) e nota para cada transição.
+// Critérios medidos: sincronia, graves somados, volume (limitador), frase, harmonia (Camelot) e silêncio.
+// Pesos em src/scoring/livre-pesos.json (e em Ajustes). Relatório da sessão com linha do tempo,
+// desafios opcionais e ranking separado com e sem SYNC.
 import { h, clear, fmt, toast, scoreClass } from '../ui/dom.js';
 import { engine } from '../audio/engine.js';
 import { planTrack, renderTrack, MINOR_KEYS, trackTitle } from '../audio/generator.js';
 import { enableRouting } from '../audio/routing.js';
-import { transitionScore, silencePenalty, wrapPhase, mean } from '../scoring/metrics.js';
-import { addResult } from '../storage.js';
+import { transitionScore, silencePenalty, wrapPhase, mean, mergeWeights } from '../scoring/metrics.js';
+import { shiftByRate, neighbors } from '../scoring/camelot.js';
+import { CHALLENGES, getChallenge } from '../scoring/challenges.js';
+import { addResult, getHistory, getSettings } from '../storage.js';
+import { bus } from '../events.js';
+import { sessionReport, rankingCard } from '../ui/session-report.js';
 import { getMode } from '../input.js';
 import { listTracks, loadIntoDeck, deckMeta } from '../library/tracks.js';
 
@@ -13,6 +19,7 @@ const RANGES = {
   estreita: { nome: 'BPMs próximos (122–126)', min: 122, max: 126 },
   media: { nome: 'BPMs variados (118–128)', min: 118, max: 128 },
   larga: { nome: 'BPMs bem diferentes (112–132)', min: 112, max: 132 },
+  desafio: { nome: 'Desafio 120 → 128 (120–130)', min: 120, max: 130 },
 };
 const SECTION_COLORS = { intro: '#3a434f', outro: '#3a434f', groove: '#1f6f68', breakdown: '#4b3c86', drop: '#a04c12', loop: '#1f6f68' };
 const AUDIBLE = 0.12; // ganho efetivo mínimo para considerar o deck "na pista"
@@ -28,6 +35,13 @@ export async function render(root, _p, app) {
   app.practiceActive = true;
   let range = 'media';
   let showPhase = true;
+  let matchKey = true; // faixa gerada nova num tom compatível com o outro deck
+  let challengeId = '';
+  let W = mergeWeights(getSettings().livrePesos || {});
+  fetch('./src/scoring/livre-pesos.json')
+    .then((r) => r.json())
+    .then((j) => (W = mergeWeights({ ...j, ...(getSettings().livrePesos || {}) })))
+    .catch(() => {});
   const plans = { 1: null, 2: null };
   const own = { 1: null, 2: null }; // faixa própria carregada no deck (registro da biblioteca)
   let myTracks = [];
@@ -52,7 +66,10 @@ export async function render(root, _p, app) {
   const phaseBox = h('div', { class: 'card' }, h('div', { class: 'row' }, h('strong', {}, 'Fase entre os decks'), h('span', { class: 'muted small' }, 'bolinha no centro = bumbos juntos')), h('div', { class: 'phase' }, h('div', { class: 'center' }), h('div', { class: 'dot' })));
   const sessionBox = h('div', { class: 'card' });
   const listBox = h('div', { class: 'translist' });
-  root.append(top, decksBox, phaseBox, sessionBox, listBox);
+  const rankBox = h('div');
+  root.append(top, decksBox, phaseBox, sessionBox, listBox, rankBox);
+  const refreshRanking = () => clear(rankBox).append(rankingCard(getHistory('livre')));
+  refreshRanking();
 
   const deckUI = {};
   for (const n of [1, 2]) {
@@ -86,6 +103,7 @@ export async function render(root, _p, app) {
         Object.entries(RANGES).map(([k, v]) => h('option', { value: k, selected: k === range }, v.nome)),
       ),
       h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: showPhase, onchange: (e) => (showPhase = e.target.checked) }), 'mostrar medidor de fase'),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: matchKey, onchange: (e) => (matchKey = e.target.checked) }), 'faixa gerada em tom compatível'),
       h('span', { class: 'muted small' }, 'Dica: CUE + PLAY para soltar no tempo, TEMPO e JOG para encaixar, LOW para trocar os graves.'),
     );
   }
@@ -99,7 +117,13 @@ export async function render(root, _p, app) {
     }
     const R = RANGES[range];
     const bpm = Math.round((R.min + Math.random() * (R.max - R.min)) * 10) / 10;
-    const key = MINOR_KEYS[Math.floor(Math.random() * MINOR_KEYS.length)];
+    let key = MINOR_KEYS[Math.floor(Math.random() * MINOR_KEYS.length)];
+    const otherKey = engine.deck(n === 1 ? 2 : 1)?.meta?.key;
+    if (matchKey && otherKey) {
+      const ok = neighbors(otherKey).filter((c) => MINOR_KEYS.some((k) => k.camelot === c));
+      const pick = ok[Math.floor(Math.random() * ok.length)];
+      if (pick) key = MINOR_KEYS.find((k) => k.camelot === pick) || key;
+    }
     deckUI[n].info.textContent = 'Gerando faixa…';
     const plan = planTrack({ bpm, structure: 'full', camelot: key.camelot });
     const buf = await renderTrack(plan);
@@ -257,18 +281,30 @@ export async function render(root, _p, app) {
 
   // ---------- sessão e pontuação ----------
   function renderSession() {
-    clear(sessionBox);
+    const box = clear(sessionBox);
     if (!session) {
-      sessionBox.append(
+      box.append(
         h('h3', {}, 'Sessão com nota'),
-        h('p', { class: 'muted' }, 'Ligue a sessão quando quiser que as transições valham nota. Silêncio na pista também perde pontos.'),
-        h('button', { class: 'primary', onclick: startSession }, 'Iniciar sessão'),
+        h('p', { class: 'muted' }, 'Ligue a sessão quando quiser que as transições valham nota. Silêncio na pista também perde pontos. Usar o SYNC não tira ponto: a sessão só vai para o ranking "com SYNC".'),
+        h(
+          'div',
+          { class: 'row' },
+          h(
+            'select',
+            { 'aria-label': 'Desafio', onchange: (e) => (challengeId = e.target.value) },
+            h('option', { value: '' }, 'Sem desafio'),
+            CHALLENGES.map((c) => h('option', { value: c.id, selected: c.id === challengeId }, `Desafio: ${c.nome}`)),
+          ),
+          h('button', { class: 'primary', onclick: startSession }, 'Iniciar sessão'),
+        ),
+        challengeId ? h('p', { class: 'small' }, getChallenge(challengeId).descricao) : null,
       );
       return;
     }
+    const ch = session.challenge;
     const n = session.transitions.length;
     const cur = session.current;
-    sessionBox.append(
+    box.append(
       h('h3', {}, 'Sessão em andamento'),
       h(
         'div',
@@ -277,15 +313,64 @@ export async function render(root, _p, app) {
         h('div', {}, h('div', { class: 'lbl' }, 'Média'), h('div', { class: 'val' }, n ? String(Math.round(mean(session.transitions.map((t) => t.score)))) : '—')),
         h('div', {}, h('div', { class: 'lbl' }, 'Silêncio'), h('div', { class: 'val' }, `${fmt(session.silent, 1)} s`)),
         h('div', {}, h('div', { class: 'lbl' }, 'Agora'), h('div', { class: 'val' }, cur ? `transição: ${Math.round(cur.beats)} tempos juntos` : 'uma faixa na pista')),
+        h('div', {}, h('div', { class: 'lbl' }, 'Sessão'), h('div', { class: 'val' }, mmss((performance.now() - session.start) / 1000))),
       ),
+      ch ? h('p', { class: 'small' }, `Desafio: ${ch.nome}. ${ch.check(summary()).falta || 'Cumprido até aqui ✓'}`) : null,
       h('div', { class: 'row' }, h('button', { class: 'warn', onclick: endSession }, 'Encerrar sessão')),
     );
   }
 
   function startSession() {
-    session = { start: performance.now(), transitions: [], current: null, silent: 0, silentRun: 0, everPlayed: false, syncUsed: false, quiet: 0 };
+    session = {
+      start: performance.now(),
+      transitions: [],
+      current: null,
+      silent: 0,
+      silentRun: 0,
+      everPlayed: false,
+      syncUsed: false,
+      quiet: 0,
+      events: [], // erros na linha do tempo: { t, tipo, texto, trans }
+      eqMoves: 0,
+      bpmPath: [],
+      lastPath: -1,
+      runs: {},
+      challenge: challengeId ? getChallenge(challengeId) : null,
+    };
+    if (challengeId === 'subir-120-128' && range !== 'desafio') {
+      range = 'desafio';
+      renderTop();
+      toast('Desafio 120 → 128: as faixas geradas agora vêm entre 120 e 130 BPM. Comece numa de 120.', 'info', 5000);
+    }
     clear(listBox);
     renderSession();
+  }
+
+  const nowSec = () => (performance.now() - session.start) / 1000;
+  function mark(tipo, texto) {
+    session.events.push({ t: nowSec(), tipo, texto, trans: session.current ? session.transitions.length : null });
+  }
+  // começa de uma "corrida" de erro (para marcar só o começo na linha do tempo)
+  function run(key, on, texto) {
+    if (on && !session.runs[key]) mark(key, texto);
+    session.runs[key] = on;
+  }
+  function summary() {
+    return {
+      transitions: session.transitions,
+      eqMoves: session.eqMoves,
+      syncUsed: session.syncUsed || session.transitions.some((t) => t.sync),
+      bpmPath: session.bpmPath,
+      durationSec: nowSec(),
+    };
+  }
+  const offEq = bus.on('control', (ev) => {
+    if (session && ev.action === 'change' && /^ch\d\.(hi|mid|low)$/.test(ev.control)) session.eqMoves++;
+  });
+
+  function effKey(d) {
+    if (!d?.meta?.key) return null;
+    return shiftByRate(d.meta.key, d.bpm / d.meta.bpm);
   }
 
   function sample(dt) {
@@ -301,16 +386,47 @@ export async function render(root, _p, app) {
       session.silentRun += dt;
       if (session.silentRun > 0.5) {
         session.silent += dt;
-        if (session.silentRun < 0.5 + dt * 1.5) toast('Silêncio na pista!', 'warn', 1500);
+        if (session.silentRun < 0.5 + dt * 1.5) {
+          toast('Silêncio na pista!', 'warn', 1500);
+          mark('silencio', 'silêncio na pista');
+        }
       }
     } else session.silentRun = 0;
+    // caminho de BPM da pista (para o desafio 120 → 128)
+    const t = nowSec();
+    if (t - session.lastPath >= 0.5) {
+      session.lastPath = t;
+      const main = a1 >= a2 ? 1 : 2;
+      const dm = engine.deck(main);
+      if (dm.playing && Math.max(a1, a2) > AUDIBLE) session.bpmPath.push({ t, bpm: dm.bpm, alone: !(a1 > AUDIBLE && a2 > AUDIBLE), deck: main });
+    }
 
     const both = a1 > AUDIBLE && a2 > AUDIBLE;
     if (d1.syncOn || d2.syncOn) session.syncUsed = true;
     if (both) {
-      if (!session.current) session.current = { samples: [], beats: 0, from: a1 >= a2 ? 1 : 2, startedAt: performance.now(), sync: false };
+      if (!session.current) {
+        const from = a1 >= a2 ? 1 : 2;
+        const dOut = engine.deck(from);
+        const dIn = engine.deck(from === 1 ? 2 : 1);
+        session.current = {
+          samples: [],
+          beats: 0,
+          from,
+          startedAt: performance.now(),
+          startSec: nowSec(),
+          sync: false,
+          entryBeat: dOut.beatPosition(),
+          offsets: [],
+          keys: { from: effKey(dOut), to: effKey(dIn) },
+        };
+        mark('entrada', `entrou o deck ${from === 1 ? 2 : 1}`);
+      }
       const beatSec = 60 / (d1.bpm || 120);
       const ph = phaseNow();
+      const cur = session.current;
+      const dOut = engine.deck(cur.from);
+      const dIn = engine.deck(cur.from === 1 ? 2 : 1);
+      if (dOut.playing && dIn.playing) cur.offsets.push(dIn.beatPosition() - dOut.beatPosition());
       const s = {
         dt,
         beatSec,
@@ -321,6 +437,9 @@ export async function render(root, _p, app) {
         limiterDb: engine.limiterReduction(),
       };
       session.current.samples.push(s);
+      run('sincronia', Math.abs(s.phaseMs) > W.sincronia.faseMs || Math.abs(s.bpmDiff) > W.sincronia.bpmDif, 'fora de sincronia');
+      run('graves', s.lowsOpen, 'graves somados');
+      run('nivel', s.limiterDb < W.nivel.limitadorDb, 'limitador acionado');
       session.current.beats += dt / beatSec;
       if (d1.syncOn || d2.syncOn) session.current.sync = true;
       session.quiet = 0;
@@ -334,10 +453,15 @@ export async function render(root, _p, app) {
     const cur = session.current;
     session.current = null;
     session.quiet = 0;
+    for (const k of ['sincronia', 'graves', 'nivel']) session.runs[k] = false;
     if (!cur || cur.beats < 1) return;
-    const r = transitionScore(cur.samples);
-    const t = { ...r, from: cur.from, to, sync: cur.sync };
+    const offs = cur.offsets.slice().sort((a, b) => a - b);
+    const offsetBeats = offs.length ? offs[Math.floor(offs.length / 2)] : null;
+    const r = transitionScore(cur.samples, { weights: W, phrase: { offsetBeats, entryBeat: cur.entryBeat }, harmony: cur.keys });
+    const t = { ...r, from: cur.from, to, sync: cur.sync, startSec: cur.startSec, endSec: nowSec(), keys: cur.keys };
     session.transitions.push(t);
+    if (r.parts.frase) mark('frase', 'frase fora do lugar');
+    if (r.parts.harmonia) mark('harmonia', `tons que brigam (${cur.keys.from} × ${cur.keys.to})`);
     listBox.prepend(
       h(
         'div',
@@ -347,7 +471,7 @@ export async function render(root, _p, app) {
           { class: 'row' },
           h('span', { class: `score-badge ${scoreClass(r.score)}` }, String(r.score)),
           h('strong', {}, `Transição ${session.transitions.length}`),
-          h('span', { class: 'muted small' }, `${Math.round(r.beats)} tempos juntos${t.to ? ` · terminou no deck ${t.to}` : ''}${t.sync ? ' · com SYNC' : ''}`),
+          h('span', { class: 'muted small' }, `${Math.round(r.beats)} tempos juntos${t.to ? ` · terminou no deck ${t.to}` : ''}${t.sync ? ' · com SYNC' : ''}${cur.keys.from && cur.keys.to ? ` · tons ${cur.keys.from} → ${cur.keys.to}` : ''}`),
         ),
         h('ul', { class: 'reasons' }, r.reasons.map((x) => h('li', {}, x))),
       ),
@@ -359,14 +483,32 @@ export async function render(root, _p, app) {
     if (session.current) closeTransition(null);
     const n = session.transitions.length;
     const avg = n ? mean(session.transitions.map((t) => t.score)) : 0;
-    const pen = silencePenalty(session.silent);
+    const pen = silencePenalty(session.silent, W);
     const score = Math.max(0, Math.round(avg - pen));
     const mode = getMode();
-    const syncUsed = session.syncUsed || session.transitions.some((t) => t.sync);
+    const sum = summary();
+    const syncUsed = sum.syncUsed;
+    const ch = session.challenge ? { id: session.challenge.id, nome: session.challenge.nome, ...session.challenge.check(sum) } : null;
     if (n) {
-      addResult({ drill: 'livre', drillName: 'Modo livre', score, mode, details: { transitions: n, avg, silent: session.silent, silencePenalty: pen, syncUsed, ranking: syncUsed ? 'com SYNC' : 'de ouvido' } });
+      addResult({
+        drill: 'livre',
+        drillName: 'Modo livre',
+        score,
+        mode,
+        details: {
+          transitions: n,
+          avg,
+          silent: session.silent,
+          silencePenalty: pen,
+          syncUsed,
+          ranking: syncUsed ? 'com SYNC' : 'de ouvido',
+          durationSec: Math.round(sum.durationSec),
+          challenge: ch ? { id: ch.id, ok: ch.ok } : null,
+          notas: session.transitions.map((t) => t.score),
+        },
+      });
     }
-    const summary = h(
+    const summaryCard = h(
       'div',
       { class: 'card result' },
       h('h3', {}, 'Sessão encerrada'),
@@ -381,9 +523,11 @@ export async function render(root, _p, app) {
           )
         : null,
     );
+    const report = n || session.events.length ? sessionReport({ durationSec: sum.durationSec, transitions: session.transitions, events: session.events, challenge: ch }) : null;
     session = null;
     renderSession();
-    sessionBox.prepend(summary);
+    sessionBox.prepend(...[summaryCard, report].filter(Boolean));
+    refreshRanking();
   }
 
   renderTop();
@@ -407,6 +551,7 @@ export async function render(root, _p, app) {
   return () => {
     cancelAnimationFrame(raf);
     clearInterval(scoreTimer);
+    offEq();
     app.practiceActive = false;
     session = null;
   };

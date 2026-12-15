@@ -1,4 +1,5 @@
-// Ajustes: calibração de latência, tempo, crossfader, saída de áudio e mapa do teclado.
+// Ajustes: calibração de latência, tempo, crossfader, saída de áudio, pesos do modo livre e mapa do teclado.
+import { mergeWeights } from '../scoring/metrics.js';
 import { h, clear, toast, fmt } from '../ui/dom.js';
 import { getSettings, setSetting } from '../storage.js';
 import { engine } from '../audio/engine.js';
@@ -106,6 +107,54 @@ export function render(root, _p, app) {
   };
   window.addEventListener('keydown', onKey);
   renderCal();
+
+  // ---------- pesos do modo livre ----------
+  const pesosArea = h('textarea', { rows: 14, class: 'mono', style: { width: '100%' }, 'aria-label': 'Pesos do modo livre (JSON)' });
+  const pesosMsg = h('p', { class: 'muted small' });
+  const fillPesos = () => (pesosArea.value = JSON.stringify(mergeWeights(getSettings().livrePesos || {}), null, 2));
+  fillPesos();
+  root.append(
+    h('h2', {}, 'Pesos do modo livre'),
+    h(
+      'div',
+      { class: 'card' },
+      h('p', { class: 'muted small' }, 'Quanto cada erro tira da nota de uma transição. "porTempo" = pontos por tempo com o erro; "max" = o máximo que o critério tira. Vale só neste navegador; o padrão fica em src/scoring/livre-pesos.json.'),
+      pesosArea,
+      h(
+        'div',
+        { class: 'row' },
+        h(
+          'button',
+          {
+            class: 'primary',
+            onclick: () => {
+              try {
+                const v = JSON.parse(pesosArea.value);
+                setSetting('livrePesos', v);
+                fillPesos();
+                pesosMsg.textContent = 'Pesos salvos.';
+              } catch (e) {
+                pesosMsg.textContent = `JSON inválido: ${e.message}`;
+              }
+            },
+          },
+          'Salvar pesos',
+        ),
+        h(
+          'button',
+          {
+            onclick: () => {
+              setSetting('livrePesos', null);
+              fillPesos();
+              pesosMsg.textContent = 'Pesos padrão restaurados.';
+            },
+          },
+          'Restaurar o padrão',
+        ),
+      ),
+      pesosMsg,
+    ),
+  );
 
   // ---------- tempo e crossfader ----------
   root.append(

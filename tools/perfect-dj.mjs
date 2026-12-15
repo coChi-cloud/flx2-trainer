@@ -19,7 +19,7 @@ for (const [id, sc] of Object.entries(SCENARIOS)) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   const errs = [];
-  page.on('pageerror', (e) => errs.push(e.message));
+  page.on('pageerror', (e) => errs.push(process.env.STACK ? e.stack : e.message));
   page.on('console', (m) => m.type() === 'error' && !/favicon|404/.test(m.text()) && errs.push(m.text()));
   const t0 = Date.now();
   let score = null;

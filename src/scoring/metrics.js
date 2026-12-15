@@ -88,7 +88,37 @@ export function beatmatchScore({ bpmA, bpmB, phaseBeats, beatSec, seconds }) {
  * Cada amostra: { dt, beatSec, bothAudible, bpmDiff, phaseMs, lowsOpen, limiterDb }
  * @returns {{score:number, reasons:string[], beats:number, details:object}}
  */
-export function transitionScore(samples) {
+// Pesos padrão do modo livre (iguais a src/scoring/livre-pesos.json; o teste confere)
+export const DEFAULT_WEIGHTS = {
+  sincronia: { porTempo: 3, max: 45, faseMs: 30, bpmDif: 0.15 },
+  graves: { porTempo: 2.5, max: 35 },
+  nivel: { porTempo: 1.5, max: 20, limitadorDb: -3 },
+  frase: { desalinhada: 10, entradaForaDaFrase: 5, tamanho: 32, toleranciaTempos: 1.5 },
+  harmonia: { choque: 15 },
+  transicaoCurta: { minTempos: 4, teto: 60 },
+  silencio: { porSegundo: 5, max: 30 },
+};
+
+/** Junta pesos personalizados (parciais) com os padrões. */
+export function mergeWeights(custom = {}) {
+  const out = JSON.parse(JSON.stringify(DEFAULT_WEIGHTS));
+  for (const [k, v] of Object.entries(custom || {})) {
+    if (out[k] && v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) if (typeof vv === 'number') out[k][kk] = vv;
+  }
+  return out;
+}
+
+/**
+ * Nota de uma transição do modo livre.
+ * @param {object[]} samples amostras enquanto as duas faixas estavam na pista
+ * @param {object} [o]
+ * @param {object} [o.weights] pesos (ver DEFAULT_WEIGHTS)
+ * @param {object} [o.phrase] { offsetBeats, entryBeat } offsetBeats = diferença entre as frases das duas faixas;
+ *   entryBeat = posição da faixa que já tocava, dentro da frase dela, quando a nova entrou
+ * @param {object} [o.harmony] { from, to } tons (Camelot) já corrigidos pelo tempo; null = desconhecido
+ */
+export function transitionScore(samples, { weights = DEFAULT_WEIGHTS, phrase = null, harmony = null } = {}) {
+  const W = weights;
   let beatsTogether = 0;
   let offSyncBeats = 0;
   let bassBeats = 0;
@@ -99,32 +129,85 @@ export function transitionScore(samples) {
     const b = s.dt / s.beatSec;
     beatsTogether += b;
     maxBpmDiff = Math.max(maxBpmDiff, Math.abs(s.bpmDiff));
-    if (Math.abs(s.phaseMs) > 30 || Math.abs(s.bpmDiff) > 0.15) offSyncBeats += b;
+    if (Math.abs(s.phaseMs) > W.sincronia.faseMs || Math.abs(s.bpmDiff) > W.sincronia.bpmDif) offSyncBeats += b;
     if (s.lowsOpen) bassBeats += b;
-    if (s.limiterDb < -3) limiterBeats += b;
+    if (s.limiterDb < W.nivel.limitadorDb) limiterBeats += b;
   }
   const reasons = [];
+  const parts = {};
   let score = 100;
-  const sync = Math.min(45, offSyncBeats * 3);
+  const sync = Math.min(W.sincronia.max, offSyncBeats * W.sincronia.porTempo);
   if (sync >= 1) reasons.push(`fora de sincronia por ${Math.round(offSyncBeats)} tempos (−${Math.round(sync)})`);
+  parts.sincronia = -sync;
   score -= sync;
-  const bass = Math.min(35, bassBeats * 2.5);
+  const bass = Math.min(W.graves.max, bassBeats * W.graves.porTempo);
   if (bass >= 1) reasons.push(`graves somados por ${Math.round(bassBeats)} tempos (−${Math.round(bass)})`);
+  parts.graves = -bass;
   score -= bass;
-  const lim = Math.min(20, limiterBeats * 1.5);
+  const lim = Math.min(W.nivel.max, limiterBeats * W.nivel.porTempo);
   if (lim >= 1) reasons.push(`volume estourando o limitador por ${Math.round(limiterBeats)} tempos (−${Math.round(lim)})`);
+  parts.nivel = -lim;
   score -= lim;
-  if (beatsTogether < 4) {
-    reasons.push('transição muito curta (menos de 4 tempos juntos)');
-    score = Math.min(score, 60);
+  if (phrase) {
+    const P = W.frase.tamanho;
+    const tol = W.frase.toleranciaTempos;
+    let fr = 0;
+    if (phrase.offsetBeats !== null && phrase.offsetBeats !== undefined) {
+      const off = wrapPhrase(phrase.offsetBeats, P);
+      if (Math.abs(off) > tol) {
+        fr += W.frase.desalinhada;
+        reasons.push(`frases desalinhadas: a nova estava ${Math.abs(Math.round(off))} tempos ${off > 0 ? 'adiantada' : 'atrasada'} em relação à que tocava (−${W.frase.desalinhada})`);
+      }
+    }
+    if (phrase.entryBeat !== null && phrase.entryBeat !== undefined) {
+      const pos = ((phrase.entryBeat % 8) + 8) % 8; // começo de bloco de 8 tempos também conta
+      const dist = Math.min(pos, 8 - pos);
+      if (dist > tol) {
+        fr += W.frase.entradaForaDaFrase;
+        reasons.push(`a nova entrou no meio de uma frase (−${W.frase.entradaForaDaFrase})`);
+      }
+    }
+    parts.frase = -fr;
+    score -= fr;
+  }
+  if (harmony && harmony.from && harmony.to) {
+    if (!isCompatibleKey(harmony.from, harmony.to)) {
+      score -= W.harmonia.choque;
+      parts.harmonia = -W.harmonia.choque;
+      reasons.push(`tons que brigam: ${harmony.from} com ${harmony.to} (−${W.harmonia.choque})`);
+    } else parts.harmonia = 0;
+  }
+  if (beatsTogether < W.transicaoCurta.minTempos) {
+    reasons.push(`transição muito curta (menos de ${W.transicaoCurta.minTempos} tempos juntos)`);
+    score = Math.min(score, W.transicaoCurta.teto);
   }
   if (!reasons.length) reasons.push('transição limpa');
-  return { score: Math.max(0, Math.round(score)), reasons, beats: beatsTogether, details: { offSyncBeats, bassBeats, limiterBeats, maxBpmDiff } };
+  return { score: Math.max(0, Math.round(score)), reasons, parts, beats: beatsTogether, details: { offSyncBeats, bassBeats, limiterBeats, maxBpmDiff } };
+}
+
+/** Diferença de frase em tempos, entre −P/2 e P/2. */
+export function wrapPhrase(beats, P = 32) {
+  let x = ((beats % P) + P) % P;
+  if (x > P / 2) x -= P;
+  return x;
+}
+
+// Camelot dentro do metrics para a nota (sem dependência circular)
+function isCompatibleKey(a, b) {
+  const pa = /^(\d{1,2})([AB])$/i.exec(a);
+  const pb = /^(\d{1,2})([AB])$/i.exec(b);
+  if (!pa || !pb) return true;
+  const na = Number(pa[1]);
+  const nb = Number(pb[1]);
+  if (na === nb) return true;
+  if (pa[2].toUpperCase() !== pb[2].toUpperCase()) return false;
+  const d = Math.abs(na - nb);
+  return d === 1 || d === 11;
 }
 
 // Penalidade de silêncio no master (buracos sem som)
-export function silencePenalty(silentSeconds) {
-  return Math.min(30, Math.round(silentSeconds * 5));
+export function silencePenalty(silentSeconds, W = DEFAULT_WEIGHTS) {
+  return Math.min(W.silencio.max, Math.round(silentSeconds * W.silencio.porSegundo));
 }
 
 export function mean(arr) {

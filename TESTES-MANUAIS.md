@@ -85,3 +85,12 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Modo livre**: escolher uma faixa sua em cada deck e fazer uma transição. O medidor de fase deve ficar no centro quando os bumbos estão juntos.
 - [ ] **Beatmatch** com "Minhas faixas": o deck 2 começa fora de BPM e fora de fase; dá para acertar com o TEMPO e o JOG.
 - [ ] Anotar quanto tempo leva para analisar uma música de 6 minutos.
+
+## 12. Modo livre completo (10 min)
+
+- [ ] Iniciar uma sessão com o desafio "Sem SYNC" e fazer 3 transições com a FLX2: a linha do desafio mostra o progresso.
+- [ ] Fazer uma transição de propósito com os dois LOW abertos: no fim, a linha do tempo mostra o marcador laranja de "Graves" e o clique mostra o detalhe.
+- [ ] Soltar a faixa nova no meio de uma frase: a transição perde pontos de "frase".
+- [ ] Mexer no EQ durante o desafio "Só filtro e fader": o desafio falha.
+- [ ] Encerrar a sessão: o ranking separa "de ouvido" e "com SYNC".
+- [ ] Ajustes → Pesos do modo livre: mudar "graves.porTempo" para 5, salvar, e conferir que a nota de graves somados cai mais.

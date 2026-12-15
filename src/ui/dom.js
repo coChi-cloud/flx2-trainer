@@ -1,5 +1,17 @@
 // Pequenos utilitários de DOM, sem framework.
 
+// As telas montam listas com itens opcionais (cond ? el : null). Para nenhum "null" virar texto
+// na tela, append/prepend ignoram null, undefined e false em todo o app (não há bibliotecas externas).
+if (typeof Element !== 'undefined' && !Element.prototype.__flx2Safe) {
+  for (const m of ['append', 'prepend']) {
+    const orig = Element.prototype[m];
+    Element.prototype[m] = function (...nodes) {
+      return orig.apply(this, nodes.filter((n) => n !== null && n !== undefined && n !== false));
+    };
+  }
+  Element.prototype.__flx2Safe = true;
+}
+
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {

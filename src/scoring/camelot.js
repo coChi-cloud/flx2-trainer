@@ -48,3 +48,20 @@ export const CAMELOT_CODES = Object.keys(CAMELOT_NAMES).sort((a, b) => parseInt(
 export function keyLabel(code) {
   return CAMELOT_NAMES[code] ? `${code} · ${CAMELOT_NAMES[code]}` : code;
 }
+
+/**
+ * Tom efetivo quando a música toca mais rápida ou mais lenta sem master tempo (keylock):
+ * cada semitom anda 7 casas na roda. Desvios de menos de 3/4 de semitom (uns 4,5% de velocidade)
+ * ficam no tom original: a diferença ainda soa "desafinada", mas não vira outro tom.
+ * @param {string} code ex.: '8A'
+ * @param {number} rate velocidade (1 = original)
+ */
+export function shiftByRate(code, rate) {
+  const x = parseCamelot(code);
+  if (!x || !(rate > 0)) return code;
+  const raw = 12 * Math.log2(rate);
+  const semis = Math.abs(raw) < 0.75 ? 0 : Math.round(raw);
+  if (!semis) return `${x.num}${x.letter}`;
+  const num = ((((x.num - 1 + 7 * semis) % 12) + 12) % 12) + 1;
+  return `${num}${x.letter}`;
+}

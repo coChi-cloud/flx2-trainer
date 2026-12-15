@@ -210,4 +210,43 @@ export const SCENARIOS = {
       return readScore(page, 150000);
     },
   },
+  livre: {
+    route: 'livre',
+    async run(page) {
+      await page.selectOption('#view select[aria-label="Faixa de BPM"]', 'estreita');
+      await until(page, () => window.__flx2.engine.deck(1)?.meta?.bpm && window.__flx2.engine.deck(2)?.meta?.bpm, null, 30000);
+      await page.click('.deckpanel.d2 button:has-text("Nova faixa gerada")');
+      await page.waitForTimeout(2500);
+      for (const [c, v] of [['ch1.fader', 0.8], ['ch2.fader', 0], ['crossfader', 0.5], ['ch1.low', 0.5], ['ch2.low', 0], ['ch1.hi', 0.5], ['ch2.hi', 0.5], ['ch1.mid', 0.5], ['ch2.mid', 0.5], ['ch1.cfx', 0.5], ['ch2.cfx', 0.5], ['deck1.tempo', 0.5], ['deck2.tempo', 0.5]]) await emit(page, c, v);
+      await page.click('#view button:has-text("Iniciar sessão")');
+      await press(page, 'deck1.play');
+      // a nova entra no começo da frase 2 do deck 1, em fase e no mesmo BPM
+      await page.evaluate(
+        () =>
+          new Promise((res) => {
+            const e = window.__flx2.engine;
+            const a = e.deck(1);
+            const b = e.deck(2);
+            const tick = () => {
+              if (a.beatPosition() >= 31.95) {
+                b.seek(b.meta.firstBeatSec || 0);
+                b.play();
+                b.syncTo(a);
+                res();
+              } else requestAnimationFrame(tick);
+            };
+            tick();
+          }),
+      );
+      await emit(page, 'ch2.fader', 0.8);
+      await until(page, () => window.__flx2.engine.deck(1).beatPosition() >= 47.95, null, 30000);
+      await emit(page, 'ch2.low', 0.5);
+      await emit(page, 'ch1.low', 0);
+      await until(page, () => window.__flx2.engine.deck(1).beatPosition() >= 56, null, 30000);
+      await emit(page, 'ch1.fader', 0);
+      await page.waitForTimeout(1500);
+      await page.click('#view button:has-text("Encerrar sessão")');
+      return readScore(page, 5000);
+    },
+  },
 };

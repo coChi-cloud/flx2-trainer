@@ -1,0 +1,10 @@
+{
+  "_sobre": "Pesos da nota do modo livre. Cada transição começa com 100 e perde pontos por critério. Dá para mudar aqui (vale para todo mundo) ou em Ajustes → Pesos do modo livre (só no seu navegador).",
+  "sincronia": { "porTempo": 3, "max": 45, "faseMs": 30, "bpmDif": 0.15 },
+  "graves": { "porTempo": 2.5, "max": 35 },
+  "nivel": { "porTempo": 1.5, "max": 20, "limitadorDb": -3 },
+  "frase": { "desalinhada": 10, "entradaForaDaFrase": 5, "tamanho": 32, "toleranciaTempos": 1.5 },
+  "harmonia": { "choque": 15 },
+  "transicaoCurta": { "minTempos": 4, "teto": 60 },
+  "silencio": { "porSegundo": 5, "max": 30 }
+}

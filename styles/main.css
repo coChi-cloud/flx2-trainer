@@ -279,3 +279,18 @@ canvas.waveform { width: 100%; display: block; border-radius: 8px; margin: 10px 
 .privacy { border-color: #1f6f68; }
 .track canvas.mini-wave { width: 100%; max-width: 600px; height: 34px; display: block; border-radius: 6px; margin: 6px 0; }
 .grid-editor canvas.waveform { height: 140px; }
+
+/* relatório da sessão */
+.timeline { position: relative; height: 46px; background: #0b0d10; border-radius: 8px; margin: 4px 0 8px; overflow: hidden; }
+.timeline .tl-trans { position: absolute; top: 8px; height: 30px; border-radius: 6px; border: 0; padding: 0; min-width: 6px; cursor: pointer; opacity: 0.85; }
+.timeline .tl-trans.score-hi { background: var(--ok); }
+.timeline .tl-trans.score-mid { background: #ffc83d; }
+.timeline .tl-trans.score-lo { background: var(--err); }
+.timeline .tl-err { position: absolute; top: 0; width: 4px; height: 46px; margin-left: -2px; border: 0; padding: 0; cursor: pointer; }
+.tl-scale { display: flex; justify-content: space-between; }
+.tl-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.tl-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.report-detail { padding: 8px 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+ol.ranking { padding-left: 20px; }
+ol.ranking li { margin: 4px 0; }

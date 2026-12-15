@@ -25,7 +25,7 @@ export function render(root, _p, app) {
         h('p', { class: 'muted' }, `${done} de ${LESSONS.length} aulas concluídas. Comece pelo tour da controladora.`),
       ),
       h('a', { class: 'card link', href: '#/treinos' }, h('h3', {}, '2. Treinos'), h('p', { class: 'muted' }, `${DRILLS.length} treinos: da posição dos controles até a transição completa.`)),
-      h('a', { class: 'card link', href: '#/livre' }, h('h3', {}, '3. Modo livre'), h('p', { class: 'muted' }, 'Dois decks, faixas geradas e nota para cada transição.')),
+      h('a', { class: 'card link', href: '#/livre' }, h('h3', {}, '3. Modo livre'), h('p', { class: 'muted' }, 'Dois decks, faixas geradas ou suas, nota para cada transição, desafios e ranking.')),
       h(
         'a',
         { class: 'card link', href: '#/controladora' },
