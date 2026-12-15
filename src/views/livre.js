@@ -7,6 +7,7 @@ import { enableRouting } from '../audio/routing.js';
 import { transitionScore, silencePenalty, wrapPhase, mean } from '../scoring/metrics.js';
 import { addResult } from '../storage.js';
 import { getMode } from '../input.js';
+import { listTracks, loadIntoDeck, deckMeta } from '../library/tracks.js';
 
 const RANGES = {
   estreita: { nome: 'BPMs próximos (122–126)', min: 122, max: 126 },
@@ -28,6 +29,8 @@ export async function render(root, _p, app) {
   let range = 'media';
   let showPhase = true;
   const plans = { 1: null, 2: null };
+  const own = { 1: null, 2: null }; // faixa própria carregada no deck (registro da biblioteca)
+  let myTracks = [];
   const bg = { 1: null, 2: null }; // fundo pré-desenhado do overview
   let raf = null;
   let scoreTimer = null;
@@ -40,7 +43,7 @@ export async function render(root, _p, app) {
     h(
       'p',
       { class: 'muted' },
-      'Carregue uma faixa em cada deck e mixe à vontade. Com a sessão ligada, cada transição (as duas faixas juntas na pista) ganha uma nota de 0 a 100 com o motivo dos pontos perdidos. A nota mede só o que dá para medir: sincronia, graves, volume e silêncio. Gosto e escolha musical ficam de fora.',
+      'Carregue uma faixa em cada deck (gerada pelo app ou sua, da Biblioteca) e mixe à vontade. Com a sessão ligada, cada transição (as duas faixas juntas na pista) ganha uma nota de 0 a 100 com o motivo dos pontos perdidos. A nota mede só o que dá para medir: sincronia, graves, volume e silêncio. Gosto e escolha musical ficam de fora.',
     ),
   );
 
@@ -56,10 +59,11 @@ export async function render(root, _p, app) {
     const canvas = h('canvas', { class: 'wave', width: 900, height: 70 });
     const info = h('div', { class: 'small' });
     const meter = h('div', { class: 'meter' }, h('span'));
+    const ownSel = h('select', { class: 'small', 'aria-label': `Minha faixa no deck ${n}`, onchange: (e) => e.target.value && loadOwn(n, e.target.value) });
     const panel = h(
       'div',
       { class: `card deckpanel d${n}` },
-      h('div', { class: 'row' }, h('span', { class: 'title' }, `Deck ${n}`), h('button', { class: 'small', onclick: () => loadTrack(n) }, 'Nova faixa')),
+      h('div', { class: 'row' }, h('span', { class: 'title' }, `Deck ${n}`), h('button', { class: 'small', onclick: () => loadTrack(n) }, 'Nova faixa gerada'), ownSel),
       info,
       canvas,
       meter,
@@ -70,7 +74,7 @@ export async function render(root, _p, app) {
       const r = canvas.getBoundingClientRect();
       d.seek(((e.clientX - r.left) / r.width) * d.duration);
     });
-    deckUI[n] = { panel, canvas, info, meter: meter.firstChild };
+    deckUI[n] = { panel, canvas, info, meter: meter.firstChild, ownSel };
     decksBox.append(panel);
   }
 
@@ -101,8 +105,50 @@ export async function render(root, _p, app) {
     const buf = await renderTrack(plan);
     d.load(buf, { bpm: plan.bpm, firstBeatSec: 0, title: trackTitle(plan), key: plan.key.camelot, sections: plan.sections });
     plans[n] = plan;
+    own[n] = null;
+    deckUI[n].ownSel.value = '';
     drawBackground(n);
     enableRouting(); // reaplica tempo, EQ e faders atuais
+  }
+
+  // faixas próprias (Biblioteca)
+  async function refreshOwnList() {
+    try {
+      myTracks = (await listTracks()).filter((t) => t.hasFile && t.bpm);
+    } catch {
+      myTracks = [];
+    }
+    for (const n of [1, 2]) {
+      const sel = deckUI[n].ownSel;
+      clear(sel).append(
+        h('option', { value: '' }, myTracks.length ? 'Minhas faixas…' : 'Minhas faixas (vazio: use a Biblioteca)'),
+        myTracks.map((t) => h('option', { value: t.id, selected: own[n]?.id === t.id }, `${t.name}${t.gridChecked ? '' : ' (grade não conferida)'}`)),
+      );
+    }
+  }
+
+  async function loadOwn(n, id) {
+    await engine.ensure();
+    const d = engine.deck(n);
+    if (d.playing && engine.audibility(n) > AUDIBLE) {
+      toast('Esse deck está tocando na pista. Tire ele da pista antes de trocar a faixa.', 'warn');
+      deckUI[n].ownSel.value = own[n]?.id || '';
+      return;
+    }
+    const t = myTracks.find((x) => x.id === id);
+    if (!t) return;
+    deckUI[n].info.textContent = 'Abrindo a faixa…';
+    try {
+      await loadIntoDeck(d, t);
+    } catch (e) {
+      toast(e.message, 'warn', 5000);
+      return;
+    }
+    if (!t.gridChecked) toast('A grade desta faixa ainda não foi conferida: o medidor de fase e a nota podem errar. Confira na Biblioteca.', 'info', 5000);
+    own[n] = t;
+    plans[n] = null;
+    drawBackground(n);
+    enableRouting();
   }
 
   function drawBackground(n) {
@@ -114,6 +160,25 @@ export async function render(root, _p, app) {
     g.fillStyle = '#0a0c0f';
     g.fillRect(0, 0, c.width, c.height);
     const total = engine.deck(n).duration;
+    if (!plan) {
+      // faixa própria: forma de onda resumida e uma marca a cada 32 tempos a partir do "1"
+      const t = own[n];
+      const ov = t?.overview || [];
+      g.fillStyle = '#1f6f68';
+      for (let x = 0; x < c.width; x++) {
+        const v = (ov[Math.floor((x / c.width) * ov.length)] || 0) / 255;
+        g.fillRect(x, 35 - v * 21, 1, v * 42);
+      }
+      const m = deckMeta(t);
+      const phrase = 32 * (60 / m.bpm);
+      g.fillStyle = 'rgba(255,255,255,0.3)';
+      for (let sec = m.firstBeatSec; sec < total; sec += phrase) g.fillRect((sec / total) * c.width, 14, 1, c.height - 28);
+      g.fillStyle = '#c5ccd6';
+      g.font = '12px system-ui';
+      g.fillText('Sua faixa · marcas a cada 32 tempos', 4, 11);
+      bg[n] = c;
+      return;
+    }
     for (const s of plan.sections) {
       const x0 = ((s.startBeat * plan.beatSec) / total) * c.width;
       const x1 = ((s.endBeat * plan.beatSec) / total) * c.width;
@@ -138,7 +203,7 @@ export async function render(root, _p, app) {
       g.fillRect(0, 0, ui.canvas.width, ui.canvas.height);
       g.fillStyle = '#5f6a78';
       g.font = '14px system-ui';
-      g.fillText('Sem faixa: clique em "Nova faixa"', 12, 40);
+      g.fillText('Sem faixa: clique em "Nova faixa gerada" ou escolha uma das suas', 12, 40);
       ui.info.textContent = '';
       return;
     }
@@ -161,8 +226,9 @@ export async function render(root, _p, app) {
     g.fillRect((pos / d.duration) * W - 1, 0, 2, ui.canvas.height);
     const plan = plans[n];
     const beat = d.beatAt(pos);
-    const sec = plan.sections.find((s) => beat >= s.startBeat && beat < s.endBeat);
-    ui.info.textContent = `${d.meta.title} · agora ${fmt(d.bpm, 1)} BPM (${d.tempoPercent >= 0 ? '+' : ''}${fmt(d.tempoPercent, 1)}%) · ${mmss(pos)} / ${mmss(d.duration - 1.5)} · ${sec ? sec.label : 'fim'}${d.syncOn ? ' · SYNC' : ''}${d.loop ? ' · LOOP' : ''}${d.playing ? ' · ▶' : ''}`;
+    const sec = plan ? plan.sections.find((s) => beat >= s.startBeat && beat < s.endBeat) : null;
+    const where = plan ? (sec ? sec.label : 'fim') : beat >= 0 ? `frase ${Math.floor(beat / 32) + 1}, tempo ${Math.floor(beat % 32) + 1}` : 'antes do 1';
+    ui.info.textContent = `${d.meta.title}${d.meta.key ? ` · ${d.meta.key}` : ''} · agora ${fmt(d.bpm, 1)} BPM (${d.tempoPercent >= 0 ? '+' : ''}${fmt(d.tempoPercent, 1)}%) · ${mmss(pos)} / ${mmss(plan ? d.duration - 1.5 : d.duration)} · ${where}${d.syncOn ? ' · SYNC' : ''}${d.loop ? ' · LOOP' : ''}${d.playing ? ' · ▶' : ''}`;
     const lvl = d.levelDb();
     ui.meter.style.width = `${Math.max(0, Math.min(100, ((lvl + 48) / 48) * 100))}%`;
   }
@@ -334,6 +400,7 @@ export async function render(root, _p, app) {
     if (session && session.current && ++ticks % 5 === 0) renderSession();
   }, 50);
   // começa com uma faixa nova em cada deck
+  refreshOwnList();
   loadTrack(1);
   loadTrack(2);
 

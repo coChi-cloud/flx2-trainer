@@ -24,7 +24,7 @@
 | Bloco | Conteúdo | Situação |
 |---|---|---|
 | 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
-| 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | A fazer |
+| 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | Pronto (Biblioteca, modo livre e Beatmatch) |
 | 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | A fazer |
 | 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Grade certa, Ache a seção e quizzes 1–6 prontos; o resto nos próximos pushes |
 
@@ -39,6 +39,15 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 4: faixas próprias (Fase 2, bloco 2)
+
+- **Biblioteca** (`#/biblioteca`): arrastar e soltar (ou escolher) arquivos de áudio. O navegador decodifica, o app calcula BPM e um palpite do "1" (`detectBpm` em `src/audio/analysis.js`: envelope de ataques no grave, autocorrelação e busca fina "em pente"; o "1" é o tempo do compasso com mais ataques fora do grave, onde caem pratos e trocas de acorde). Em faixas geradas pelo app, o erro ficou abaixo de 0,02 BPM e 10 ms, com o "1" certo mesmo com anacruse.
+- **Tudo local**: análise e (opcional, ligado por padrão) o próprio arquivo ficam no IndexedDB do navegador (`src/library/db.js`). Não existe envio para lugar nenhum. A tela mostra o espaço usado.
+- **Editor de grade** (`src/ui/grid-editor.js`): forma de onda com a grade, BPM com ±0,01/0,1/1, ÷2, ×2, tap tempo (pad 1/espaço), "Marcar o 1" (pad 2), ±5 ms, ±1 tempo, atalhos para o meio e o fim da faixa e clique na grade. "Salvar grade conferida" marca a faixa como pronta.
+- **Tom e energia**: o app não detecta tom (⚠ precisaria de um analisador de tom; decisão: o aluno copia o tom do rekordbox, em notação Camelot). Energia de 1 a 5 é manual e vai servir ao planejador de set.
+- **Onde as faixas próprias entram**: no **modo livre** (seletor "Minhas faixas" em cada deck; marcas de frase a cada 32 tempos a partir do "1") e no **Beatmatch de ouvido** ("Minhas faixas (grade conferida)": o deck 2 recebe um desvio fixo para chegar ao desafio do nível). Os outros treinos dependem de saber a estrutura da faixa (frases, seções), então continuam com faixas geradas.
+- **Correção**: o SYNC do app agora considera a deriva do deck ao igualar o BPM.
 
 ### Push 3: quizzes das aulas 1–6, módulo concluído, Grade certa e Ache a seção
 
@@ -95,7 +104,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 - **Sem pré-escuta separada no fone**: tudo sai na mesma saída estéreo. A saída pode ser escolhida em Ajustes (`setSinkId`), mas o roteamento de 4 canais (master + fone) ainda não foi feito.
 - **Política de autoplay**: o áudio só começa depois de um clique ou tecla na página. Mexer na FLX2 não conta como gesto; o app avisa com um toast.
 - **Scratch**: girar o jog por cima com a música tocando faz scratch no rekordbox. O app não simula o scratch: trata como empurrão e mostra uma dica uma vez por sessão.
-- **Faixas próprias** (arquivos do usuário) ficam para a Fase 2. Hoje, só faixas geradas.
+- **Tom das faixas próprias** não é detectado: copie do rekordbox.
 - **Modo livre**: nota por transição sem os critérios de frase e harmonia (Fase 2).
 
 ## Como testar sem a FLX2

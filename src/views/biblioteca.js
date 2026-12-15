@@ -1,0 +1,173 @@
+// Biblioteca: suas músicas, arrastadas para o app. Tudo fica neste navegador (IndexedDB);
+// nada é enviado para a internet.
+import { h, clear, fmt, toast } from '../ui/dom.js';
+import { listTracks, importFiles, updateTrack, removeTrack } from '../library/tracks.js';
+import { gridEditor } from '../ui/grid-editor.js';
+import { CAMELOT_CODES, keyLabel } from '../scoring/camelot.js';
+
+function mmss(s) {
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+}
+
+function overviewCanvas(t) {
+  const c = h('canvas', { class: 'mini-wave', width: 300, height: 34 });
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0d10';
+  g.fillRect(0, 0, 300, 34);
+  g.fillStyle = '#2fd3c6';
+  const ov = t.overview || [];
+  for (let x = 0; x < 300; x++) {
+    const v = (ov[Math.floor((x / 300) * ov.length)] || 0) / 255;
+    g.fillRect(x, 17 - v * 15, 1, v * 30);
+  }
+  return c;
+}
+
+export async function render(root, _p, app) {
+  app.placeVirtual(null, { collapsed: true });
+  let keepFile = true;
+  let editor = null;
+  const status = h('p', { class: 'muted' });
+  const list = h('div', { class: 'tracklist' });
+  const editorBox = h('div');
+  const usage = h('p', { class: 'muted small' });
+  const input = h('input', { type: 'file', accept: 'audio/*,.mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg', multiple: true, hidden: true });
+  const drop = h(
+    'div',
+    { class: 'dropzone', tabindex: 0, onclick: () => input.click(), onkeydown: (e) => e.key === 'Enter' && input.click() },
+    h('strong', {}, 'Arraste suas músicas para cá'),
+    h('span', { class: 'muted small' }, 'ou clique para escolher (MP3, WAV, AIFF, FLAC, M4A — o que o seu navegador abrir)'),
+  );
+
+  root.append(
+    h('h1', {}, 'Biblioteca'),
+    h(
+      'p',
+      { class: 'muted' },
+      'Use as suas músicas no modo livre e nos treinos de beatmatch. O app calcula um BPM aproximado e um palpite de onde cai o "1"; confira a grade de cada faixa antes de usar (é o mesmo trabalho da aula 2 no rekordbox).',
+    ),
+    h('div', { class: 'card privacy' }, h('strong', {}, 'As músicas nunca saem do seu computador. '), 'Elas ficam guardadas só neste navegador (IndexedDB). Este app não tem servidor, login nem estatística de uso. Apagar os dados do site apaga a biblioteca.'),
+    drop,
+    input,
+    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: keepFile, onchange: (e) => (keepFile = e.target.checked) }), ' Guardar o arquivo no navegador (assim não precisa arrastar de novo depois)'),
+    status,
+    editorBox,
+    list,
+    usage,
+  );
+
+  async function handle(files) {
+    if (!files?.length) return;
+    const res = await importFiles([...files], { keepFile, onProgress: (m) => (status.textContent = m) });
+    const ok = res.filter((r) => r.ok).length;
+    const bad = res.filter((r) => !r.ok);
+    status.textContent = `${ok} faixa(s) analisada(s).${bad.length ? ` Não deu certo: ${bad.map((b) => `${b.name} (${b.motivo})`).join('; ')}.` : ''}`;
+    refresh();
+  }
+  input.addEventListener('change', () => handle(input.files));
+  const over = (e) => {
+    e.preventDefault();
+    drop.classList.add('over');
+  };
+  const leave = () => drop.classList.remove('over');
+  const onDrop = (e) => {
+    e.preventDefault();
+    leave();
+    handle(e.dataTransfer?.files);
+  };
+  root.addEventListener('dragover', over);
+  root.addEventListener('dragleave', leave);
+  root.addEventListener('drop', onDrop);
+
+  async function refresh() {
+    let tracks = [];
+    try {
+      tracks = await listTracks();
+    } catch (e) {
+      clear(list).append(h('p', {}, `A biblioteca não abriu: ${e.message}`));
+      return;
+    }
+    clear(list).append(
+      tracks.length ? h('h2', {}, `${tracks.length} faixa(s)`) : h('p', { class: 'muted' }, 'Nenhuma faixa ainda.'),
+      tracks.map((t) =>
+        h(
+          'div',
+          { class: 'card track' },
+          h('div', { class: 'row', style: { alignItems: 'center' } }, h('strong', {}, t.name), t.gridChecked ? h('span', { class: 'tag ok' }, 'grade conferida') : h('span', { class: 'tag warn' }, 'conferir a grade'), t.hasFile ? null : h('span', { class: 'tag' }, 'só a análise (arquivo não guardado)')),
+          overviewCanvas(t),
+          h(
+            'p',
+            { class: 'small' },
+            `${mmss(t.duration)} · ${t.bpm ? `${fmt(t.bpm, 2)} BPM` : 'BPM não encontrado'}${!t.gridChecked && t.bpmDetected ? ` (análise ${t.confidence > 0.5 ? 'confiável' : t.confidence > 0.2 ? 'razoável' : 'fraca'})` : ''}`,
+          ),
+          h(
+            'div',
+            { class: 'row', style: { alignItems: 'center' } },
+            h('label', { class: 'small' }, 'Tom (Camelot) '),
+            h(
+              'select',
+              {
+                'aria-label': `Tom de ${t.name}`,
+                onchange: async (e) => {
+                  await updateTrack(t.id, { camelot: e.target.value });
+                  toast('Tom salvo.', 'info', 1200);
+                },
+              },
+              h('option', { value: '' }, 'não sei'),
+              CAMELOT_CODES.map((c) => h('option', { value: c, selected: t.camelot === c }, keyLabel(c))),
+            ),
+            h('label', { class: 'small' }, 'Energia '),
+            h(
+              'select',
+              { 'aria-label': `Energia de ${t.name}`, onchange: (e) => updateTrack(t.id, { energia: Number(e.target.value) || null }) },
+              h('option', { value: '' }, '—'),
+              [1, 2, 3, 4, 5].map((n) => h('option', { value: n, selected: t.energia === n }, String(n))),
+            ),
+            h('button', { disabled: !t.hasFile, onclick: () => openEditor(t) }, 'Conferir a grade'),
+            h(
+              'button',
+              {
+                class: 'ghost',
+                onclick: async () => {
+                  if (!confirm(`Apagar "${t.name}" da biblioteca do app? (o arquivo no seu computador continua lá)`)) return;
+                  await removeTrack(t.id);
+                  refresh();
+                },
+              },
+              'Apagar',
+            ),
+          ),
+          h('p', { class: 'muted small' }, 'O rekordbox mostra o tom de cada faixa; copie para cá para usar a mixagem harmônica e o planejador de set.'),
+        ),
+      ),
+    );
+    try {
+      const est = await navigator.storage?.estimate?.();
+      if (est) usage.textContent = `Espaço usado por este site no navegador: ${fmt((est.usage || 0) / 1e6, 0)} MB de ${fmt((est.quota || 0) / 1e9, 1)} GB disponíveis.`;
+    } catch {
+      /* sem estimativa */
+    }
+  }
+
+  function openEditor(t) {
+    editor?.destroy();
+    clear(editorBox);
+    editor = gridEditor(t, {
+      onSave: async (patch) => {
+        await updateTrack(t.id, patch);
+        toast('Grade salva.', 'info', 1500);
+        refresh();
+      },
+      onClose: () => {
+        clear(editorBox);
+        editor = null;
+      },
+    });
+    editorBox.append(editor.el);
+    editorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  refresh();
+  return () => editor?.destroy();
+}
+

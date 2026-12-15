@@ -18,6 +18,7 @@ import * as livreView from './views/livre.js';
 import * as progressoView from './views/progresso.js';
 import * as controladoraView from './views/controladora.js';
 import * as configView from './views/config.js';
+import * as bibliotecaView from './views/biblioteca.js';
 
 const ROUTES = [
   { re: /^$/, view: homeView, nav: '' },
@@ -27,6 +28,7 @@ const ROUTES = [
   { re: /^progresso$/, view: progressoView, nav: 'progresso' },
   { re: /^controladora$/, view: controladoraView, nav: 'controladora' },
   { re: /^config$/, view: configView, nav: 'config' },
+  { re: /^biblioteca$/, view: bibliotecaView, nav: 'biblioteca' },
 ];
 
 export const app = {

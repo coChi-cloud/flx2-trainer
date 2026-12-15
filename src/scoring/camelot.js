@@ -26,3 +26,25 @@ export function neighbors(code) {
   const down = ((x.num + 10) % 12) + 1;
   return [`${x.num}${x.letter}`, `${up}${x.letter}`, `${down}${x.letter}`, `${x.num}${x.letter === 'A' ? 'B' : 'A'}`];
 }
+
+// Nome de cada código da roda (A = menor, B = maior)
+export const CAMELOT_NAMES = {
+  '1A': 'Lá♭ menor (A♭m)', '1B': 'Si maior (B)',
+  '2A': 'Mi♭ menor (E♭m)', '2B': 'Fá♯ maior (F♯)',
+  '3A': 'Si♭ menor (B♭m)', '3B': 'Ré♭ maior (D♭)',
+  '4A': 'Fá menor (Fm)', '4B': 'Lá♭ maior (A♭)',
+  '5A': 'Dó menor (Cm)', '5B': 'Mi♭ maior (E♭)',
+  '6A': 'Sol menor (Gm)', '6B': 'Si♭ maior (B♭)',
+  '7A': 'Ré menor (Dm)', '7B': 'Fá maior (F)',
+  '8A': 'Lá menor (Am)', '8B': 'Dó maior (C)',
+  '9A': 'Mi menor (Em)', '9B': 'Sol maior (G)',
+  '10A': 'Si menor (Bm)', '10B': 'Ré maior (D)',
+  '11A': 'Fá♯ menor (F♯m)', '11B': 'Lá maior (A)',
+  '12A': 'Dó♯ menor (C♯m)', '12B': 'Mi maior (E)',
+};
+
+export const CAMELOT_CODES = Object.keys(CAMELOT_NAMES).sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+
+export function keyLabel(code) {
+  return CAMELOT_NAMES[code] ? `${code} · ${CAMELOT_NAMES[code]}` : code;
+}

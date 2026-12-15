@@ -75,3 +75,13 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **Ache a seção** nível 3: pads 1 a 5 da FLX2 = groove, breakdown, build-up, drop, outro.
 - [ ] **Quiz** de uma aula: responder, corrigir e ver a nota na lista de aulas.
 - [ ] Uma aula com checklist marcado e meta atingida aparece como "concluída" na lista sem precisar reabrir a aula.
+
+## 11. Faixas próprias (10 min)
+
+- [ ] **Biblioteca**: arrastar 3 músicas suas (MP3 ou WAV). O BPM calculado deve bater com o do rekordbox (ou dar o dobro/metade; corrija com ×2/÷2).
+- [ ] **Conferir a grade** de uma faixa: as linhas laranja caem no bumbo do "1" no começo, no meio e perto do fim. Se o "1" estiver em outro tempo, use "1 tempo ►". Salve.
+- [ ] Com a FLX2: no editor, o PLAY do deck 1 toca, o pad 1 é o tap tempo e o pad 2 marca o "1".
+- [ ] Fechar e abrir o navegador: as faixas continuam na Biblioteca e abrem sem arrastar de novo.
+- [ ] **Modo livre**: escolher uma faixa sua em cada deck e fazer uma transição. O medidor de fase deve ficar no centro quando os bumbos estão juntos.
+- [ ] **Beatmatch** com "Minhas faixas": o deck 2 começa fora de BPM e fora de fase; dá para acertar com o TEMPO e o JOG.
+- [ ] Anotar quanto tempo leva para analisar uma música de 6 minutos.

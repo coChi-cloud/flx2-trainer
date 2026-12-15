@@ -7,6 +7,7 @@ import { enableRouting } from '../audio/routing.js';
 import { beatmatchScore, wrapPhase } from '../scoring/metrics.js';
 import { addResult, getSettings } from '../storage.js';
 import { getMode, emitVirtual } from '../input.js';
+import { griddedTracks, loadIntoDeck, deckMeta } from '../library/tracks.js';
 
 const LEVELS = {
   1: { nome: 'Nível 1 — diferença de 2 a 3% e medidor de fase na tela', min: 2, max: 3, meter: true },
@@ -22,6 +23,7 @@ export function mount(root) {
   let planA = null;
   let planB = null;
   let raf = null;
+  let source = 'geradas';
 
   const controls = h('div', { class: 'row' });
   const status = h('div', { class: 'prompt' }, 'Escolha o nível e clique em Começar.');
@@ -53,6 +55,12 @@ export function mount(root) {
         { disabled: running, onchange: (e) => (level = Number(e.target.value)), 'aria-label': 'Nível' },
         Object.entries(LEVELS).map(([k, v]) => h('option', { value: k, selected: Number(k) === level }, v.nome)),
       ),
+      h(
+        'select',
+        { disabled: running, onchange: (e) => (source = e.target.value), 'aria-label': 'Faixas' },
+        h('option', { value: 'geradas', selected: source === 'geradas' }, 'Faixas geradas pelo app'),
+        h('option', { value: 'minhas', selected: source === 'minhas' }, 'Minhas faixas (grade conferida)'),
+      ),
       running ? h('button', { class: 'primary', disabled: !ready, onclick: () => finish(false) }, 'Terminei') : h('button', { class: 'primary', onclick: start }, 'Começar'),
       running ? h('button', { class: 'ghost', onclick: () => finish(true) }, 'Desistir') : null,
     );
@@ -73,26 +81,62 @@ export function mount(root) {
     ready = false;
     renderControls();
     clear(resultBox);
-    status.textContent = 'Gerando as faixas…';
-    const bpmA = Math.round((120 + Math.random() * 8) * 10) / 10;
+    status.textContent = source === 'minhas' ? 'Abrindo as suas faixas…' : 'Gerando as faixas…';
     const L = LEVELS[level];
     const pct = (L.min + Math.random() * (L.max - L.min)) * (Math.random() < 0.5 ? -1 : 1);
-    const bpmB = Math.round(bpmA * (1 + pct / 100) * 10) / 10;
-    planA = planTrack({ bpm: bpmA, structure: 'loop', bars: 16, camelot: '8A', phraseCue: 'none' });
-    planB = planTrack({ bpm: bpmB, structure: 'loop', bars: 16, camelot: '8A', phraseCue: 'none' });
-    const [bufA, bufB] = await Promise.all([renderTrack(planA), renderTrack(planB)]);
-    if (!running) return;
     const s = getSettings();
+    const a = engine.deck(1);
+    const b = engine.deck(2);
+    if (source === 'minhas') {
+      // suas faixas: o deck 2 ganha um desvio extra (deriva fixa) para chegar ao desafio do nível
+      const all = await griddedTracks().catch(() => []);
+      if (!all.length) {
+        running = false;
+        renderControls();
+        status.textContent = 'Nenhuma faixa sua com a grade conferida. Abra a Biblioteca, arraste músicas e confira a grade de pelo menos uma.';
+        return;
+      }
+      const tA = all[Math.floor(Math.random() * all.length)];
+      const near = all.filter((t) => t.id !== tA.id && Math.abs(t.bpm / tA.bpm - 1) < 0.05);
+      const tB = near.length ? near[Math.floor(Math.random() * near.length)] : tA;
+      try {
+        await loadIntoDeck(a, tA);
+        await loadIntoDeck(b, tB);
+      } catch (e) {
+        running = false;
+        renderControls();
+        status.textContent = e.message;
+        return;
+      }
+      if (!running) return;
+      const bpmA = tA.bpm;
+      const startB = bpmA * (1 + pct / 100);
+      b.setDrift(startB / tB.bpm - 1);
+      planA = { bpm: bpmA };
+      planB = { bpm: Math.round(startB * 10) / 10 };
+      // começa as duas uns 32 tempos depois do primeiro "1", para pular a intro curta
+      const mA = deckMeta(tA);
+      const mB = deckMeta(tB);
+      a.anchorPos = Math.min(mA.firstBeatSec + 32 * (60 / tA.bpm), a.duration / 3);
+      b.anchorPos = Math.min(mB.firstBeatSec + 32 * (60 / tB.bpm), b.duration / 3) + (0.25 + Math.random() * 0.25) * (60 / tB.bpm);
+    } else {
+      const bpmA = Math.round((120 + Math.random() * 8) * 10) / 10;
+      const bpmB = Math.round(bpmA * (1 + pct / 100) * 10) / 10;
+      planA = planTrack({ bpm: bpmA, structure: 'loop', bars: 16, camelot: '8A', phraseCue: 'none' });
+      planB = planTrack({ bpm: bpmB, structure: 'loop', bars: 16, camelot: '8A', phraseCue: 'none' });
+      const [bufA, bufB] = await Promise.all([renderTrack(planA), renderTrack(planB)]);
+      if (!running) return;
+      // faixas em loop: corta a cauda de 1,5 s para o loop ficar contínuo
+      a.load(bufA, { bpm: bpmA, loopTrack: true, loopEnd: planA.beats * planA.beatSec, title: 'Referência' });
+      b.load(bufB, { bpm: bpmB, loopTrack: true, loopEnd: planB.beats * planB.beatSec, title: 'Deck 2' });
+      // deck 2 entra deslocado entre 1/4 e 1/2 tempo
+      b.anchorPos = (0.25 + Math.random() * 0.25) * (60 / bpmB);
+    }
     // o deck 1 e o mixer ficam fixos; só tempo, jog e transporte do deck 2 respondem
     enableRouting({
       block: ['deck1', 'ch', 'crossfader', 'deck2.pad'],
       onSync: () => toast('O SYNC fica desligado neste treino: é de ouvido!', 'warn'),
     });
-    const a = engine.deck(1);
-    const b = engine.deck(2);
-    // faixas em loop: corta a cauda de 1,5 s para o loop ficar contínuo
-    a.load(bufA, { bpm: bpmA, loopTrack: true, loopEnd: planA.beats * planA.beatSec, title: 'Referência' });
-    b.load(bufB, { bpm: bpmB, loopTrack: true, loopEnd: planB.beats * planB.beatSec, title: 'Deck 2' });
     for (const d of [a, b]) {
       for (const band of ['hi', 'mid', 'low']) d.setEq(band, 0.5);
       d.setFilter(0.5);
@@ -103,8 +147,6 @@ export function mount(root) {
     const tempoV = typeof controlState.get('deck2.tempo') === 'number' ? controlState.get('deck2.tempo') : 0.5;
     b.setTempoValue(tempoV, { range: s.tempoRange, downIsFaster: s.tempoDownIsFaster });
     a.play();
-    // deck 2 entra deslocado entre 1/4 e 1/2 tempo
-    b.anchorPos = (0.25 + Math.random() * 0.25) * (60 / bpmB);
     b.play();
     ready = true;
     renderControls();

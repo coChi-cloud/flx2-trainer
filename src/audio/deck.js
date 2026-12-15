@@ -331,7 +331,7 @@ export class Deck {
   syncTo(other) {
     if (!this.buffer || !other?.buffer || !this.meta?.bpm || !other.meta?.bpm) return false;
     const targetBpm = other.bpm;
-    this.setBaseRate(targetBpm / this.meta.bpm);
+    this.setBaseRate(targetBpm / (this.meta.bpm * (1 + (this.drift || 0))));
     if (this.playing && other.playing) {
       const now = this.ctx.currentTime;
       const otherFrac = ((other.beatPosition(now) % 1) + 1) % 1;

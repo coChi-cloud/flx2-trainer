@@ -272,3 +272,10 @@ svg.chart text { fill: var(--muted); font-size: 11px; }
 .quiz .opt-certa { color: var(--ok); font-weight: 600; }
 .module-status { margin-top: 18px; }
 canvas.waveform { width: 100%; display: block; border-radius: 8px; margin: 10px 0; background: #0b0d10; }
+
+/* biblioteca */
+.dropzone { border: 2px dashed var(--line, #2a313b); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; margin: 12px 0; text-align: center; }
+.dropzone.over, .dropzone:hover { border-color: var(--accent, #8f7bff); background: rgba(143, 123, 255, 0.06); }
+.privacy { border-color: #1f6f68; }
+.track canvas.mini-wave { width: 100%; max-width: 600px; height: 34px; display: block; border-radius: 6px; margin: 6px 0; }
+.grid-editor canvas.waveform { height: 140px; }
