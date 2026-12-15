@@ -139,4 +139,75 @@ export const SCENARIOS = {
       return readScore(page, 30000);
     },
   },
+  'grade-certa': {
+    async run(page) {
+      await chooseLevel(page, 2);
+      await clickStart(page);
+      await until(page, () => window.__flx2.debug?.gradeCerta && window.__flx2.engine.deck(1)?.playing, null, 30000);
+      const real = await page.evaluate(() => window.__flx2.debug.gradeCerta);
+      await page.$eval('#view input[aria-label="BPM"]', (el, v) => {
+        el.value = String(v);
+        el.dispatchEvent(new Event('change'));
+      }, real.bpm);
+      // marca o "1" logo depois de um começo de compasso
+      await page.evaluate(
+        (r) =>
+          new Promise((res) => {
+            const d = window.__flx2.engine.deck(1);
+            const bar = (4 * 60) / r.bpm;
+            const tick = () => {
+              const pos = d.position();
+              const rel = (pos - r.firstBeatSec) / bar;
+              if (pos > 2 && rel - Math.floor(rel) < 0.01) {
+                window.__flx2.emitVirtual({ control: 'deck1.pad2', action: 'press' });
+                window.__flx2.emitVirtual({ control: 'deck1.pad2', action: 'release' });
+                res();
+              } else requestAnimationFrame(tick);
+            };
+            tick();
+          }),
+        real,
+      );
+      // ajuste fino com os botões de 5 ms
+      const marked = await page.evaluate(() => Number(/marcado em ([\d.,]+)/.exec(document.querySelector('#view').innerText)[1].replace(',', '.')));
+      const beat = 60 / real.bpm;
+      let rel = (marked - real.firstBeatSec) / beat;
+      const errSec = (rel - Math.round(rel)) * beat;
+      const steps = Math.round(-errSec / 0.005);
+      for (let i = 0; i < Math.abs(steps); i++) await page.click(`#view button:has-text("${steps > 0 ? '5 ms ►' : '◄ 5 ms'}")`);
+      await page.click('#view button:has-text("Terminei")');
+      return readScore(page, 5000);
+    },
+  },
+  'ache-a-secao': {
+    async run(page) {
+      await chooseLevel(page, 3);
+      await clickStart(page);
+      await until(page, () => window.__flx2.engine.deck(1)?.playing, null, 30000);
+      await page.evaluate(() => {
+        const d = window.__flx2.engine.deck(1);
+        const plan = [
+          [32, 1],
+          [64, 2],
+          [96, 3],
+          [128, 4],
+          [160, 5],
+        ];
+        const done = new Set();
+        const tick = () => {
+          const b = d.beatPosition();
+          for (const [at, pad] of plan) {
+            if (!done.has(at) && b >= at && b - at < 0.3) {
+              done.add(at);
+              window.__flx2.emitVirtual({ control: `deck1.pad${pad}`, action: 'press' });
+              window.__flx2.emitVirtual({ control: `deck1.pad${pad}`, action: 'release' });
+            }
+          }
+          if (!document.querySelector('.result')) requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      return readScore(page, 150000);
+    },
+  },
 };

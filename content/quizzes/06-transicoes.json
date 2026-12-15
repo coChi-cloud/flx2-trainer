@@ -1,0 +1,11 @@
+{
+  "aula": "06-transicoes",
+  "perguntas": [
+    { "p": "Qual é a transição base de house e techno?", "opcoes": ["Corte seco", "Blend longo com troca de graves", "Echo out", "Scratch"], "certa": 1, "explica": "As duas faixas tocam juntas por 16, 32 tempos ou mais, com os graves trocados no \"1\"." },
+    { "p": "Qual a ordem do blend com troca de graves?", "opcoes": ["A nova entra com grave, depois corta o da antiga", "A nova entra sem grave, os graves são trocados no \"1\" e a antiga sai devagar", "Corta tudo e solta a nova", "A antiga sai antes de a nova entrar"], "certa": 1, "explica": "Sem grave a nova entra sem embolar; a troca no \"1\" passa a base de uma para a outra." },
+    { "p": "Que partes das faixas funcionam melhor para um blend longo?", "opcoes": ["O drop das duas", "O outro da que sai e a intro da que entra", "O breakdown das duas", "Tanto faz"], "certa": 1, "explica": "Intro e outro costumam ter só batida: as duas faixas cabem juntas." },
+    { "p": "Para que serve o filtro (CFX) numa transição?", "opcoes": ["Mudar o BPM", "Abafar a faixa que sai, esconder diferenças e criar tensão", "Marcar hot cues", "Mandar para o fone"], "certa": 1, "explica": "No centro o CFX não faz nada; girando, ele abafa ou afina o som." },
+    { "p": "Quando o echo out ajuda?", "opcoes": ["Só com faixas do mesmo BPM", "Até com músicas de BPM bem diferente: a que sai fica ecoando e a nova entra no \"1\"", "Nunca na pista", "Só no começo do set"], "certa": 1, "explica": "Como as faixas não tocam juntas, a diferença de BPM não aparece." },
+    { "p": "O que o SMART FADER faz?", "opcoes": ["Uma transição assistida: ao mover o crossfader, o software ajusta volume, BPM e graves", "Grava o set", "Muda o tom", "Liga o metrônomo"], "certa": 0, "explica": "Útil para começar, mas não substitui saber fazer na mão." }
+  ]
+}

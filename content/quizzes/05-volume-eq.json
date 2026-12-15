@@ -1,0 +1,11 @@
+{
+  "aula": "05-volume-eq",
+  "perguntas": [
+    { "p": "Com o knob de EQ no centro, o que acontece com o som?", "opcoes": ["Corta tudo", "Nada: o centro é neutro", "Aumenta o máximo", "Liga o filtro"], "certa": 1, "explica": "No centro o EQ não mexe. Para a esquerda corta; para a direita aumenta um pouco." },
+    { "p": "Por que não deixar o LOW das duas faixas aberto ao mesmo tempo?", "opcoes": ["Porque desliga o fone", "Porque os graves se somam, embolam e estouram", "Porque muda o BPM", "Não tem problema nenhum"], "certa": 1, "explica": "Dois bumbos e dois baixos juntos viram uma massa embolada e pesada demais para o sistema de som." },
+    { "p": "Quando trocar os graves numa transição?", "opcoes": ["No começo de uma frase, num movimento só", "Aos poucos, durante a frase inteira", "No meio de um compasso", "Só depois que a faixa antiga acabar"], "certa": 0, "explica": "Abra o LOW da nova e corte o da antiga ao mesmo tempo, no \"1\" de uma frase." },
+    { "p": "A FLX2 não tem TRIM. Como igualar o volume de duas faixas?", "opcoes": ["Com o EQ HI", "Com o fader de canal (e o ganho no rekordbox)", "Com o CFX", "Não dá"], "certa": 1, "explica": "O fader de canal é o seu ajuste de volume por faixa na FLX2." },
+    { "p": "O que acontece se você usa o EQ como volume, girando tudo para a direita?", "opcoes": ["O som fica mais limpo", "O som fica duro e estoura mais fácil", "Nada muda", "A música acelera"], "certa": 1, "explica": "O EQ aumenta só um pouco e distorce mais fácil. Volume é com o fader." },
+    { "p": "No treino Volume igual, como você compara as duas faixas?", "opcoes": ["Olhando a forma de onda", "Passando o crossfader de um lado para o outro", "Pelo BPM", "Pelo tom"], "certa": 1, "explica": "Todo à esquerda você ouve só o deck 1; todo à direita, só o deck 2. Assim dá para comparar de ouvido." }
+  ]
+}

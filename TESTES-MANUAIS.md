@@ -66,3 +66,12 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 - [ ] **MASTER LEVEL**: girar muda o volume no app. Se o volume cair "demais" (o hardware também atenua), anote: o app deixa de aplicar.
 - [ ] **Modo dos pads**: SHIFT + BEAT SYNC faz os pads 1–4 piscarem na virtual; apertar o pad 2 deixa "PAD FX" laranja. Na real, anote como a FLX2 mostra o modo.
 - [ ] **Testador** (`teste-flx2.html`): agora com MASTER LEVEL e HEADPHONES LEVEL; todos os itens devem bater com "oficial".
+
+## 10. Grade certa, Ache a seção e quizzes (10 min)
+
+- [ ] **Grade certa** nível 1: com a FLX2, o pad 1 é o tap tempo e o pad 2 marca o "1". O BPM aparece depois de 4 toques e fica estável com 8 ou mais.
+- [ ] **Grade certa**: o PLAY e o CUE do deck 1 da FLX2 tocam e voltam a faixa; o TEMPO e os outros pads não mexem no som.
+- [ ] **Grade certa** nível 3: ligar "Clique na minha grade" e conferir se o clique soa junto com o bumbo quando a grade está certa.
+- [ ] **Ache a seção** nível 3: pads 1 a 5 da FLX2 = groove, breakdown, build-up, drop, outro.
+- [ ] **Quiz** de uma aula: responder, corrigir e ver a nota na lista de aulas.
+- [ ] Uma aula com checklist marcado e meta atingida aparece como "concluída" na lista sem precisar reabrir a aula.

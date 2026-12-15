@@ -34,7 +34,9 @@ Esta aula é quase toda no **rekordbox**, não na FLX2. Na FLX2, os hot cues fic
 
 Prepare as 10 faixas seguindo os passos acima. Depois, toque cada uma do hot cue 1 e confira, de ouvido, se o "1" do pad cai mesmo no bumbo.
 
-> A prática "Grade certa" (achar BPM no tap tempo e marcar o primeiro tempo) chega neste app na Fase 2.
+Antes de mexer nas grades do rekordbox, treine no app: ache o BPM no tap tempo, marque o "1" e ajuste a grade em cima da forma de onda.
+
+[[treino:grade-certa]]
 
 ## Erros comuns de iniciante
 

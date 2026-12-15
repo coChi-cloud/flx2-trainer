@@ -3,9 +3,8 @@ import { h } from '../ui/dom.js';
 import { DRILLS, getDrill } from '../drills/registry.js';
 import { getHistory } from '../storage.js';
 
+// Treinos que ainda não existem: some da lista quando o id aparece no registro
 const PLANNED = [
-  ['Grade certa', 2],
-  ['Ache a seção', 3],
   ['Transição por técnica', 6],
   ['Hot cue no tempo', 7],
   ['Loop no tempo', 7],
@@ -42,8 +41,10 @@ export async function render(root, [id], app) {
           );
         }),
       ),
-      h('h2', {}, 'Chegando nos próximos blocos'),
-      h('p', { class: 'muted' }, PLANNED.map(([n, m]) => `${n} (módulo ${m})`).join(' · ')),
+      ...(() => {
+        const left = PLANNED.filter(([n]) => !DRILLS.some((d) => d.nome === n));
+        return left.length ? [h('h2', {}, 'Chegando nos próximos blocos'), h('p', { class: 'muted' }, left.map(([n, m]) => `${n} (módulo ${m})`).join(' · '))] : [];
+      })(),
     );
     return;
   }

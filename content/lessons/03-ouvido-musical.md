@@ -44,6 +44,10 @@ Meta: **70 ou mais**. Antes de começar, faça a calibração de latência (1 mi
 
 [[treino:conte-a-frase]]
 
+Depois, ouça uma faixa inteira e aperte um pad no começo de cada parte (groove, breakdown, build-up, drop e outro):
+
+[[treino:ache-a-secao]]
+
 ## Erros comuns de iniciante
 
 - **Contar o chimbal como tempo**: o chimbal costuma ficar entre os bumbos (o "contratempo"). O tempo é o bumbo.

@@ -2,20 +2,18 @@
 import { h, clear, toast } from '../ui/dom.js';
 import { CURRICULUM, getLesson } from '../lessons/index.js';
 import { renderMarkdown } from '../lessons/markdown.js';
-import { getLessonState, setLessonCheck, getHistory, save } from '../storage.js';
+import { getLessonState, setLessonCheck, save } from '../storage.js';
 import { createTour } from '../ui/tour.js';
 import { DRILLS } from '../drills/registry.js';
-
-function bestScore(drillId) {
-  const hs = getHistory(drillId);
-  return hs.length ? Math.max(...hs.map((r) => r.score)) : null;
-}
+import { lessonStatus as computeStatus, bestScore } from '../lessons/status.js';
+import { quizCard } from '../ui/quiz.js';
 
 function lessonStatus(l) {
-  const st = getLessonState(l.id);
-  if (st.done) return h('span', { class: 'tag ok' }, 'concluída');
   if (!l.file) return h('span', { class: 'tag' }, 'em breve');
-  return h('span', { class: 'tag warn' }, 'em andamento');
+  const ms = computeStatus(l);
+  const tags = [ms.done ? h('span', { class: 'tag ok' }, 'concluída') : h('span', { class: 'tag warn' }, ms.started ? 'em andamento' : 'não começou')];
+  if (ms.quizBest !== null) tags.push(h('span', { class: 'tag' }, `quiz ${ms.quizBest}%`));
+  return tags;
 }
 
 export async function render(root, [id], app) {
@@ -75,19 +73,22 @@ export async function render(root, [id], app) {
     }
   }
 
-  // checklist
-  const statusLine = h('p', { class: 'muted' });
+  // checklist e regra de módulo concluído (checklist + meta do treino; nada fica bloqueado)
+  st.checklistTotal = checklist.length;
+  save();
+  const statusLine = h('div', { class: 'card module-status' });
   const updateDone = () => {
-    const allChecked = checklist.length > 0 && checklist.every((_, i) => st.checklist[i]);
-    const best = lesson.treino ? bestScore(lesson.treino) : null;
-    const metaOk = !lesson.meta || (best !== null && best >= lesson.meta);
+    const ms = computeStatus(lesson);
     const wasDone = st.done;
-    st.done = allChecked && metaOk;
+    st.done = ms.done;
     save();
-    if (st.done && !wasDone) toast('Aula concluída! 🎉', 'info');
-    statusLine.textContent = st.done
-      ? '✓ Aula concluída.'
-      : `Para concluir: marque todo o checklist${lesson.meta ? ` e tire pelo menos ${lesson.meta} no treino` : ''}.${best !== null && lesson.meta ? ` Sua melhor nota: ${best}.` : ''}`;
+    if (st.done && !wasDone) toast('Módulo concluído! 🎉', 'info');
+    clear(statusLine).append(
+      ms.done
+        ? h('p', {}, '✓ Módulo concluído: checklist marcado e meta do treino atingida.')
+        : h('p', {}, 'Para concluir o módulo: ', ms.missing.join(' e '), '.'),
+      h('p', { class: 'muted small' }, 'A meta é uma recomendação: você pode seguir para a próxima aula quando quiser.'),
+    );
   };
   for (const cb of art.querySelectorAll('input[data-check]')) {
     const i = Number(cb.dataset.check);
@@ -98,6 +99,27 @@ export async function render(root, [id], app) {
     });
   }
   updateDone();
+
+  // quiz da aula
+  const quizBox = h('div');
+  try {
+    const qr = await fetch(`./content/quizzes/${lesson.id}.json`);
+    if (qr.ok) {
+      const quiz = await qr.json();
+      quizBox.append(
+        quizCard(quiz, {
+          best: st.quizBest ?? null,
+          onScore: (sc) => {
+            st.quizBest = Math.max(st.quizBest ?? 0, sc);
+            save();
+          },
+        }),
+      );
+    }
+  } catch {
+    /* sem quiz */
+  }
+  root.append(quizBox);
 
   const idx = CURRICULUM.findIndex((l) => l.id === lesson.id);
   const prev = CURRICULUM.slice(0, idx).reverse().find((l) => l.file);

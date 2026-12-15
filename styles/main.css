@@ -261,3 +261,14 @@ svg.chart text { fill: var(--muted); font-size: 11px; }
 .lowbars .bar2 > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--d2); width: 0; }
 .lowbars .bar2.d1 > span { background: var(--d1); }
 .lowbars .bar2 .mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; opacity: 0.5; }
+
+/* quiz das aulas */
+.quiz fieldset.q { border: 1px solid var(--line, #2a313b); border-radius: 10px; padding: 10px 14px 6px; margin: 0 0 12px; }
+.quiz legend { font-weight: 600; padding: 0 6px; }
+.quiz label.opt { display: block; padding: 5px 4px; border-radius: 6px; cursor: pointer; }
+.quiz label.opt:hover { background: rgba(255, 255, 255, 0.04); }
+.quiz .q-ok { border-color: var(--ok); }
+.quiz .q-err { border-color: var(--err); }
+.quiz .opt-certa { color: var(--ok); font-weight: 600; }
+.module-status { margin-top: 18px; }
+canvas.waveform { width: 100%; display: block; border-radius: 8px; margin: 10px 0; background: #0b0d10; }

@@ -44,6 +44,18 @@ function structureFull() {
   ];
 }
 
+// Arranjo com build-up, para o treino "Ache a seção"
+function structureArranjo() {
+  return [
+    { name: 'intro', label: 'Intro', bars: 8, el: { kick: 1, hat: 1 } },
+    { name: 'groove', label: 'Groove', bars: 8, el: { kick: 1, hat: 1, clap: 1, bass: 1 } },
+    { name: 'breakdown', label: 'Breakdown', bars: 8, el: { hat: 1, chord: 1 } },
+    { name: 'build', label: 'Build-up', bars: 8, el: { hat: 1, chord: 1, roll: 1 } },
+    { name: 'drop', label: 'Drop', bars: 8, el: { kick: 1, hat: 1, openhat: 1, clap: 1, bass: 1, chord: 1 } },
+    { name: 'outro', label: 'Outro', bars: 4, el: { kick: 1, hat: 1 } },
+  ];
+}
+
 function structureLoop(bars) {
   return [{ name: 'loop', label: 'Loop', bars, el: { kick: 1, hat: 1, clap: 1, bass: 1 } }];
 }
@@ -74,6 +86,10 @@ function structurePhrases(phraseBeats, phrases) {
  * @param {number} [o.phrases] quantidade de frases em 'phrases'
  * @param {'crash'|'fill'|'none'} [o.phraseCue] marcação audível no início de cada frase
  * @param {string} [o.camelot] ex.: '8A'
+ * @param {boolean} [o.sectionCrash] crash no começo de cada seção ('full' e 'arranjo'; padrão: sim)
+ * @param {number} [o.leadSec] segundos de silêncio antes do primeiro som
+ * @param {number} [o.pickupBeats] 0 a 3: a faixa começa com esses tempos antes do primeiro "1"
+ *   (o primeiro bumbo deixa de ser o primeiro tempo do compasso). O compasso cortado vira a seção 'pickup'.
  */
 export function planTrack(o) {
   const bpm = o.bpm;
@@ -82,7 +98,10 @@ export function planTrack(o) {
   let sections;
   if (structure === 'loop') sections = structureLoop(o.bars || 16);
   else if (structure === 'phrases') sections = structurePhrases(phraseBeats, o.phrases || 8);
+  else if (structure === 'arranjo') sections = structureArranjo();
   else sections = structureFull();
+  const pickup = Math.max(0, Math.min(3, Math.round(o.pickupBeats || 0)));
+  if (pickup) sections = [{ name: 'pickup', label: 'Anacruse', bars: 1, el: { kick: 1, hat: 1 } }, ...sections];
   const key = MINOR_KEYS.find((k) => k.camelot === o.camelot) || MINOR_KEYS[7];
   const beatSec = 60 / bpm;
   let bar = 0;
@@ -116,6 +135,12 @@ export function planTrack(o) {
         const down = ch.off > 6 ? 12 : 0;
         for (const sub of [0.5, 0.75]) ev.bass.push({ beat: b + sub, dur: 0.2, midi: bassRoot + ch.off - down + (sub === 0.75 && beatInBar === 3 ? 7 : 0) });
       }
+      if (s.el.roll) {
+        // caixa cada vez mais rápida até o drop: semínimas, colcheias e semicolcheias
+        const prog = (b - s.startBeat) / (s.endBeat - s.startBeat);
+        const subs = prog < 0.5 ? [0] : prog < 0.75 ? [0, 0.5] : [0, 0.25, 0.5, 0.75];
+        for (const sub of subs) ev.fill.push(b + sub);
+      }
       if (s.el.chord && beatInBar === 0) {
         ev.chord.push({ beat: b, dur: 4, notes: ch.triad.map((t) => chordRoot + ch.off + t - (ch.off > 6 ? 12 : 0)) });
       }
@@ -127,17 +152,28 @@ export function planTrack(o) {
   const cue = o.phraseCue ?? (structure === 'phrases' ? 'crash' : 'crash');
   if (cue === 'crash') for (const p of phrases) ev.crash.push(p);
   if (cue === 'fill') for (const p of phrases) if (p > 0) for (const sub of [0, 0.25, 0.5, 0.75]) ev.fill.push(p - 1 + sub);
-  // começo de cada seção sempre tem um crash na estrutura completa
-  if (structure === 'full') for (const s of secOut) if (!ev.crash.includes(s.startBeat)) ev.crash.push(s.startBeat);
+  // começo de cada seção tem um crash na estrutura completa (a não ser que o treino desligue)
+  if ((structure === 'full' || structure === 'arranjo') && o.sectionCrash !== false)
+    for (const s of secOut) if (!ev.crash.includes(s.startBeat)) ev.crash.push(s.startBeat);
   ev.crash.sort((a, b) => a - b);
+  ev.fill.sort((a, b) => a - b);
+  // anacruse: corta o começo do primeiro compasso
+  const cut = pickup ? 4 - pickup : 0;
+  if (cut) for (const k of Object.keys(ev)) ev[k] = ev[k].filter((e) => (typeof e === 'number' ? e : e.beat) >= cut);
+  const leadSec = Math.max(0, o.leadSec || 0);
+  const firstBeatSec = leadSec - cut * beatSec;
 
   return {
     bpm,
     beatSec,
     bars,
     beats,
-    durationSec: beats * beatSec + 1.5, // cauda para o último som
-    firstBeatSec: 0,
+    durationSec: firstBeatSec + beats * beatSec + 1.5, // cauda para o último som
+    // tempo (em s) do tempo 0 da grade; negativo quando há anacruse
+    firstBeatSec,
+    pickupBeats: pickup,
+    // primeiro som da faixa, em tempos da grade
+    startBeat: cut,
     key,
     structure,
     phraseBeats,

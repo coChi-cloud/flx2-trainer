@@ -1,0 +1,12 @@
+{
+  "aula": "03-ouvido-musical",
+  "perguntas": [
+    { "p": "Quantos tempos tem um compasso em house e techno?", "opcoes": ["2", "3", "4", "8"], "certa": 2, "explica": "Quase toda música de pista é em 4: \"1, 2, 3, 4\", com o bumbo em todos os tempos." },
+    { "p": "Qual é o tamanho de frase mais comum em house e techno?", "opcoes": ["7 tempos", "32 tempos (8 compassos)", "12 tempos", "Não existe padrão"], "certa": 1, "explica": "As partes costumam mudar a cada 32 tempos. Frases de 8 e 16 também aparecem dentro delas." },
+    { "p": "O que costuma acontecer no breakdown?", "opcoes": ["Entra o bumbo mais forte", "O bumbo some e ficam acordes, chimbal ou voz", "A música acaba", "O BPM dobra"], "certa": 1, "explica": "No breakdown a música respira. Continue contando pelo chimbal ou pelos acordes para não se perder." },
+    { "p": "O que é o build-up?", "opcoes": ["A subida de tensão antes do drop", "O final da música", "Uma pausa total", "O primeiro compasso da intro"], "certa": 0, "explica": "No build-up a caixa acelera, o som abre e a tensão sobe até o drop." },
+    { "p": "Por que a intro e o outro são bons para mixar?", "opcoes": ["Porque são mais altos", "Porque costumam ter só batida, sem baixo e melodia brigando com a outra faixa", "Porque têm outro BPM", "Porque não têm bumbo"], "certa": 1, "explica": "Com só bumbo e chimbal, duas faixas tocam juntas sem embolar." },
+    { "p": "Em house, em quais tempos a palma (clap) costuma cair?", "opcoes": ["1 e 3", "2 e 4", "Só no 1", "Em todos"], "certa": 1, "explica": "Bumbo em todos os tempos e palma no 2 e no 4. Isso ajuda a achar o \"1\": é o tempo antes da primeira palma." },
+    { "p": "Onde a próxima música deve entrar?", "opcoes": ["Em qualquer lugar, desde que no BPM certo", "No começo de uma frase ou parte", "No meio de uma frase, para surpreender", "Só no fim da música anterior"], "certa": 1, "explica": "Entrando no começo de uma frase, as mudanças das duas faixas acontecem juntas e a transição soa natural." }
+  ]
+}

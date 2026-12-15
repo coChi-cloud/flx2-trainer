@@ -20,8 +20,8 @@ Como saber de ouvido que está fora? Quando a fase está errada, você ouve um b
 
 ## Onde fica na FLX2
 
-- **TEMPO slider** (um por deck): muda o BPM. No padrão Pioneer, puxar para baixo acelera. Confira no rekordbox qual é o seu.
-- **JOG**: com a música tocando, girar para a frente empurra (acelera por um instante) e girar para trás segura. Serve para acertar a fase.
+- **TEMPO slider** (um por deck, na ponta direita do deck): muda o BPM. Na FLX2 o "−" fica em cima e o "+" embaixo: puxar para baixo acelera.
+- **JOG**: com a música tocando, girar **pela borda** para a frente empurra (acelera por um instante) e para trás segura. Serve para acertar a fase. Não gire por cima com a música tocando: no rekordbox, com o modo Vinyl ligado (o padrão), o topo faz scratch.
 - **CUE de fone** do canal (no mixer): manda o canal para o fone, para você acertar a faixa antes de ela ir para a pista.
 - **BEAT SYNC**: faz tudo isso sozinho. É uma ferramenta legítima, mas sem saber fazer de ouvido você fica na mão quando a grade da música estiver errada.
 
@@ -36,7 +36,7 @@ Como saber de ouvido que está fora? Quando a fase está errada, você ouve um b
 5. Ouça por alguns segundos. Os bumbos vão se separando?
    - Se o deck 2 vai **ficando à frente**, ele está mais rápido: ajuste o TEMPO do deck 2 para **desacelerar**.
    - Se vai **ficando para trás**, ajuste para **acelerar**.
-6. Mexa no TEMPO **aos poucos**. Depois de cada ajuste, acerte a fase com **toques curtos no JOG**.
+6. Mexa no TEMPO **aos poucos**. Depois de cada ajuste, acerte a fase com **toques curtos na borda do JOG**.
 7. Repita: TEMPO para parar a deriva, JOG para corrigir a fase. Quando os bumbos ficarem juntos por uns 30 segundos sem você mexer, o beatmatch está pronto.
 8. Só então suba o fader do canal 2.
 

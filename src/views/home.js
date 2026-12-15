@@ -1,11 +1,12 @@
 import { h } from '../ui/dom.js';
-import { getHistory, getLessonState } from '../storage.js';
+import { getHistory } from '../storage.js';
+import { lessonStatus } from '../lessons/status.js';
 import { LESSONS } from '../lessons/index.js';
 import { getMode } from '../input.js';
 import { DRILLS } from '../drills/registry.js';
 
 export function render(root, _p, app) {
-  const done = LESSONS.filter((l) => getLessonState(l.id).done).length;
+  const done = LESSONS.filter((l) => lessonStatus(l).done).length;
   const last = getHistory().slice(-1)[0];
   root.append(
     h('h1', {}, 'Aprenda a mixar na sua DDJ-FLX2'),

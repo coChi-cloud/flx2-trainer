@@ -12,6 +12,15 @@ export const DRILLS = [
     load: () => import('./onde-fica.js'),
   },
   {
+    id: 'grade-certa',
+    nome: 'Grade certa',
+    modulo: 2,
+    fase: 2,
+    descricao: 'Uma faixa com BPM e começo escondidos: ache o BPM no tap tempo, marque o "1" e acerte a grade em cima da forma de onda.',
+    controles: 'pads 1 e 2 (ou espaço) e a tela',
+    load: () => import('./grade-certa.js'),
+  },
+  {
     id: 'conte-a-frase',
     nome: 'Conte a frase',
     modulo: 3,
@@ -19,6 +28,15 @@ export const DRILLS = [
     descricao: 'Toca uma faixa com frases de 8, 16 ou 32 tempos. Aperte um pad no primeiro tempo de cada frase.',
     controles: 'pads (ou barra de espaço)',
     load: () => import('./conte-a-frase.js'),
+  },
+  {
+    id: 'ache-a-secao',
+    nome: 'Ache a seção',
+    modulo: 3,
+    fase: 2,
+    descricao: 'Numa faixa com intro, groove, breakdown, build-up, drop e outro, aperte um pad no começo de cada parte.',
+    controles: 'pads (ou espaço)',
+    load: () => import('./ache-a-secao.js'),
   },
   {
     id: 'beatmatch',

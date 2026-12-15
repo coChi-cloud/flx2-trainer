@@ -1,0 +1,12 @@
+{
+  "aula": "02-biblioteca",
+  "perguntas": [
+    { "p": "O que é a grade (beatgrid)?", "opcoes": ["A lista de músicas da playlist", "A régua que o programa desenha sobre a onda, com uma linha por batida", "O volume de cada faixa", "O tom da música"], "certa": 1, "explica": "A grade marca cada batida e cada \"1\". SYNC, loops e hot cues se guiam por ela." },
+    { "p": "O rekordbox mostrou 64 BPM numa faixa de house. O mais provável é:", "opcoes": ["A faixa é muito lenta mesmo", "O BPM foi lido pela metade: o certo deve ser perto de 128", "A faixa está com o tom errado", "O arquivo está corrompido"], "certa": 1, "explica": "BPM no dobro ou na metade é um erro comum da análise. House costuma ficar perto de 120 a 128." },
+    { "p": "Onde a grade deve começar?", "opcoes": ["No primeiro som da faixa, seja ele qual for", "No primeiro tempo do compasso (o \"1\"), em cima do bumbo", "No começo do drop", "Em qualquer batida, tanto faz"], "certa": 1, "explica": "A linha forte da grade tem que cair no \"1\". Se cair no 2 ou no 3, os loops e as frases ficam deslocados." },
+    { "p": "O que é um hot cue?", "opcoes": ["Um efeito de eco", "Um marcador gravado num pad que pula direto para aquele ponto", "O botão que pausa a música", "Um tipo de playlist"], "certa": 1, "explica": "Na FLX2, os hot cues ficam nos pads, no modo Hot Cue." },
+    { "p": "Quais três hot cues a aula sugere marcar em cada faixa?", "opcoes": ["Início, meio e fim do arquivo", "O primeiro \"1\" da faixa, o começo do drop e o começo do outro", "Três pontos aleatórios", "Só o drop, três vezes"], "certa": 1, "explica": "Com esses três você começa a faixa no tempo, pula para a parte forte e sabe onde mixar a próxima." },
+    { "p": "Por que conferir a grade mesmo depois da análise automática?", "opcoes": ["Porque a análise sempre erra", "Porque faixas sem bumbo no começo, ao vivo ou com variação de tempo costumam vir com a grade errada", "Porque o rekordbox não analisa BPM", "Não precisa conferir"], "certa": 1, "explica": "A análise acerta a maioria, mas os casos difíceis aparecem justo na hora de tocar." },
+    { "p": "No tap tempo, o que deixa o BPM mais preciso?", "opcoes": ["Tocar só duas vezes", "Bater mais forte no pad", "Vários toques seguidos, no tempo do bumbo", "Tocar com a música parada"], "certa": 2, "explica": "Com mais toques, os pequenos erros da mão se compensam. O app usa a média de todos os toques da sequência." }
+  ]
+}

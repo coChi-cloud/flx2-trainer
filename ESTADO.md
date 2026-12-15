@@ -26,7 +26,7 @@
 | 1 | Aulas 4, 5 e 6; treinos Segura a deriva (módulo 4), Troca de graves e Volume igual (módulo 5), Transição guiada (módulo 6) | Pronto. Os quatro treinos foram verificados no Chrome headless com um "DJ perfeito" simulado (nota 100 em todos) |
 | 2 | Faixas próprias (arquivos do usuário) nos treinos e no modo livre | A fazer |
 | 3 | Modo livre completo (frase, harmonia, relatório, desafios, ranking com/sem SYNC) | A fazer |
-| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | A fazer |
+| 4 | Práticas dos módulos 2, 3, 7, 8 e 9 (Grade certa, Ache a seção, Hot cue/Loop no tempo, Combina ou briga?, Camelot rápido, Monte a ordem), planejador de set, aulas 7 a 11 e quizzes | Grade certa, Ache a seção e quizzes 1–6 prontos; o resto nos próximos pushes |
 
 Decisões do bloco 1:
 
@@ -39,6 +39,15 @@ Decisões do bloco 1:
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
+
+### Push 3: quizzes das aulas 1–6, módulo concluído, Grade certa e Ache a seção
+
+- **Quiz**: um JSON por aula em `content/quizzes/` (6 a 7 perguntas, com explicação). As opções são embaralhadas a cada tentativa; a melhor nota fica salva na aula. O quiz **não** entra na regra de módulo concluído (o SPEC pede só checklist + meta), mas aparece na lista de aulas.
+- **Módulo concluído** (`src/lessons/progress.js`): checklist todo marcado + meta do treino principal. Agora é recalculado a partir do histórico (antes só atualizava ao abrir a aula). A página da aula diz o que falta; nada fica bloqueado.
+- **Grade certa** (módulo 2, treino principal da aula 2, meta 70): BPM no tap tempo (ajuste linear dos toques, `src/audio/analysis.js`), ajuste fino (±0,1, ±1, ÷2, ×2, campo numérico), "Marcar o 1" e ajuste de ±5 ms e ±1 tempo, forma de onda com a grade (`src/ui/waveform.js`) e clique opcional na grade do aluno. Nota: BPM 50, fase 35, compasso certo 15. Níveis: BPM inteiro e começando no "1"; BPM quebrado (x,5) com anacruse de 1 a 3 tempos; sem forma de onda.
+- **Ache a seção** (módulo 3): arranjo novo no gerador (`structure: 'arranjo'`: intro, groove, breakdown, build-up, drop, outro). Nível 3 pede o pad de cada parte (1 groove, 2 breakdown, 3 build-up, 4 drop, 5 outro). A aula 3 continua com Conte a frase como treino principal.
+- **Gerador**: opções `pickupBeats` (anacruse), `leadSec` (silêncio no começo) e `sectionCrash`.
+- Decisão: na Grade certa o deck é carregado com uma grade falsa (120 BPM, começo em 0) para não entregar a resposta; a verdadeira só existe dentro do treino (e em `window.__flx2.debug`, para o DJ perfeito).
 
 ### Push 2: FLX2 virtual com a cara da real + mapa MIDI oficial
 

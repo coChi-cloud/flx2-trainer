@@ -249,3 +249,74 @@ export function evaluateSteps(steps, samples) {
   const score = Math.round(stepsAvg * 0.8 + ramp(overlapBeats, 1, 8) * 20);
   return { score, steps: out, overlapBeats };
 }
+
+// ---------------- Grade certa (módulo 2) ----------------
+
+/**
+ * Compara a grade do aluno com a real.
+ * @param {object} real { bpm, firstBeatSec } (tempo 0 da grade real, em s; é um "1" de compasso)
+ * @param {object} aluno { bpm, downbeatSec } (onde o aluno marcou um "1")
+ * @param {number} durationSec duração da faixa (para medir quanto a grade escorrega até o fim)
+ */
+export function gridErrors(real, aluno, durationSec = 180) {
+  const beatSec = 60 / real.bpm;
+  const rel = (aluno.downbeatSec - real.firstBeatSec) / beatSec;
+  const nearest = Math.round(rel);
+  const phaseErrMs = (rel - nearest) * beatSec * 1000;
+  const barOk = ((nearest % 4) + 4) % 4 === 0;
+  const bpmErr = aluno.bpm - real.bpm;
+  // quanto a grade do aluno escorrega até o fim da faixa
+  const beatsToEnd = Math.max(0, (durationSec - aluno.downbeatSec) / beatSec);
+  const driftEndMs = Math.abs(beatsToEnd * (60 / aluno.bpm - beatSec) * 1000);
+  return { bpmErr, phaseErrMs, barOk, beatOffset: ((nearest % 4) + 4) % 4, driftEndMs };
+}
+
+/**
+ * Nota da grade: BPM (50), fase do primeiro tempo (35) e compasso certo (15).
+ */
+export function gridScore({ bpmErr, phaseErrMs, barOk }) {
+  const bpmPart = 50 * ramp(bpmErr, 0.05, 1.0);
+  const phasePart = 35 * ramp(phaseErrMs, 10, 80);
+  const barPart = barOk ? 15 : 0;
+  return { score: Math.round(bpmPart + phasePart + barPart), bpmPart, phasePart, barPart };
+}
+
+// ---------------- Ache a seção (módulo 3) ----------------
+
+/**
+ * @param {{beat: number, pad?: number}[]} taps toques em tempos da grade (pad 1..n opcional)
+ * @param {{name: string, startBeat: number, pad?: number}[]} bounds começos de seção a achar
+ * @param {number} beatSec
+ * @param {object} [o] { tolBeats = 2, needType = false }
+ */
+export function sectionScore(taps, bounds, beatSec, { tolBeats = 2, needType = false } = {}) {
+  const used = new Set();
+  const per = [];
+  for (const b of bounds) {
+    let best = -1;
+    let bestErr = Infinity;
+    taps.forEach((t, i) => {
+      if (used.has(i)) return;
+      const err = t.beat - b.startBeat;
+      if (Math.abs(err) <= tolBeats && Math.abs(err) < Math.abs(bestErr)) {
+        best = i;
+        bestErr = err;
+      }
+    });
+    if (best < 0) {
+      per.push({ name: b.name, hit: false, errMs: null, typeOk: false, pts: 0 });
+      continue;
+    }
+    used.add(best);
+    const errMs = bestErr * beatSec * 1000;
+    const typeOk = !needType || taps[best].pad === b.pad;
+    // acertar a seção vale 60; a precisão no "1" vale 40; pad errado (nível 3) perde metade
+    let pts = 60 + 40 * ramp(errMs, 60, 400);
+    if (!typeOk) pts *= 0.5;
+    per.push({ name: b.name, hit: true, errMs, typeOk, pts });
+  }
+  const extras = taps.length - used.size;
+  const mean = per.length ? per.reduce((a, p) => a + p.pts, 0) / per.length : 0;
+  const score = Math.max(0, Math.round(mean - Math.min(25, extras * 5)));
+  return { score, per, extras, hits: per.filter((p) => p.hit).length, total: bounds.length };
+}
