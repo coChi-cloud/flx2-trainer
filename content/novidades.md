@@ -2,6 +2,10 @@
 titulo: Novidades
 ---
 
+## 15/12/2026 (noite) — Palpite de tom
+
+- A **Biblioteca** agora dá um palpite do tom das suas músicas ao importar, com a confiança. Dá para confirmar ("Está certo") ou trocar pelo tom do rekordbox. Músicas importadas antes ganham o botão "Detectar o tom".
+
 ## 15/12/2026 (noite) — Scratch
 
 - **Scratch no jog**: encostar no topo do jog para a música; girar faz scratch para a frente e para trás; soltar volta a tocar. Dá para desligar (Modo Vinyl) e ajustar a sensibilidade em Ajustes.

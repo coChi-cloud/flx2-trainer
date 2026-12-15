@@ -1,7 +1,7 @@
 // Biblioteca: suas músicas, arrastadas para o app. Tudo fica neste navegador (IndexedDB);
 // nada é enviado para a internet.
 import { h, clear, fmt, toast } from '../ui/dom.js';
-import { listTracks, importFiles, updateTrack, removeTrack } from '../library/tracks.js';
+import { listTracks, importFiles, updateTrack, removeTrack, detectTrackKey, isKeyGuess } from '../library/tracks.js';
 import { gridEditor } from '../ui/grid-editor.js';
 import { CAMELOT_CODES, keyLabel } from '../scoring/camelot.js';
 
@@ -21,6 +21,55 @@ function overviewCanvas(t) {
     g.fillRect(x, 17 - v * 15, 1, v * 30);
   }
   return c;
+}
+
+function relativeOf(code) {
+  return code.endsWith('A') ? code.replace(/A$/, 'B') : code.replace(/B$/, 'A');
+}
+
+function keyTag(t, refresh) {
+  if (t.camelotDetected === undefined && t.hasFile && !t.camelot) {
+    // faixa importada antes da detecção de tom existir
+    return h(
+      'button',
+      {
+        class: 'ghost small',
+        onclick: async (e) => {
+          e.target.disabled = true;
+          e.target.textContent = 'Analisando…';
+          try {
+            await detectTrackKey(t.id);
+          } catch (err) {
+            toast(err.message, 'warn');
+          }
+          refresh();
+        },
+      },
+      'Detectar o tom',
+    );
+  }
+  if (isKeyGuess(t)) {
+    const conf = t.keyConfidence > 0.5 ? 'confiança boa' : t.keyConfidence > 0.2 ? 'confiança média' : 'confiança baixa';
+    return h(
+      'span',
+      { class: 'row', style: { gap: '6px', alignItems: 'center' } },
+      h('span', { class: `tag ${t.keyConfidence > 0.2 ? '' : 'warn'}` }, `palpite do app (${conf})`),
+      h(
+        'button',
+        {
+          class: 'ghost small',
+          title: 'Marca o palpite como conferido (por exemplo, bate com o rekordbox)',
+          onclick: async () => {
+            await updateTrack(t.id, { keyChecked: true });
+            refresh();
+          },
+        },
+        'Está certo',
+      ),
+    );
+  }
+  if (t.camelot) return h('span', { class: 'tag ok' }, 'tom conferido');
+  return null;
 }
 
 export async function render(root, _p, app) {
@@ -44,7 +93,7 @@ export async function render(root, _p, app) {
     h(
       'p',
       { class: 'muted' },
-      'Use as suas músicas no modo livre e nos treinos de beatmatch. O app calcula um BPM aproximado e um palpite de onde cai o "1"; confira a grade de cada faixa antes de usar (é o mesmo trabalho da aula 2 no rekordbox).',
+      'Use as suas músicas no modo livre e nos treinos de beatmatch. O app calcula um BPM aproximado, um palpite de onde cai o "1" e um palpite de tom; confira a grade de cada faixa antes de usar (é o mesmo trabalho da aula 2 no rekordbox) e, se puder, compare o tom com o do rekordbox.',
     ),
     h('div', { class: 'card privacy' }, h('strong', {}, 'As músicas nunca saem do seu computador. '), 'Elas ficam guardadas só neste navegador (IndexedDB). Este app não tem servidor, login nem estatística de uso. Apagar os dados do site apaga a biblioteca.'),
     drop,
@@ -79,6 +128,35 @@ export async function render(root, _p, app) {
   root.addEventListener('dragleave', leave);
   root.addEventListener('drop', onDrop);
 
+  function bulkKeyButton(tracks) {
+    const old = tracks.filter((t) => t.camelotDetected === undefined && t.hasFile && !t.camelot);
+    if (old.length < 2) return null;
+    return h(
+      'p',
+      {},
+      h(
+        'button',
+        {
+          onclick: async (e) => {
+            e.target.disabled = true;
+            let i = 0;
+            for (const t of old) {
+              e.target.textContent = `Analisando ${++i} de ${old.length}…`;
+              try {
+                await detectTrackKey(t.id);
+              } catch {
+                /* sem o arquivo: pula */
+              }
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            refresh();
+          },
+        },
+        `Detectar o tom das ${old.length} faixas importadas antes`,
+      ),
+    );
+  }
+
   async function refresh() {
     let tracks = [];
     try {
@@ -89,6 +167,7 @@ export async function render(root, _p, app) {
     }
     clear(list).append(
       tracks.length ? h('h2', {}, `${tracks.length} faixa(s)`) : h('p', { class: 'muted' }, 'Nenhuma faixa ainda.'),
+      bulkKeyButton(tracks),
       tracks.map((t) =>
         h(
           'div',
@@ -109,13 +188,15 @@ export async function render(root, _p, app) {
               {
                 'aria-label': `Tom de ${t.name}`,
                 onchange: async (e) => {
-                  await updateTrack(t.id, { camelot: e.target.value });
+                  await updateTrack(t.id, { camelot: e.target.value, keyChecked: !!e.target.value });
                   toast('Tom salvo.', 'info', 1200);
+                  refresh();
                 },
               },
               h('option', { value: '' }, 'não sei'),
               CAMELOT_CODES.map((c) => h('option', { value: c, selected: t.camelot === c }, keyLabel(c))),
             ),
+            keyTag(t, refresh),
             h('label', { class: 'small' }, 'Energia '),
             h(
               'select',
@@ -137,7 +218,13 @@ export async function render(root, _p, app) {
               'Apagar',
             ),
           ),
-          h('p', { class: 'muted small' }, 'O rekordbox mostra o tom de cada faixa; copie para cá para usar a mixagem harmônica e o planejador de set.'),
+          isKeyGuess(t)
+            ? h(
+                'p',
+                { class: 'muted small' },
+                `O tom é um palpite do app. O erro mais comum é trocar pelo relativo (o mesmo número com a outra letra: ${relativeOf(t.camelot)}); para mixar, dá na mesma. Se o rekordbox mostrar outro tom, escolha o dele aqui: ele analisa melhor.`,
+              )
+            : null,
         ),
       ),
     );

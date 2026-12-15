@@ -33,7 +33,7 @@ Esta aula é quase toda no **rekordbox**: ele analisa o tom de cada faixa e most
 
 > ⚠ O master tempo (keylock) é ligado no deck do rekordbox, não por um botão da FLX2. Confira onde fica na sua versão.
 
-Neste app, o tom das faixas geradas aparece no modo livre; nas suas faixas, você copia o tom do rekordbox na Biblioteca. O modo livre já desconta pontos quando os tons brigam.
+Neste app, o tom das faixas geradas aparece no modo livre. Nas suas faixas, a Biblioteca dá um palpite de tom ao importar; o erro mais comum é trocar pelo relativo (8A por 8B, por exemplo), que para mixar dá na mesma. Se o rekordbox mostrar outro tom, use o dele. O modo livre já desconta pontos quando os tons brigam.
 
 ## Passo a passo
 

@@ -1,6 +1,7 @@
 // Faixas próprias: importar (arrastar e soltar), analisar, guardar e carregar nos decks.
 import { db } from './db.js';
 import { detectBpm, mixToMono, peaks, firstBarSec } from '../audio/analysis.js';
+import { detectKey } from '../audio/key.js';
 import { engine } from '../audio/engine.js';
 
 const cache = new Map(); // id -> AudioBuffer (as últimas abertas)
@@ -12,7 +13,12 @@ export function trackId(file) {
 
 /** Metadados no formato que o deck usa. */
 export function deckMeta(t) {
-  return { bpm: t.bpm, firstBeatSec: firstBarSec(t.downbeatSec, t.bpm), title: t.name.replace(/\.[^.]+$/, ''), key: t.camelot || null, own: t.id };
+  return { bpm: t.bpm, firstBeatSec: firstBarSec(t.downbeatSec, t.bpm), title: t.name.replace(/\.[^.]+$/, ''), key: t.camelot || null, keyGuess: isKeyGuess(t), own: t.id };
+}
+
+/** O tom guardado ainda é o palpite do app (ninguém conferiu nem trocou)? */
+export function isKeyGuess(t) {
+  return !!t.camelot && !t.keyChecked && t.camelot === t.camelotDetected;
 }
 
 export async function listTracks() {
@@ -48,6 +54,7 @@ export async function importFiles(files, { keepFile = true, onProgress = () => {
       const buf = await decode(await file.arrayBuffer());
       const mono = mixToMono(buf);
       const det = detectBpm(mono, buf.sampleRate);
+      const key = detectKey(mono, buf.sampleRate);
       const id = trackId(file);
       const prev = await db.getTrack(id);
       const meta = {
@@ -61,7 +68,11 @@ export async function importFiles(files, { keepFile = true, onProgress = () => {
         bpm: prev?.gridChecked ? prev.bpm : det.bpm,
         downbeatSec: prev?.gridChecked ? prev.downbeatSec : det.downbeatSec,
         gridChecked: prev?.gridChecked || false,
-        camelot: prev?.camelot || '',
+        camelot: prev?.camelot || key.camelot || '',
+        camelotDetected: key.camelot || '',
+        keyConfidence: key.confidence || 0,
+        // um tom escolhido antes (copiado do rekordbox) vale como conferido
+        keyChecked: prev?.keyChecked || (!!prev?.camelot && prev.camelot !== prev.camelotDetected),
         energia: prev?.energia || null,
         overview: Array.from(peaks(mono, 0, mono.length, 600), (v) => Math.round(v * 255)),
         hasFile: keepFile,
@@ -101,6 +112,17 @@ export async function updateTrack(id, patch) {
   Object.assign(t, patch);
   await db.putTrack(t);
   return t;
+}
+
+/** Roda a detecção de tom numa faixa já guardada (precisa do arquivo no navegador). */
+export async function detectTrackKey(id) {
+  const t = await db.getTrack(id);
+  if (!t) return null;
+  const buf = await loadBuffer(id);
+  const key = detectKey(mixToMono(buf), buf.sampleRate);
+  const patch = { camelotDetected: key.camelot || '', keyConfidence: key.confidence || 0 };
+  if (!t.camelot || isKeyGuess(t)) patch.camelot = key.camelot || '';
+  return updateTrack(id, patch);
 }
 
 export async function removeTrack(id) {

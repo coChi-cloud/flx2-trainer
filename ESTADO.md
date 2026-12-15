@@ -53,6 +53,15 @@ Decisões do bloco 1:
 - Saiu a dica "na FLX2 real, girar por cima faz scratch" (agora o app faz).
 - Decisão: sensibilidade padrão 12 ms de música por passo do jog. Na FLX2 virtual, uma volta inteira anda 1,8 s, como um disco a 33 rpm. ⚠ Na FLX2 real, quantos passos o jog manda por volta não está na lista MIDI: ajustar em Ajustes (4 a 30 ms) e anotar o valor bom.
 
+### Push 14: palpite de tom das faixas próprias
+
+- `src/audio/key.js` (sem DOM, com teste em `tests/key.test.js`): reduz para ~11 kHz, faz FFT (radix-2 própria) em até 240 janelas de 8192 pontos (sem os 10% iniciais e finais), pega só os picos de nota entre 65 Hz e 2 kHz (pico acima de 2x a média de ±20 bins, posição por interpolação parabólica), soma por classe de nota com peso pela "tonalidade" da janela e compara com os perfis de Krumhansl-Kessler dos 24 tons. Uma faixa de 1,5 min leva ~0,5 s no Chrome.
+- Decisões: piso de 65 Hz (Dó 2) para o bumbo não entrar (o bumbo das faixas geradas para em 48 Hz e puxava o tom para a dominante); picos em vez do espectro inteiro (o ruído de bateria achatava o croma); janelas pesadas pela parte que é nota (trechos só de bateria quase não contam).
+- Limitação conhecida: confunde o relativo maior/menor. As faixas geradas pelo app (i–VI–III–VII, ex.: Lá m, Fá, Dó, Sol) saem com a letra trocada (8A vira 8B): pelas notas, essa progressão tem mais Dó do que Lá. Como o número da roda é o mesmo, a compatibilidade Camelot não muda. Testes: tom certo em progressões i–iv–i–v e I–IV–I–V em 7 tons; número certo na i–VI–III–VII.
+- Biblioteca: o tom vem preenchido com o palpite e a etiqueta "palpite do app (confiança ...)"; "Está certo" marca como conferido; trocar no seletor também. Faixas importadas antes ganham o botão "Detectar o tom" (e um "Detectar o tom das N faixas" quando há duas ou mais). Um tom escolhido antes (copiado do rekordbox) continua valendo e conta como conferido.
+- Modo livre mostra "(palpite)" depois do tom do deck. O planejador e a nota de harmonia usam o palpite como se fosse o tom (decisão: melhor que nada; a tela da Biblioteca avisa).
+- ⚠ Não testado com música de verdade (aqui só há faixas geradas): ver TESTES-MANUAIS §21.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
@@ -183,7 +192,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 - **Sem pré-escuta separada no fone**: tudo sai na mesma saída estéreo. A saída pode ser escolhida em Ajustes (`setSinkId`), mas o roteamento de 4 canais (master + fone) ainda não foi feito.
 - **Política de autoplay**: o áudio só começa depois de um clique ou tecla na página. Mexer na FLX2 não conta como gesto; o app avisa com um toast.
 - **Scratch**: o app faz scratch pelo topo do jog, mas em grãos de 25 ms; não tem o som "contínuo" do rekordbox e não tem o modo "Slip". A sensibilidade com a FLX2 real precisa ser ajustada (⚠).
-- **Tom das faixas próprias** não é detectado: copie do rekordbox.
+- **Tom das faixas próprias**: o app dá um palpite ao importar (método de croma clássico). Confunde o relativo maior/menor e às vezes tons vizinhos; o do rekordbox é mais confiável.
 - **Modo livre**: a nota de frase supõe frases de 32 tempos a partir do primeiro "1" da faixa.
 
 ## Como testar sem a FLX2

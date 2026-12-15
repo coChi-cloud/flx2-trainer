@@ -153,3 +153,12 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 7. Desligue o Modo Vinyl em Ajustes e repita o passo 2: a música não para e o topo só empurra/segura. Confira na tela "Controladora" (ou no teste-flx2.html) se o giro por cima passou a chegar pelo CC 35.
 8. Ligue de novo e confira que volta a chegar pelo CC 34.
 
+## 21. Palpite de tom das suas músicas (10 min)
+
+1. Escolha umas 10 músicas suas que já tenham o tom analisado no rekordbox (de preferência house e techno).
+2. Arraste para a Biblioteca. Cada faixa deve aparecer com um tom e a etiqueta "palpite do app".
+3. Para cada uma, compare com o rekordbox e anote: igual, relativo (mesmo número, outra letra), vizinho (±1 na roda) ou errado.
+4. Para as erradas, anote a confiança que o app mostrou (boa, média, baixa). Se as erradas forem quase todas "baixa", a etiqueta está ajudando.
+5. Mande a contagem (ex.: 6 iguais, 2 relativos, 1 vizinho, 1 errado) junto com os nomes das erradas.
+6. Se você tinha faixas na Biblioteca antes desta versão: deve aparecer o botão "Detectar o tom" nelas (ou "Detectar o tom das N faixas"). O tom que você tinha copiado do rekordbox não pode mudar.
+

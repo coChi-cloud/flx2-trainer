@@ -255,7 +255,7 @@ export async function render(root, _p, app) {
     const beat = d.beatAt(pos);
     const sec = plan ? plan.sections.find((s) => beat >= s.startBeat && beat < s.endBeat) : null;
     const where = plan ? (sec ? sec.label : 'fim') : beat >= 0 ? `frase ${Math.floor(beat / 32) + 1}, tempo ${Math.floor(beat % 32) + 1}` : 'antes do 1';
-    ui.info.textContent = `${d.meta.title}${d.meta.key ? ` · ${d.meta.key}` : ''} · agora ${fmt(d.bpm, 1)} BPM (${d.tempoPercent >= 0 ? '+' : ''}${fmt(d.tempoPercent, 1)}%) · ${mmss(pos)} / ${mmss(plan ? d.duration - 1.5 : d.duration)} · ${where}${d.syncOn ? ' · SYNC' : ''}${d.loop ? ' · LOOP' : ''}${d.playing ? ' · ▶' : ''}`;
+    ui.info.textContent = `${d.meta.title}${d.meta.key ? ` · ${d.meta.key}${d.meta.keyGuess ? ' (palpite)' : ''}` : ''} · agora ${fmt(d.bpm, 1)} BPM (${d.tempoPercent >= 0 ? '+' : ''}${fmt(d.tempoPercent, 1)}%) · ${mmss(pos)} / ${mmss(plan ? d.duration - 1.5 : d.duration)} · ${where}${d.syncOn ? ' · SYNC' : ''}${d.loop ? ' · LOOP' : ''}${d.playing ? ' · ▶' : ''}`;
     const lvl = d.levelDb();
     ui.meter.style.width = `${Math.max(0, Math.min(100, ((lvl + 48) / 48) * 100))}%`;
   }
