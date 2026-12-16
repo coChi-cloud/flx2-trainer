@@ -251,7 +251,9 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 - **Política de autoplay**: o áudio só começa depois de um clique ou tecla na página. Mexer na FLX2 não conta como gesto; o app avisa com um toast.
 - **Scratch**: o app faz scratch pelo topo do jog, mas em grãos de 25 ms; não tem o som "contínuo" do rekordbox e não tem o modo "Slip". A sensibilidade com a FLX2 real precisa ser ajustada (⚠).
 - **Tom das faixas próprias**: o app dá um palpite ao importar (método de croma clássico). Confunde o relativo maior/menor e às vezes tons vizinhos; o do rekordbox é mais confiável.
-- **Modo livre**: a nota de frase supõe frases de 32 tempos a partir do primeiro "1" da faixa.
+- **Modo livre**: a nota de frase supõe frases de 32 tempos a partir do começo de frase da faixa (nas músicas da pasta, o que a análise achou; nas soltas, o primeiro "1").
+- **Pasta de músicas**: precisa do Chrome ou Edge para ficar guardada (File System Access); em outros navegadores, escolher a pasta a cada visita. A análise da grade supõe BPM constante (música que acelera escorrega; o app marca "grade duvidosa"). O começo da frase e o "1" vêm de entradas/saídas do bumbo e mudanças de som: confira de ouvido quando a nota de frase parecer injusta.
+- **Níveis**: a nota mede o que dá para medir (hora da entrada, fase, fader, LOW). A subida do volume conta pelo fader do canal (com a FLX2, o fader físico).
 
 ## Como testar sem a FLX2
 
@@ -278,6 +280,7 @@ window.__send = (b) => input.onmidimessage?.({ data: new Uint8Array(b), timeStam
 
 ## Próximos passos sugeridos
 
-1. Rodar o roteiro de `TESTES-MANUAIS.md` com a FLX2 e corrigir o mapa e o layout.
+1. Rodar o roteiro de `TESTES-MANUAIS.md` com a FLX2 (principalmente §20 a §23: scratch, tom, pasta e Níveis) e corrigir o que aparecer.
+1. Conferir no rekordbox se o `HotCues - grade conferida.xml` deixa os hot cues em cima da batida (diferença de leitura de MP3 entre rekordbox e navegador).
 2. Fase 2: blocos 2, 3 e 4 da tabela acima.
 3. Testar o Modo Coach com o rekordbox aberto (macOS e Windows com o Windows MIDI Services).
