@@ -8,6 +8,7 @@ titulo: Novidades
 - **Níveis**: o roteiro do seu COMECE AQUI, nível por nível, com as duplas da pasta. Cada dupla abre com a A no deck 1 e a B no deck 2, os hot cues nos pads, o passo a passo ao vivo e uma nota no fim da virada. O Nível 5 é o set completo, com gravação.
 - **Modo livre**: "Minhas músicas…" abre um seletor com busca e "combina com o outro deck".
 - Na FLX2 virtual, o nome do hot cue aparece no pad.
+- **Prática do dia** sugere 3 duplas do seu nível atual; o **Set** traz as músicas da pasta uma a uma ou o set do Nível 5 inteiro.
 
 ## 15/12/2026 (noite) — Suas músicas em mais treinos
 

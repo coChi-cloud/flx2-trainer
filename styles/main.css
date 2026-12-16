@@ -390,3 +390,4 @@ table.partes td.num { text-align: right; font-variant-numeric: tabular-nums; whi
 .pior { margin: 6px 0; }
 .status-line { font-weight: 600; }
 .deck-info { min-height: 2.4em; }
+.picker-row.added { background: rgba(61, 220, 132, 0.08); }

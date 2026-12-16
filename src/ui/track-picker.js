@@ -23,7 +23,8 @@ export function matchScore(t, other) {
  * Abre o seletor.
  * @param {{title:string, tracks:object[], other?:{bpm:number,key?:string}|null, onPick:(t:object)=>void}} o
  */
-export function openTrackPicker({ title, tracks, other = null, onPick }) {
+export function openTrackPicker({ title, tracks, other = null, onPick, multi = false }) {
+  const added = new Set();
   let q = '';
   let grupo = '';
   let combina = false;
@@ -63,9 +64,13 @@ export function openTrackPicker({ title, tracks, other = null, onPick }) {
           {
             class: 'picker-row',
             role: 'listitem',
-            onclick: () => {
-              close();
+            onclick: (e) => {
+              if (!multi) close();
               onPick(t);
+              if (multi) {
+                added.add(t.id);
+                e.currentTarget.classList.add('added');
+              }
             },
           },
           h('span', { class: 'pasta-name' }, t.name),
@@ -73,6 +78,7 @@ export function openTrackPicker({ title, tracks, other = null, onPick }) {
           h('span', { class: 'muted small' }, `${groupOf(t)}${t.dupla ? ` · dupla ${t.dupla}${t.papel || ''}` : ''}${t.ordem && !t.dupla && t.nivel ? ` · #${t.ordem}` : ''}`),
           cv,
           other && m >= 3 ? h('span', { class: 'tag ok' }, 'combina') : null,
+          multi && added.has(t.id) ? h('span', { class: 'tag ok' }, 'no set') : null,
         );
       }),
       shown.length > 300 ? h('p', { class: 'muted small' }, 'Mostrando 300. Use a busca para achar as outras.') : null,
@@ -83,7 +89,7 @@ export function openTrackPicker({ title, tracks, other = null, onPick }) {
   const card = h(
     'div',
     { class: 'card picker', role: 'dialog', 'aria-label': title },
-    h('div', { class: 'row' }, h('h2', { style: { margin: 0, flex: 1 } }, title), h('button', { class: 'ghost', onclick: close, 'aria-label': 'Fechar' }, '✕')),
+    h('div', { class: 'row' }, h('h2', { style: { margin: 0, flex: 1 } }, title), multi ? h('span', { class: 'muted small' }, 'Clique para adicionar; feche quando terminar.') : null, h('button', { class: multi ? 'primary' : 'ghost', onclick: close, 'aria-label': 'Fechar' }, multi ? 'Pronto' : '✕')),
     h(
       'div',
       { class: 'row' },

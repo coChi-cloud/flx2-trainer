@@ -61,3 +61,12 @@ test('passar de nível segue o COMECE AQUI', () => {
   assert.equal(levelPassed(5, [{ score: 70, details: { completo: true, silencioSeg: 0 } }]).passou, true);
   assert.equal(Object.keys(NIVEIS).length, 5);
 });
+
+test('sugestão do dia: primeiro nível não passado e as duplas menos treinadas', async () => {
+  const { suggestToday } = await import('../src/scoring/niveis.js');
+  const ok = { score: 90, details: { ok: { semSync: true, bumbos: true } } };
+  const hist = { 1: Array(5).fill(ok), 2: [{ ...ok, dupla: '01' }, { ...ok, dupla: '01' }, { score: 40, dupla: '03', details: {} }] };
+  const s = suggestToday([1, 2, 3], new Map([[1, ['01']], [2, ['01', '02', '03', '04']]]), (n) => hist[n] || []);
+  assert.equal(s.nivel, 2);
+  assert.deepEqual(s.duplas.map((d) => d.dupla), ['02', '04', '03']);
+});

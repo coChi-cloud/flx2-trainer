@@ -32,6 +32,7 @@ export function render(root, _p, app) {
       ),
       h('a', { class: 'card link', href: '#/treinos' }, h('h3', {}, '2. Treinos'), h('p', { class: 'muted' }, `${DRILLS.length} treinos: da posição dos controles até a transição completa.`)),
       h('a', { class: 'card link', href: '#/livre' }, h('h3', {}, '3. Modo livre'), h('p', { class: 'muted' }, 'Dois decks, faixas geradas ou suas, nota para cada transição, desafios e ranking.')),
+      h('a', { class: 'card link', href: '#/niveis' }, h('h3', {}, '4. Níveis com as suas músicas'), h('p', { class: 'muted' }, 'O programa da sua pasta (Treino FLX2): duplas por nível, hot cues nos pads e nota em cada virada.')),
       h(
         'a',
         { class: 'card link', href: '#/controladora' },

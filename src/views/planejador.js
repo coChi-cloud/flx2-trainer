@@ -6,6 +6,8 @@ import { parseCsv, toCsv, parseRekordboxXml, buildRekordboxXml, toCamelot } from
 import { passScore, setScore, suggestOrder } from '../scoring/set.js';
 import { CAMELOT_CODES, keyLabel } from '../scoring/camelot.js';
 import { listTracks } from '../library/tracks.js';
+import { openTrackPicker } from '../ui/track-picker.js';
+import { buildProgram } from '../library/pasta.js';
 
 let uid = 0;
 const newId = () => `t${Date.now().toString(36)}${(uid++).toString(36)}`;
@@ -83,10 +85,22 @@ export function render(root, _p, app) {
     plSelect.value = '';
   });
 
+  const fromTrack = (t) => ({ titulo: t.source === 'pasta' ? t.titulo || t.name : t.name.replace(/\.[^.]+$/, ''), artista: t.source === 'pasta' ? t.artista : '', bpm: t.bpm, tom: t.camelot || '', energia: t.energia || null, duracao: t.duration || null, origem: 'biblioteca' });
+
   async function fromLibrary() {
     const all = await listTracks().catch(() => []);
     if (!all.length) return toast('A Biblioteca está vazia.', 'info');
-    add(all.map((t) => ({ titulo: t.name.replace(/\.[^.]+$/, ''), artista: '', bpm: t.bpm, tom: t.camelot || '', energia: t.energia || null, origem: 'biblioteca' })));
+    // poucas músicas: traz todas; muitas (a pasta): escolher uma a uma
+    if (all.length <= 30) return add(all.map(fromTrack));
+    openTrackPicker({ title: 'Trazer músicas para o set', tracks: all, multi: true, onPick: (t) => add([fromTrack(t)]) });
+  }
+
+  async function fromLevel() {
+    const all = await listTracks().catch(() => []);
+    const lv = buildProgram(all.filter((t) => t.source === 'pasta')).get(5);
+    if (!lv?.ordem.length) return toast('Não achei o "Nivel 5 - Set completo" na pasta. Conecte a pasta na Biblioteca.', 'info', 5000);
+    add(lv.ordem.map(fromTrack));
+    toast(`${lv.ordem.length} músicas do Nível 5 no set.`, 'info');
   }
 
   function add(list) {
@@ -110,6 +124,7 @@ export function render(root, _p, app) {
       h('button', { onclick: () => xmlIn.click() }, 'Importar XML do rekordbox'),
       plSelect,
       h('button', { onclick: fromLibrary }, 'Trazer da Biblioteca'),
+      h('button', { onclick: fromLevel }, 'Trazer o set do Nível 5'),
       csvIn,
       xmlIn,
     ),

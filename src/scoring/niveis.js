@@ -264,3 +264,25 @@ export function levelPassed(nivel, attempts) {
   const done = attempts.some((a) => a.details?.completo && (a.details?.silencioSeg ?? 0) < 1);
   return { passou: done, progresso: done ? 'set completo sem silêncio' : 'set ainda não completo' };
 }
+
+/**
+ * Sugestão do dia (o COMECE AQUI pede 3 duplas por treino, cada uma 3 vezes): o primeiro nível ainda
+ * não passado e as duplas menos treinadas (ou com a pior nota) dele.
+ * @param {number[]} niveis níveis que existem na pasta (com duplas ou set)
+ * @param {Map<number, string[]>} duplasPorNivel
+ * @param {(n:number) => object[]} historyOf tentativas de um nível
+ */
+export function suggestToday(niveis, duplasPorNivel, historyOf, { count = 3 } = {}) {
+  for (const n of [...niveis].sort((a, b) => a - b)) {
+    const hist = historyOf(n);
+    if (levelPassed(n, hist).passou) continue;
+    if (n === 5) return { nivel: 5, duplas: [] };
+    const duplas = (duplasPorNivel.get(n) || []).map((d) => {
+      const hd = hist.filter((a) => a.dupla === d);
+      return { dupla: d, vezes: hd.length, melhor: hd.reduce((m, a) => Math.max(m, a.score), 0) };
+    });
+    duplas.sort((a, b) => Math.min(a.vezes, 3) - Math.min(b.vezes, 3) || a.melhor - b.melhor || a.dupla.localeCompare(b.dupla));
+    return { nivel: n, duplas: duplas.slice(0, count) };
+  }
+  return null;
+}

@@ -34,6 +34,8 @@ Esta aula é quase toda no **rekordbox**, não na FLX2. Na FLX2, os hot cues fic
 
 Prepare as 10 faixas seguindo os passos acima. Depois, toque cada uma do hot cue 1 e confira, de ouvido, se o "1" do pad cai mesmo no bumbo.
 
+Se você já tem uma pasta de treino (como a "Treino FLX2", com o `HotCues.xml`), conecte essa pasta na **Biblioteca** deste app: ele lê as músicas direto dela, sem copiar, e já traz a grade, o tom e os 5 hot cues de cada uma (ENTRADA, CHEIA, PAUSA, VOLTA e SAÍDA). Os hot cues que estavam um pouquinho fora da batida aparecem como "encaixados", e o app mostra quantos milissegundos eles andaram.
+
 Antes de mexer nas grades do rekordbox, treine no app: ache o BPM no tap tempo, marque o "1" e ajuste a grade em cima da forma de onda.
 
 [[treino:grade-certa]]

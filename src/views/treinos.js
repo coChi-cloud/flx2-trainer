@@ -24,6 +24,7 @@ export async function render(root, [id], app) {
     root.append(
       h('h1', {}, 'Treinos'),
       h('p', { class: 'muted' }, 'Todos funcionam com a FLX2 conectada ou no modo simulado. As notas de cada modo ficam separadas.'),
+      h('a', { class: 'card link', href: '#/niveis' }, h('h3', {}, 'Com as suas músicas: Níveis'), h('p', { class: 'muted' }, 'As duplas da sua pasta, nível por nível (mesmo BPM, acertar o BPM, trocar o grave, entrada sem batida, set completo). Beatmatch de ouvido, Segura a deriva e Volume igual também aceitam as suas músicas.')),
       h(
         'div',
         { class: 'grid' },

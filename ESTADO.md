@@ -101,6 +101,13 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 - Testes: `tests/pasta.test.js`, `tests/niveis.test.js`, `tests/grid.test.js`; `tools/fake-folder.mjs` monta uma pasta de mentira (faixas geradas, XML com cues deslocados, pacote) para o Chrome headless; "DJ perfeito" com `nivel-1` a `nivel-5` (todos 100). O gerador ganhou `introSemBumbo` (para o nível 4).
 - Observação: o cenário `livre` do DJ perfeito às vezes dá 85 quando roda logo depois de cenários pesados (CPU do headless); sozinho dá 100.
 
+### Push 18: as músicas da pasta no resto do app
+
+- **Prática do dia**: com a pasta conectada, um cartão "Com as suas músicas" com o primeiro nível não passado e 3 duplas (as menos treinadas ou de pior nota), com o contador "x de 3 hoje" (o COMECE AQUI pede 3 duplas por treino, cada uma 3 vezes). Lógica pura em `suggestToday` (`src/scoring/niveis.js`, testada).
+- **Set (planejador)**: "Trazer da Biblioteca" com mais de 30 músicas abre o seletor para escolher uma a uma (antes trazia tudo); botão novo "Trazer o set do Nível 5".
+- **Início** e **Treinos**: cartões para os Níveis. Aulas 2 e 7 explicam a pasta e os hot cues dela.
+- Conferido com músicas de verdade (10 MP3 da pasta copiados só para o teste, fora do repositório, com o XML e o pacote reais): a pasta abre, os níveis montam as duplas, e a dupla 09 do Nível 1 (Ronan Portela → Spielmusik) dá 100 com o DJ perfeito; as grades dessas duas músicas caem no ataque do bumbo (4 a 8 ms na maioria dos blocos).
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.

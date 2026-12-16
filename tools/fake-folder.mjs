@@ -7,6 +7,15 @@
 // Hot cues no XML: ENTRADA no 1º tempo, CHEIA, PAUSA e SAIDA em frases, deslocados cueShiftMs.
 export async function installFakeFolder(page, spec) {
   await page.evaluate(async (spec) => {
+    // pasta "de verdade": arquivos servidos pelo servidor de teste (spec.real = { base, files })
+    if (spec.real) {
+      const files = new Map();
+      for (const rel of spec.real.files) {
+        const blob = await (await fetch(spec.real.base + rel.split('/').map(encodeURIComponent).join('/'))).blob();
+        files.set(rel, new File([blob], rel.split('/').pop(), { lastModified: 1700000000000 }));
+      }
+      spec.__files = files;
+    }
     const { planTrack, renderTrack } = await import('./src/audio/generator.js');
     const { analisarFaixa } = await import('./src/library/analise-faixa.js');
     const wav = (buf) => {
@@ -33,13 +42,13 @@ export async function installFakeFolder(page, spec) {
       return new Blob([dv], { type: 'audio/wav' });
     };
     const rootName = spec.name || 'Treino FLX2';
-    const files = new Map(); // rel -> File
+    const files = spec.__files || new Map(); // rel -> File
     const pack = { app: 'flx2-trainer', tipo: 'analise-da-pasta', versao: 1, pasta: rootName, faixas: {} };
     const xmlTracks = [];
     const playlists = new Map();
     window.__fakePlans = {};
     let id = 0;
-    for (const t of spec.tracks) {
+    for (const t of spec.real ? [] : spec.tracks) {
       const plan = planTrack({ bpm: t.bpm, structure: t.structure || 'full', camelot: t.camelot || '8A', introSemBumbo: !!t.introSemBumbo });
       const buf = await renderTrack(plan);
       if (t.gain) for (let c = 0; c < buf.numberOfChannels; c++) buf.getChannelData(c).forEach((v, i, arr) => (arr[i] = v * t.gain));
@@ -84,8 +93,8 @@ export async function installFakeFolder(page, spec) {
 <PLAYLISTS><NODE Type="0" Name="ROOT" Count="1"><NODE Type="0" Name="${rootName}" Count="${playlists.size}">${[...playlists]
       .map(([nome, ids]) => `<NODE Name="${nome}" Type="1" KeyType="0" Entries="${ids.length}">${ids.map((i) => `<TRACK Key="${i}"/>`).join('')}</NODE>`)
       .join('')}</NODE></NODE></PLAYLISTS></DJ_PLAYLISTS>`;
-    files.set('HotCues.xml', new File([xml], 'HotCues.xml', { type: 'text/xml', lastModified: 1700000000000 }));
-    if (spec.pack !== false) files.set('flx2-trainer-analise.json', new File([JSON.stringify(pack)], 'flx2-trainer-analise.json', { type: 'application/json' }));
+    if (!spec.real) files.set('HotCues.xml', new File([xml], 'HotCues.xml', { type: 'text/xml', lastModified: 1700000000000 }));
+    if (!spec.real && spec.pack !== false) files.set('flx2-trainer-analise.json', new File([JSON.stringify(pack)], 'flx2-trainer-analise.json', { type: 'application/json' }));
     if (spec.guia) files.set('COMECE AQUI.txt', new File([spec.guia], 'COMECE AQUI.txt', { type: 'text/plain' }));
     // árvore de "handles"
     const mkDir = (name, prefix) => ({

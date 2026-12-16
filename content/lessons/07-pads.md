@@ -22,6 +22,7 @@ O segredo não é saber apertar, é saber **quando** apertar: no "1" do compasso
 - **8 pads por deck**, embaixo do jog, em duas fileiras de 4.
 - **Trocar o modo**: segure o **SHIFT** e aperte o **BEAT SYNC** (a escolha do modo liga), depois aperte um dos pads 1 a 4: **1 = Hot Cue, 2 = Pad FX, 3 = Beat Loop, 4 = Sampler**. Os nomes HOT CUE, PAD FX, LOOP e SAMPLER estão impressos acima desses pads.
 - **Hot Cue**: pad vazio marca, pad marcado pula; **SHIFT + pad** apaga o hot cue (manual).
+- Com as músicas da sua pasta, os pads 1 a 5 já vêm com os hot cues do XML (ENTRADA, CHEIA, PAUSA, VOLTA, SAÍDA); na FLX2 virtual, o nome aparece no pad. É o que a tela **Níveis** usa.
 - **Beat Loop**: pads 1 a 8 = 1/4, 1/2, 1, 2, 4, 8, 16 e 32 tempos. Apertar o mesmo pad de novo solta o loop (manual).
 - **Pad FX**: segure o pad para o efeito; solte para parar. Com SHIFT, os pads têm um segundo banco de efeitos (manual).
 - **Sampler**: os pads do deck 1 tocam os slots 1 a 8 e os do deck 2, os slots 9 a 16. Apertar de novo recomeça o som; **SHIFT + pad** para o som que está tocando (manual).
