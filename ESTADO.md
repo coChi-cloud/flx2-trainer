@@ -70,6 +70,20 @@ Decisões do bloco 1:
 - Utilitários novos em `src/drills/common.js`: `sourceSelect`, `pickOwnPair`, `ownStart`.
 - "DJ perfeito": cenários novos `segura-a-deriva-minhas` (faixas de 124 e 125,5 BPM) e `volume-igual-minhas` (a mesma faixa com metade da amplitude: o app tem de medir os 6,02 dB sozinho), com `seedOwnTracks` para pôr faixas geradas na Biblioteca.
 
+## Noite de 15 para 16/12/2026: a pasta "Treino FLX2" do Francisco
+
+O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (224 músicas Creative Commons do Internet Archive, em 5 níveis com duplas A/B, mais um acervo; `HotCues.xml` com 5 hot cues por música: ENTRADA, CHEIA, PAUSA, VOLTA, SAIDA; `COMECE AQUI.txt` com o roteiro de cada nível). As músicas **não** vão para o repositório nem para o site: o app lê a pasta direto do computador dele.
+
+### Push 16: análise da pasta (ferramenta)
+
+- `src/audio/grid.js` (sem DOM, com teste): `fitGrid` acha o BPM (passo de 0,001) e a fase pelo "pente" sobre o envelope do grave e depois **refina com uma reta ajustada nos ataques do bumbo** (mínimos quadrados com corte de resíduos). Testado em 7 músicas reais: BPM redondo (125, 124, 126, 132) e grade presa no ataque do bumbo (conferido amostra a amostra). `structure` acha o "1" e o começo da frase pelas entradas/saídas do bumbo (votos fortes) e pelas mudanças de som (votos fracos), o primeiro bumbo, quando a batida entra e as pausas.
+- `src/library/analise-faixa.js`: análise completa de uma música (grade, "1", frase, bumbo, pausas, tom, LUFS, forma de onda resumida em base64, hot cues encaixados na batida mais próxima até 120 ms).
+- `tools/analisar-pasta.mjs`: roda a análise numa pasta inteira com ffmpeg (workers em paralelo, retoma de onde parou) e grava `flx2-trainer-analise.json` na pasta. Com `--xml-corrigido`, grava uma cópia do XML do rekordbox com os hot cues encaixados na batida (`<nome> - grade conferida.xml`); o original não é tocado.
+- Achado: os hot cues do `HotCues.xml` caem até ~55 ms fora do ataque do bumbo (o deslocamento é fixo em cada música: 0, ±24, ±52 ms; parece um analisador com quadros de 23 ms). No app, os cues são encaixados na grade. ⚠ O rekordbox pode ler MP3 com uns 26 ms de diferença do ffmpeg/Chrome em alguns arquivos: conferir o XML corrigido numa dupla antes de importar tudo (TESTES-MANUAIS).
+- Conferido: o Chrome (`decodeAudioData`) e o ffmpeg decodificam estes MP3 sem diferença de atraso (0 amostras em 3 músicas), então a análise feita com ffmpeg vale no navegador.
+- `parseRekordboxXml` agora lê também álbum, gênero, comentário, caminho do arquivo, TEMPO e POSITION_MARK (cues com nome, número e cor).
+- Deck: a posição inicial não fica negativa quando a primeira batida cai um pouquinho antes do zero.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.

@@ -75,7 +75,7 @@ export class Deck {
     this.buffer = buffer;
     this.meta = { firstBeatSec: 0, ...meta };
     this.playing = false;
-    this.anchorPos = this.meta.firstBeatSec || 0;
+    this.anchorPos = Math.max(0, this.meta.firstBeatSec || 0);
     this.cuePoint = this.anchorPos;
     this.hotcues.fill(null);
     this.loop = null;

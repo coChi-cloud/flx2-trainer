@@ -133,6 +133,30 @@ export function escapeXml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 }
 
+/** "file://localhost/C:/Pasta/M%C3%BAsica.mp3" -> "C:/Pasta/Música.mp3" */
+export function locationToPath(loc) {
+  if (!loc) return '';
+  let p = loc.replace(/^file:\/\/localhost\//i, '').replace(/^file:\/\/\/?/i, '');
+  try {
+    p = decodeURIComponent(p);
+  } catch {
+    /* mantém como veio */
+  }
+  // no Mac o caminho começa com "/"; no Windows, com a letra do disco
+  if (!/^[A-Za-z]:\//.test(p) && !p.startsWith('/')) p = '/' + p;
+  return p;
+}
+
+/**
+ * Caminho relativo à pasta conectada: tudo depois de ".../<nome da pasta>/".
+ * Sem o nome da pasta no caminho, devolve só o nome do arquivo.
+ */
+export function relativeTo(path, folderName) {
+  const parts = path.split(/[\\/]/);
+  const i = parts.lastIndexOf(folderName);
+  return i >= 0 ? parts.slice(i + 1).join('/') : parts[parts.length - 1];
+}
+
 /**
  * Lê o XML exportado pelo rekordbox ("Exportar coleção em formato xml").
  * @returns {{tracks: object[], playlists: {nome:string, ids:string[]}[], avisos: string[]}}
@@ -143,19 +167,36 @@ export function parseRekordboxXml(text) {
   const tracks = [];
   const col = /<COLLECTION\b[^>]*>([\s\S]*?)<\/COLLECTION>/i.exec(text);
   const colText = col ? col[1] : '';
-  for (const m of colText.matchAll(/<TRACK\b([^>]*?)(\/?)>/gi)) {
+  for (const m of colText.matchAll(/<TRACK\b([^>]*?)(?:\/>|>([\s\S]*?)<\/TRACK>)/gi)) {
     const a = attrs(m[1]);
     if (!a.TrackID) continue;
+    const inner = m[2] || '';
+    const tempos = [...inner.matchAll(/<TEMPO\b([^>]*?)\/?>/gi)].map((x) => {
+      const t = attrs(x[1]);
+      return { inicio: Number(t.Inizio), bpm: Number(t.Bpm), metro: t.Metro || '4/4', batida: Number(t.Battito) || 1 };
+    });
+    const cues = [...inner.matchAll(/<POSITION_MARK\b([^>]*?)\/?>/gi)].map((x) => {
+      const c = attrs(x[1]);
+      const cor = c.Red !== undefined ? [Number(c.Red), Number(c.Green), Number(c.Blue)] : null;
+      return { nome: c.Name || '', tipo: Number(c.Type) || 0, inicio: Number(c.Start), fim: c.End !== undefined ? Number(c.End) : null, num: c.Num !== undefined ? Number(c.Num) : -1, cor };
+    });
+    const avg = Number(a.AverageBpm) > 0 ? Number(a.AverageBpm) : tempos[0]?.bpm || null;
     tracks.push({
       id: a.TrackID,
       titulo: a.Name || '(sem nome)',
       artista: a.Artist || '',
-      bpm: Number(a.AverageBpm) > 0 ? Math.round(Number(a.AverageBpm) * 100) / 100 : null,
+      album: a.Album || '',
+      genero: a.Genre || '',
+      comentario: a.Comments || '',
+      bpm: avg ? Math.round(avg * 100) / 100 : null,
       tom: toCamelot(a.Tonality),
       tomOriginal: a.Tonality || '',
       energia: null,
       duracao: Number(a.TotalTime) || null,
       location: a.Location || '',
+      arquivo: locationToPath(a.Location || ''),
+      tempos,
+      cues,
       raw: m[0],
     });
   }
