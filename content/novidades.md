@@ -9,6 +9,7 @@ titulo: Novidades
 - **Modo livre**: "Minhas músicas…" abre um seletor com busca e "combina com o outro deck".
 - Na FLX2 virtual, o nome do hot cue aparece no pad.
 - Nas telas dos Níveis, as duas músicas aparecem **de perto**, rolando, com a grade e os hot cues: dá para ver a SAÍDA chegando.
+- Na Biblioteca, clique num hot cue para ouvir 8 s a partir dele (cada um mostra se bate com a análise: bumbo entrando, sumindo, voltando).
 - **Prática do dia** sugere 3 duplas do seu nível atual; o **Set** traz as músicas da pasta uma a uma ou o set do Nível 5 inteiro.
 
 ## 15/12/2026 (noite) — Suas músicas em mais treinos

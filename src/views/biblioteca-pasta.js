@@ -2,7 +2,8 @@
 // e a lista das músicas dela, agrupada por nível/pasta.
 import { h, clear, fmt, toast } from '../ui/dom.js';
 import { folderApi, folderStatus, chooseFolder, reopenFolder, useFileList, scanFolder, forgetFolder, analyzePending, folderInfo, cueChecks } from '../library/pasta.js';
-import { listTracks, decodeAudio } from '../library/tracks.js';
+import { listTracks, decodeAudio, loadIntoDeck } from '../library/tracks.js';
+import { engine } from '../audio/engine.js';
 import { drawOverview, cueColor, cueLabel } from '../ui/track-art.js';
 import { mmss } from '../ui/session-report.js';
 import { keyLabel } from '../scoring/camelot.js';
@@ -25,6 +26,23 @@ export function pastaSort(a, b) {
     (a.bpm || 0) - (b.bpm || 0) ||
     a.name.localeCompare(b.name, 'pt-BR')
   );
+}
+
+// ouvir um trecho (8 s) a partir de um ponto, no deck 1, para conferir um hot cue de ouvido
+let previewTimer = null;
+export async function previewAt(t, sec) {
+  await engine.ensure();
+  const d = engine.deck(1);
+  if (d.meta?.own !== t.id) await loadIntoDeck(d, t);
+  clearTimeout(previewTimer);
+  d.seek(Math.max(0, sec));
+  if (!d.playing) d.play();
+  previewTimer = setTimeout(() => d.pause(), 8000);
+}
+
+export function stopPreview() {
+  clearTimeout(previewTimer);
+  if (engine.ready) engine.deck(1).pause();
 }
 
 export async function pastaTracks() {
@@ -293,8 +311,13 @@ export function pastaSection({ onEdit }) {
           t.cues.length
             ? t.cues.map((c) =>
                 h(
-                  'span',
-                  { class: 'cue-chip', style: { borderColor: cueColor(c) } },
+                  'button',
+                  {
+                    class: 'cue-chip',
+                    style: { borderColor: cueColor(c) },
+                    title: 'Ouvir 8 s a partir daqui',
+                    onclick: () => previewAt(t, c.t).catch((e) => toast(e.message, 'warn', 5000)),
+                  },
                   `PAD ${c.num + 1} ${cueLabel(c)} ${mmss(c.t)}${c.t !== c.orig ? ` (encaixado, estava ${Math.abs(c.ms)} ms ${c.ms > 0 ? 'depois' : 'antes'} da batida)` : ''}`,
                   checks.get(c.num) ? h('span', { class: checks.get(c.num).ok === false ? 'warn-text' : 'muted' }, ` · ${checks.get(c.num).ok === true ? '✓ ' : checks.get(c.num).ok === false ? '⚠ ' : ''}${checks.get(c.num).texto}`) : null,
                 ),
@@ -304,7 +327,8 @@ export function pastaSection({ onEdit }) {
         t.comentario ? h('dt', {}, 'Comentário') : null,
         t.comentario ? h('dd', {}, t.comentario) : null,
       ),
-      h('div', { class: 'row' }, h('button', { onclick: () => onEdit(t) }, 'Conferir a grade')),
+      h('p', { class: 'muted small' }, 'Clique num hot cue para ouvir 8 s a partir dele.'),
+      h('div', { class: 'row' }, h('button', { onclick: () => previewAt(t, Math.max(0, t.downbeatSec || 0)).catch((e) => toast(e.message, 'warn', 5000)) }, 'Ouvir o começo'), h('button', { class: 'ghost', onclick: stopPreview }, 'Parar'), h('button', { onclick: () => onEdit(t) }, 'Conferir a grade')),
     ];
   }
 

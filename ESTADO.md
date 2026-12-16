@@ -120,6 +120,11 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 - Pausas (sem bumbo) agora a partir de 4 compassos (antes 8): pacote na versão 4.
 - Níveis: se a pasta precisa de um clique para liberar a leitura (nova visita), a tela da dupla e a do set mostram "Liberar a pasta" antes de abrir as músicas.
 
+### Push 21: ouvir a partir do hot cue e a volta do TEMPO no nível 2
+
+- Biblioteca → detalhes de uma música da pasta: clicar num hot cue toca 8 s a partir dele no deck 1 ("confira de ouvido"); botões "Ouvir o começo" e "Parar".
+- Nível 2: depois da nota, a tela acompanha o passo 4 do roteiro (voltar o TEMPO da B devagar até o BPM original) e diz em quantos tempos você voltou (16 ou mais = devagar). Só informa; não entra na nota.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.

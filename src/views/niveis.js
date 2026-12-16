@@ -368,6 +368,7 @@ async function pairSession(root, n, duplaId, tracks, app) {
   enableRouting();
   let tracker = null;
   let done = false;
+  let volta = null; // nível 2: a volta do TEMPO da B ao original, depois da virada
 
   function positions({ perto = false } = {}) {
     engine.stopAll();
@@ -393,6 +394,7 @@ async function pairSession(root, n, duplaId, tracks, app) {
 
   function finish(t) {
     done = true;
+    volta = n === 2 && Math.abs(d2.tempoPercent) > 0.15 ? { pct0: d2.tempoPercent, from: null, beats: 0 } : null;
     const r = scoreNivel(n, t);
     addResult({ drill: `nivel-${n}`, drillName: `Nível ${n} — ${meta.titulo}`, score: r.score, dupla: duplaId, mode: getMode(), details: { ok: r.ok, partes: r.partes.map((p) => ({ nome: p.nome, pontos: p.pontos, max: p.max })), sync: t.sync, jeito: t.jeito } });
     clear(resultBox).append(resultCard(n, r, t), h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => positions({ perto: true }) }, 'Tentar de novo'), next ? h('a', { class: 'btn', href: `#/niveis/${n}/${next}` }, `Próxima dupla (${next})`) : h('a', { class: 'btn', href: `#/niveis/${n}` }, 'Voltar às duplas')));
@@ -428,6 +430,16 @@ async function pairSession(root, n, duplaId, tracks, app) {
       zoom.draw(1, d1);
       zoom.draw(2, d2);
       phase.set(phaseBetween(d1, d2));
+      if (volta && d2.playing) {
+        // passo 4 do nível 2: voltar o TEMPO devagar (só informa, não entra na nota)
+        const pct = d2.tempoPercent;
+        if (volta.from === null && Math.abs(pct - volta.pct0) > 0.05) volta.from = performance.now();
+        if (volta.from !== null) volta.beats = ((performance.now() - volta.from) / 1000) * (d2.bpm / 60);
+        if (Math.abs(pct) <= 0.15 && volta.from !== null) {
+          status.textContent = `TEMPO da B de volta ao original em ${Math.round(volta.beats)} tempos ${volta.beats >= 16 ? '(devagar, ótimo: ninguém percebe)' : '(rápido: na pista dá para ouvir a música acelerando; faça em 16 tempos ou mais)'}.`;
+          volta = null;
+        } else status.textContent = `Passo 4: com a A fora, volte o TEMPO da B devagar até o BPM original (agora ${pct >= 0 ? '+' : ''}${fmt(pct, 1)}%).`;
+      }
       if (++stepsTick % 6 === 0 && tracker) {
         const st = tracker.start;
         const ent = st ? wrapTo(st.entradaSaida ?? st.entradaFrase, 32) : null;
