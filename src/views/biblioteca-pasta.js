@@ -265,7 +265,11 @@ export function pastaSection({ onEdit }) {
   function detailsOf(t) {
     const big = h('canvas', { width: 900, height: 70, class: 'wave' });
     drawOverview(big, t, { labels: true });
-    const grid = t.gridUser ? 'conferida por você' : t.analise ? `análise do app (confiança ${Math.round((t.confidence || 0) * 100)}%)` : 'sem análise';
+    const grid = t.gridUser
+      ? 'conferida por você'
+      : t.analise
+        ? `análise do app${t.gridFit !== null && t.gridFit !== undefined ? ` · ${Math.round(t.gridFit * 100)}% dos bumbos na linha${Math.abs(t.gridDrift || 0) > 10 ? ` · escorrega ${Math.abs(t.gridDrift)} ms do começo ao fim` : ''}` : ` (confiança ${Math.round((t.confidence || 0) * 100)}%)`}${t.gridChecked ? '' : ' — confira de ouvido'}`
+        : 'sem análise';
     return [
       big,
       h(

@@ -2,11 +2,11 @@
 // onda resumida e os hot cues encaixados na grade. Sem DOM: roda no navegador e no Node
 // (tools/analisar-pasta.mjs, que gera o pacote de análise da pasta).
 
-import { fitGrid, structure } from '../audio/grid.js';
+import { fitGrid, structure, gridQuality } from '../audio/grid.js';
 import { detectKey } from '../audio/key.js';
 import { loudness } from '../audio/loudness.js';
 
-export const ANALISE_VERSAO = 1;
+export const ANALISE_VERSAO = 2; // 2: qualidade da grade (conf.ms, conf.fit, conf.drift)
 
 /** BPM escrito no nome do arquivo ("09A - 125 - Artista - Música.mp3" ou "125 - Artista - ..."). */
 export function bpmFromName(name) {
@@ -126,13 +126,14 @@ export function analisarFaixa(channels, sr, { bpmHint = null, cues = [] } = {}) 
   const out = { v: ANALISE_VERSAO, dur: r3(dur) };
   if (g.bpm) {
     const st = structure(mono, sr, g, { hints: cues.map((c) => c.inicio).filter(Number.isFinite) });
+    const q = gridQuality(mono, sr, g);
     const beat = 60 / g.bpm;
     Object.assign(out, {
       bpm: g.bpm,
       beat: r3(g.firstBeatSec),
       down: r3(st.downbeatSec),
       frase: st.phraseBeat,
-      conf: { grade: Math.round(g.confidence * 100) / 100, um: Math.round(st.barConfidence * 100) / 100 },
+      conf: { grade: Math.round(g.confidence * 100) / 100, um: Math.round(st.barConfidence * 100) / 100, ms: q.ms, fit: q.fit, drift: q.drift },
       bumbo: r3(st.firstKickSec),
       entra: r3(st.kickInSec),
       pausas: st.breaks.map((b) => [r3(b.start), r3(b.end)]),

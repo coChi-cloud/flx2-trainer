@@ -243,7 +243,10 @@ export function buildRecord(f, xml, an, prog, prev = null) {
     phraseBeat: ok ? an.frase || 0 : 0,
     confidence: ok ? an.conf?.grade ?? 0 : 0,
     confUm: ok ? an.conf?.um ?? 0 : 0,
-    gridChecked: ok ? (an.conf?.grade ?? 0) >= 0.5 : false,
+    // grade boa: os bumbos caem na linha (consistência) e não escorregam do começo ao fim
+    gridChecked: ok ? (an.conf?.fit !== undefined ? an.conf.fit >= 0.55 && Math.abs(an.conf.ms ?? 0) <= 20 && Math.abs(an.conf.drift ?? 0) <= 20 : (an.conf?.grade ?? 0) >= 0.5) : false,
+    gridFit: ok ? an.conf?.fit ?? null : null,
+    gridDrift: ok ? an.conf?.drift ?? null : null,
     gridFrom: ok ? 'analise' : null,
     camelotDetected: ok ? an.tom || '' : '',
     keyConfidence: ok ? an.tomConf || 0 : 0,

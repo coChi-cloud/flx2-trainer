@@ -350,3 +350,42 @@ export function gridCheck(times, { bpm, firstBeatSec, downbeatSec }) {
     return { t, offMs, beatInBar: ((fromDown % 4) + 4) % 4 };
   });
 }
+
+/**
+ * Quão bem a grade cai nos bumbos: para cada batida com ataque grave forte, a distância (ms) do
+ * ataque até a linha da grade. Devolve a mediana, a fração de batidas a até 15 ms da mediana
+ * (consistência) e a diferença entre o começo e o fim da música (BPM errado ou música que acelera).
+ * @returns {{ms:number, fit:number, drift:number, n:number}}
+ */
+export function gridQuality(x, sr, { bpm, firstBeatSec }) {
+  const { low, hopSec } = onsetEnvelope(x, sr, 0.003);
+  const beat = 60 / bpm;
+  const pts = [];
+  for (let k = 0; firstBeatSec + k * beat < low.length * hopSec - 0.05; k++) {
+    const t = firstBeatSec + k * beat;
+    const f0 = Math.max(1, Math.round((t - 0.04) / hopSec));
+    const f1 = Math.min(low.length - 2, Math.round((t + 0.04) / hopSec));
+    let m = 0;
+    let at = -1;
+    for (let f = f0; f <= f1; f++) {
+      if (low[f] > m) {
+        m = low[f];
+        at = f;
+      }
+    }
+    if (at > 0) pts.push({ k, off: (at * hopSec - t) * 1000, m });
+  }
+  if (pts.length < 16) return { ms: 0, fit: 0, drift: 0, n: pts.length };
+  const ms = pts.map((p) => p.m).sort((a, b) => a - b);
+  const strong = pts.filter((p) => p.m >= ms[Math.floor(ms.length * 0.5)]);
+  const med = (arr) => {
+    const s = [...arr].sort((a, b) => a - b);
+    return s.length ? s[Math.floor(s.length / 2)] : 0;
+  };
+  const offs = strong.map((p) => p.off);
+  const m0 = med(offs);
+  const fit = offs.filter((o) => Math.abs(o - m0) <= 15).length / offs.length;
+  const third = Math.floor(strong.length / 3);
+  const drift = third >= 8 ? med(strong.slice(-third).map((p) => p.off)) - med(strong.slice(0, third).map((p) => p.off)) : 0;
+  return { ms: Math.round(m0), fit: Math.round(fit * 100) / 100, drift: Math.round(drift), n: strong.length };
+}
