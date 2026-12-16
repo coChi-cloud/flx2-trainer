@@ -390,7 +390,8 @@ export async function render(root, _p, app) {
   });
 
   function effKey(d) {
-    if (!d?.meta?.key) return null;
+    // tom que é só palpite do app não entra na nota (pode estar errado)
+    if (!d?.meta?.key || d.meta.keyGuess) return null;
     return shiftByRate(d.meta.key, d.bpm / d.meta.bpm);
   }
 

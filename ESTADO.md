@@ -108,6 +108,12 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 - **Início** e **Treinos**: cartões para os Níveis. Aulas 2 e 7 explicam a pasta e os hot cues dela.
 - Conferido com músicas de verdade (10 MP3 da pasta copiados só para o teste, fora do repositório, com o XML e o pacote reais): a pasta abre, os níveis montam as duplas, e a dupla 09 do Nível 1 (Ronan Portela → Spielmusik) dá 100 com o DJ perfeito; as grades dessas duas músicas caem no ataque do bumbo (4 a 8 ms na maioria dos blocos).
 
+### Push 19: qualidade da grade, ondas de perto nos níveis, tom-palpite fora da nota
+
+- `gridQuality` (`src/audio/grid.js`): para cada batida com bumbo forte, onde **começa** o ataque (primeiro quadro com metade do maior fluxo, numa janela de −15 a +45 ms) em relação à linha da grade. Mediana (`conf.ms`), consistência (`conf.fit`, fração a até 15 ms da mediana) e escorregão do começo ao fim (`conf.drift`). Medir o pico do fluxo enganava em bumbos com "clique" e "corpo" (dois picos, o segundo ~30 ms depois). Pacote na versão 3, refeito no computador do Francisco: só 3 das 224 ficaram com "grade duvidosa" (`fit` < 0,7, ou |ms| > 20, ou |drift| > 20): Bzo - Which way (butane remix), Blastculture - Let's Try To Sleep Now e MaXX - Out Of The Blue (esta parece acelerar de leve).
+- Níveis: cartão "De perto" com as duas ondas rolando (agulha no meio, grade, "1" do compasso em laranja, começo da frase em branco, hot cues com nome), no treino da dupla e no set.
+- Modo livre: tom que ainda é palpite do app não entra na nota de harmonia (pode estar errado); só tons conferidos ou das faixas geradas contam.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.

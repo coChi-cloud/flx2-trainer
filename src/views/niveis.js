@@ -15,6 +15,7 @@ import { drawOverview, cueColor, cueLabel } from '../ui/track-art.js';
 import { mmss } from '../ui/session-report.js';
 import { relation } from '../scoring/camelot.js';
 import { wrapPhase } from '../scoring/metrics.js';
+import { Waveform } from '../ui/waveform.js';
 
 // ---------- dados ----------
 
@@ -197,6 +198,34 @@ function drawPanel(ui, d, { hideBpm = false, extra = '' } = {}) {
   ui.info.textContent = `${d.meta.title} · ${hideBpm ? '••• BPM' : `${fmt(d.bpm, 1)} BPM (${d.tempoPercent >= 0 ? '+' : ''}${fmt(d.tempoPercent, 1)}%)`} · ${mmss(pos)} / ${mmss(d.duration)} · ${where}${extra}${d.syncOn ? ' · SYNC' : ''}${d.playing ? ' · ▶' : ''}`;
 }
 
+/** Ondas que rolam (agulha no meio), uma por deck, com grade, hot cues e começo das frases. */
+function zoomPair() {
+  const w = { 1: new Waveform({ height: 64 }), 2: new Waveform({ height: 64 }) };
+  const box = h('div', { class: 'card zoom' }, h('div', { class: 'row' }, h('strong', {}, 'De perto'), h('span', { class: 'muted small' }, 'agulha no meio; linhas laranja = "1" do compasso; branca grossa = começo da frase')), w[1].canvas, w[2].canvas);
+  return {
+    box,
+    load(n, d) {
+      w[n].setBuffer(d.buffer);
+    },
+    draw(n, d) {
+      if (!d.loaded || !w[n].summary) return;
+      const pos = d.position();
+      const m = d.meta;
+      const beat = 60 / m.bpm;
+      const markers = [];
+      const p0 = m.firstBeatSec + (m.phraseBeat || 0) * beat;
+      const k0 = Math.floor((pos - 4 - p0) / (32 * beat));
+      for (let k = k0; k <= k0 + 2; k++) markers.push({ sec: p0 + k * 32 * beat, color: 'rgba(255,255,255,0.85)' });
+      d.hotcues.forEach((hc, i) => {
+        if (hc === null) return;
+        const named = m.cues?.find((c) => c.num === i && Math.abs(c.t - hc) < 0.01);
+        markers.push({ sec: hc, color: named ? cueColor(named) : '#3ddc84', label: `${i + 1} ${named ? cueLabel(named) : ''}` });
+      });
+      w[n].draw({ center: pos, windowSec: 6, grids: [{ bpm: m.bpm, downbeatSec: m.firstBeatSec }], markers });
+    },
+  };
+}
+
 /** Quantos tempos faltam para um ponto da faixa (null se já passou ou sem BPM). */
 function beatsUntil(d, sec) {
   if (sec === null || sec === undefined || !d.meta?.bpm) return null;
@@ -266,6 +295,7 @@ async function pairSession(root, n, duplaId, tracks, app) {
   const ui1 = deckPanel(1, 'Deck 1 · A (toca primeiro)');
   const ui2 = deckPanel(2, 'Deck 2 · B (entra depois)');
   const phase = phaseBar();
+  const zoom = zoomPair();
   const steps = h('ol', { class: 'live-steps' });
   const resultBox = h('div');
   const histBox = h('p', { class: 'muted small' });
@@ -274,6 +304,7 @@ async function pairSession(root, n, duplaId, tracks, app) {
     controls,
     status,
     h('div', { class: 'decks' }, ui1.panel, ui2.panel),
+    zoom.box,
     phase.box,
     h('div', { class: 'card' }, h('h3', {}, 'Passo a passo'), steps),
     resultBox,
@@ -297,6 +328,8 @@ async function pairSession(root, n, duplaId, tracks, app) {
   }
   prerender(ui1, d1, A);
   prerender(ui2, d2, B);
+  zoom.load(1, d1);
+  zoom.load(2, d2);
   enableRouting();
   let tracker = null;
   let done = false;
@@ -357,6 +390,8 @@ async function pairSession(root, n, duplaId, tracks, app) {
       const tK = n === 4 ? beatsUntil(d2, kick) : null;
       drawPanel(ui1, d1, { hideBpm, extra: tA !== null && tA < 64 ? ` · SAÍDA em ${Math.ceil(tA)} tempos` : '' });
       drawPanel(ui2, d2, { hideBpm, extra: tK !== null ? ` · bumbo em ${Math.ceil(tK)} tempos` : '' });
+      zoom.draw(1, d1);
+      zoom.draw(2, d2);
       phase.set(phaseBetween(d1, d2));
       if (++stepsTick % 6 === 0 && tracker) {
         const st = tracker.start;
@@ -405,6 +440,7 @@ async function setSession(root, tracks, app) {
   const controls = h('div', { class: 'row' });
   const ui = { 1: deckPanel(1, 'Deck 1'), 2: deckPanel(2, 'Deck 2') };
   const phase = phaseBar();
+  const zoom = zoomPair();
   const listBox = h('ol', { class: 'set-list' });
   const resultBox = h('div');
   let gravar = true;
@@ -414,6 +450,7 @@ async function setSession(root, tracks, app) {
     controls,
     status,
     h('div', { class: 'decks' }, ui[1].panel, ui[2].panel),
+    zoom.box,
     phase.box,
     h('div', { class: 'card' }, h('h3', {}, 'Viradas'), listBox),
     resultBox,
@@ -440,6 +477,7 @@ async function setSession(root, tracks, app) {
     d.cuePoint = ent;
     loaded[n] = i;
     prerender(ui[n], d, order[i]);
+    zoom.load(n, d);
     enableRouting();
     drawList();
     return true;
@@ -559,6 +597,8 @@ async function setSession(root, tracks, app) {
       } else silentRun = 0;
       drawPanel(ui[1], d1);
       drawPanel(ui[2], d2);
+      zoom.draw(1, d1);
+      zoom.draw(2, d2);
       phase.set(phaseBetween(d1, d2));
     }
     raf = requestAnimationFrame(frame);
