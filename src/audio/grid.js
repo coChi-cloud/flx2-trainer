@@ -317,7 +317,7 @@ export function structure(x, sr, { bpm, firstBeatSec }, { hints = [] } = {}) {
       break;
     }
   }
-  // pausas: 8 compassos ou mais sem bumbo, depois que ele entrou e antes de sair de vez
+  // pausas: 4 compassos ou mais sem bumbo, depois que ele entrou e antes de sair de vez
   const breaks = [];
   const lastKick = kickBars.lastIndexOf(true);
   const firstKick = kickInSec === null ? kickBars.length : Math.round((kickInSec - downbeatSec) / barSec);
@@ -326,7 +326,7 @@ export function structure(x, sr, { bpm, firstBeatSec }, { hints = [] } = {}) {
     if (!kickBars[i]) {
       let j = i;
       while (j < lastKick && !kickBars[j]) j++;
-      if (j - i >= 8) breaks.push({ start: downbeatSec + i * barSec, end: downbeatSec + j * barSec });
+      if (j - i >= 4) breaks.push({ start: downbeatSec + i * barSec, end: downbeatSec + j * barSec });
       i = j;
     } else i++;
   }

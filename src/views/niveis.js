@@ -7,7 +7,7 @@ import { enableRouting } from '../audio/routing.js';
 import { emitVirtual, getMode } from '../input.js';
 import { addResult, getHistory } from '../storage.js';
 import { loadIntoDeck, deckMeta } from '../library/tracks.js';
-import { folderInfo, buildProgram, guideSection } from '../library/pasta.js';
+import { folderInfo, buildProgram, guideSection, folderStatus, reopenFolder } from '../library/pasta.js';
 import { pastaTracks } from './biblioteca-pasta.js';
 import { NIVEIS, scoreNivel, levelPassed, wrapTo } from '../scoring/niveis.js';
 import { TransitionTracker, AUDIBLE } from './niveis-tracker.js';
@@ -266,6 +266,40 @@ function resultCard(n, r, t) {
   );
 }
 
+/** Se a pasta precisa de um clique para liberar a leitura (nova visita), pede antes de abrir as músicas. */
+async function ensureFolderAccess(box) {
+  const st = await folderStatus();
+  if (!st.conectada || st.ok) return true;
+  return new Promise((resolve) => {
+    box.append(
+      h(
+        'div',
+        { class: 'card' },
+        h('p', {}, `A pasta "${st.nome}" está conectada, mas o navegador pede um clique para liberar a leitura nesta visita.`),
+        h(
+          'button',
+          {
+            class: 'primary',
+            onclick: async (e) => {
+              let ok = false;
+              try {
+                ok = await reopenFolder();
+              } catch {
+                ok = false;
+              }
+              if (ok) {
+                e.target.closest('.card').remove();
+                resolve(true);
+              } else toast('Sem a permissão, o app não consegue ler as músicas.', 'warn');
+            },
+          },
+          'Liberar a pasta',
+        ),
+      ),
+    );
+  });
+}
+
 function setFaders(v1, v2) {
   if (getMode() !== 'simulado') return;
   emitVirtual({ control: 'ch1.fader', action: 'change', value: v1 });
@@ -316,6 +350,7 @@ async function pairSession(root, n, duplaId, tracks, app) {
   };
   refreshHist();
 
+  await ensureFolderAccess(resultBox);
   await engine.ensure();
   const d1 = engine.deck(1);
   const d2 = engine.deck(2);
@@ -455,6 +490,7 @@ async function setSession(root, tracks, app) {
     h('div', { class: 'card' }, h('h3', {}, 'Viradas'), listBox),
     resultBox,
   );
+  await ensureFolderAccess(resultBox);
   await engine.ensure();
   const loaded = { 1: null, 2: null }; // índice na ordem
   let nextIdx = 0;

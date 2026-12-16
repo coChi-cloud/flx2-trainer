@@ -1,7 +1,7 @@
 // Biblioteca: a pasta de músicas do computador (conectar, liberar, ler de novo, analisar o que falta)
 // e a lista das músicas dela, agrupada por nível/pasta.
 import { h, clear, fmt, toast } from '../ui/dom.js';
-import { folderApi, folderStatus, chooseFolder, reopenFolder, useFileList, scanFolder, forgetFolder, analyzePending, folderInfo } from '../library/pasta.js';
+import { folderApi, folderStatus, chooseFolder, reopenFolder, useFileList, scanFolder, forgetFolder, analyzePending, folderInfo, cueChecks } from '../library/pasta.js';
 import { listTracks, decodeAudio } from '../library/tracks.js';
 import { drawOverview, cueColor, cueLabel } from '../ui/track-art.js';
 import { mmss } from '../ui/session-report.js';
@@ -263,6 +263,7 @@ export function pastaSection({ onEdit }) {
   }
 
   function detailsOf(t) {
+    const checks = new Map(cueChecks(t).map((c) => [c.num, c]));
     const big = h('canvas', { width: 900, height: 70, class: 'wave' });
     drawOverview(big, t, { labels: true });
     const grid = t.gridUser
@@ -295,6 +296,7 @@ export function pastaSection({ onEdit }) {
                   'span',
                   { class: 'cue-chip', style: { borderColor: cueColor(c) } },
                   `PAD ${c.num + 1} ${cueLabel(c)} ${mmss(c.t)}${c.t !== c.orig ? ` (encaixado, estava ${Math.abs(c.ms)} ms ${c.ms > 0 ? 'depois' : 'antes'} da batida)` : ''}`,
+                  checks.get(c.num) ? h('span', { class: checks.get(c.num).ok === false ? 'warn-text' : 'muted' }, ` · ${checks.get(c.num).ok === true ? '✓ ' : checks.get(c.num).ok === false ? '⚠ ' : ''}${checks.get(c.num).texto}`) : null,
                 ),
               )
             : 'nenhum',

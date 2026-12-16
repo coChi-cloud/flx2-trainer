@@ -94,3 +94,20 @@ test('programa de níveis e trecho do COMECE AQUI', () => {
   assert.doesNotMatch(guideSection(guia, 2), /ACERVO/);
   assert.equal(guideSection(guia, 4), null);
 });
+
+test('cueChecks: ENTRADA no 1º bumbo, PAUSA/VOLTA nas pausas, posição no compasso', async () => {
+  const { cueChecks } = await import('../src/library/pasta.js');
+  const t = { bpm: 120, downbeatSec: 0, phraseBeat: 0, firstKickSec: 16, breaks: [[64, 80]], cues: [
+    { num: 0, nome: 'ENTRADA', t: 16 },
+    { num: 2, nome: 'PAUSA', t: 64 },
+    { num: 3, nome: 'VOLTA', t: 90 },
+    { num: 4, nome: 'SAIDA', t: 100.5 },
+  ] };
+  const r = cueChecks(t);
+  assert.equal(r[0].ok, true);
+  assert.match(r[0].texto, /começo de frase/);
+  assert.equal(r[1].ok, true);
+  assert.equal(r[2].ok, false);
+  assert.equal(r[3].ok, null);
+  assert.match(r[3].texto, /tempo 2 do compasso/);
+});

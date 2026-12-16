@@ -114,6 +114,12 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 - Níveis: cartão "De perto" com as duas ondas rolando (agulha no meio, grade, "1" do compasso em laranja, começo da frase em branco, hot cues com nome), no treino da dupla e no set.
 - Modo livre: tom que ainda é palpite do app não entra na nota de harmonia (pode estar errado); só tons conferidos ou das faixas geradas contam.
 
+### Push 20: hot cues conferidos e acesso à pasta nas telas de nível
+
+- `cueChecks` (`src/library/pasta.js`, testado): ENTRADA no 1º bumbo, PAUSA onde o bumbo some, VOLTA onde ele volta (até 2 compassos) e se o cue cai no começo da frase, no "1" do compasso ou em outro tempo. Aparece nos detalhes de cada música da Biblioteca (✓ ou ⚠).
+- Pausas (sem bumbo) agora a partir de 4 compassos (antes 8): pacote na versão 4.
+- Níveis: se a pasta precisa de um clique para liberar a leitura (nova visita), a tela da dupla e a do set mostram "Liberar a pasta" antes de abrir as músicas.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.
