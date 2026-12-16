@@ -85,6 +85,30 @@ export function overview(x, sr, buckets = 400) {
   return { amp: toB64(amp), low: toB64(low) };
 }
 
+/**
+ * Encaixa hot cues na batida mais próxima da grade. Se todos os cues da música estão deslocados
+ * do mesmo jeito (a grade de quem marcou era outra), encaixa todos, mesmo longe (até meio tempo);
+ * se não, só os que estão a até 120 ms de uma batida.
+ * @param {{nome:string,num:number,inicio:number,cor?:number[]}[]} cues
+ * @param {{bpm?:number, beat?:number}} grid beat = primeira batida (s)
+ * @returns {{nome:string,num:number,t:number,orig:number,ms:number,cor:number[]|null}[]}
+ */
+export function snapCues(cues, { bpm, beat = 0 } = {}) {
+  if (!bpm) return cues.map((c) => ({ nome: c.nome, num: c.num, t: r3(c.inicio), orig: r3(c.inicio), ms: 0, cor: c.cor || null }));
+  const B = 60 / bpm;
+  const offs = cues.map((c) => c.inicio - (beat + Math.round((c.inicio - beat) / B) * B));
+  const sorted = [...offs].sort((a, b) => a - b);
+  const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+  const systematic = cues.length >= 2 && offs.every((o) => Math.abs(o - med) < 0.03);
+  return cues.map((c, i) => {
+    const off = offs[i];
+    let t = c.inicio - off;
+    if (t < 0) t = t > -0.03 ? 0 : t + B;
+    const ok = systematic || Math.abs(off) <= 0.12;
+    return { nome: c.nome, num: c.num, t: r3(ok ? t : c.inicio), orig: r3(c.inicio), ms: Math.round(off * 1000), cor: c.cor || null };
+  });
+}
+
 const r3 = (v) => (v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 1000) / 1000);
 
 /**
@@ -113,16 +137,9 @@ export function analisarFaixa(channels, sr, { bpmHint = null, cues = [] } = {}) 
       entra: r3(st.kickInSec),
       pausas: st.breaks.map((b) => [r3(b.start), r3(b.end)]),
     });
-    // hot cues encaixados na batida mais próxima (até 120 ms; mais longe que isso, fica onde está)
-    out.cues = cues.map((c) => {
-      const k = Math.round((c.inicio - g.firstBeatSec) / beat);
-      const snapped = g.firstBeatSec + k * beat;
-      const off = c.inicio - snapped;
-      const ok = Math.abs(off) <= 0.12 && snapped >= 0;
-      return { nome: c.nome, num: c.num, t: r3(ok ? snapped : c.inicio), orig: r3(c.inicio), ms: Math.round(off * 1000), cor: c.cor || null };
-    });
+    out.cues = snapCues(cues, { bpm: g.bpm, beat: g.firstBeatSec });
   } else {
-    out.cues = cues.map((c) => ({ nome: c.nome, num: c.num, t: r3(c.inicio), orig: r3(c.inicio), ms: 0, cor: c.cor || null }));
+    out.cues = snapCues(cues, {});
   }
   const k = detectKey(mono, sr);
   out.tom = k.camelot || null;

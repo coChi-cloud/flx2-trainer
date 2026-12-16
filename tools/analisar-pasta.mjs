@@ -159,6 +159,7 @@ if (!isMainThread) {
       const txt = readFileSync(join(pasta, e), 'utf8');
       if (!/<DJ_PLAYLISTS/i.test(txt)) continue;
       const { tracks } = parseRekordboxXml(txt);
+      const { snapCues } = await import('../src/library/analise-faixa.js');
       const porNome = new Map(Object.keys(pacote.faixas).map((k) => [k.split('/').pop(), k]));
       const relPorId = new Map(
         tracks.map((t) => {
@@ -172,8 +173,10 @@ if (!isMainThread) {
         const id = /TrackID="([^"]*)"/.exec(at)?.[1];
         const rel = relPorId.get(id);
         const a = rel && (pacote.faixas[rel] || null);
-        if (!a?.cues?.length) return whole;
-        const porNum = new Map(a.cues.map((c) => [c.num, c]));
+        const tr = tracks.find((t) => t.id === id);
+        if (!a?.bpm || !tr?.cues?.length) return whole;
+        const novos = snapCues(tr.cues.filter((c) => c.tipo === 0 && c.num >= 0), { bpm: a.bpm, beat: a.beat });
+        const porNum = new Map(novos.map((c) => [c.num, c]));
         let mexeu = false;
         const dentro = inner.replace(/<POSITION_MARK\b([^>]*?)\/>/g, (pm, pat) => {
           const num = Number(/Num="(-?\d+)"/.exec(pat)?.[1]);

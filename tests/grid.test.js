@@ -101,3 +101,17 @@ test('base64 vai e volta', () => {
   const b = Uint8Array.from({ length: 401 }, (_, i) => (i * 37) % 256);
   assert.deepEqual(Array.from(fromB64(toB64(b))), Array.from(b));
 });
+
+test('snapCues: deslocamento igual em todos encaixa mesmo longe; cue solto longe fica', async () => {
+  const { snapCues } = await import('../src/library/analise-faixa.js');
+  const beat = 60 / 120; // 0,5 s
+  const sist = snapCues([{ nome: 'A', num: 0, inicio: 10.3 }, { nome: 'B', num: 1, inicio: 20.31 }], { bpm: 120, beat: 0 });
+  assert.equal(sist[0].t, 10.5); // 200 ms antes da batida, igual nos dois -> encaixa
+  assert.equal(sist[1].t, 20.5);
+  const solto = snapCues([{ nome: 'A', num: 0, inicio: 10.05 }, { nome: 'B', num: 1, inicio: 20.3 }], { bpm: 120, beat: 0 });
+  assert.equal(solto[0].t, 10); // 50 ms: encaixa
+  assert.equal(solto[1].t, 20.3); // 200 ms e diferente do outro: fica
+  const comeco = snapCues([{ nome: 'A', num: 0, inicio: 0.02 }], { bpm: 120, beat: -0.001 });
+  assert.equal(comeco[0].t, 0);
+  void beat;
+});
