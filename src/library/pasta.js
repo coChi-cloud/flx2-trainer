@@ -421,13 +421,14 @@ export function cueChecks(t) {
     const inPhrase = ((Math.round((c.t - phrase0) / beat) % 32) + 32) % 32;
     if (nome === 'ENTRADA' && t.firstKickSec !== null && t.firstKickSec !== undefined) {
       ok = near(c.t, t.firstKickSec, beat * 1.1) || c.t < 0.6;
-      notes.push(ok ? 'no 1º bumbo' : c.t < t.firstKickSec ? `antes do 1º bumbo (ele entra em ${Math.floor(t.firstKickSec / 60)}:${String(Math.floor(t.firstKickSec % 60)).padStart(2, '0')})` : 'depois do 1º bumbo');
+      const quando = `${Math.floor(t.firstKickSec / 60)}:${String(Math.floor(t.firstKickSec % 60)).padStart(2, '0')}`;
+      notes.push(ok ? 'no 1º bumbo' : `${c.t < t.firstKickSec ? 'antes' : 'depois'} do 1º bumbo que a análise achou (${quando}); confira de ouvido`);
     } else if (nome === 'PAUSA' && t.breaks) {
       ok = t.breaks.some(([a]) => near(c.t, a, 2 * bar));
-      notes.push(ok ? 'o bumbo some aqui' : 'não achei o bumbo sumindo perto');
+      notes.push(ok ? 'o bumbo some aqui' : 'a análise não viu o bumbo sumir aqui; confira de ouvido');
     } else if (nome === 'VOLTA' && t.breaks) {
       ok = t.breaks.some(([, b]) => near(c.t, b, 2 * bar));
-      notes.push(ok ? 'o bumbo volta aqui' : 'não achei o bumbo voltando perto');
+      notes.push(ok ? 'o bumbo volta aqui' : 'a análise não viu o bumbo voltar aqui; confira de ouvido');
     }
     notes.push(inPhrase === 0 ? 'começo de frase' : inBar === 0 ? 'no "1" do compasso' : `tempo ${inBar + 1} do compasso`);
     return { num: c.num, ok, texto: notes.join(' · ') };

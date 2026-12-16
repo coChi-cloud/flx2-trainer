@@ -11,7 +11,8 @@ Projeto pessoal e não oficial. DDJ-FLX2 e rekordbox são marcas da AlphaTheta.
 - **Aulas 1 a 11**, cada uma com checklist, quiz e regra de módulo concluído (checklist + meta do treino, sem bloquear nada).
 - **16 treinos**: Onde fica?, Grade certa, Conte a frase, Ache a seção, Beatmatch de ouvido, Segura a deriva, Troca de graves, Volume igual, Transição guiada, Transição por técnica, Hot cue no tempo, Loop no tempo, Combina ou briga?, Camelot rápido e Monte a ordem.
 - **Modo livre**: faixas geradas ou suas, nota por transição (sincronia, graves, volume, frase, harmonia e silêncio, com pesos em JSON), relatório com linha do tempo, gravação com os erros clicáveis, pista virtual, desafios e ranking com e sem SYNC.
-- **Biblioteca**: suas músicas por arrastar e soltar, BPM e grade corrigíveis, tudo só no navegador.
+- **Biblioteca**: a sua **pasta de músicas** conectada direto (File System Access no Chrome/Edge, sem copiar nada), com os hot cues do XML do rekordbox encaixados na batida e a análise de cada música (grade, "1", frases, tom, volume, pausas); ou músicas soltas por arrastar e soltar. BPM e grade corrigíveis.
+- **Níveis**: o programa de treino da pasta (duplas A/B por nível, como no `COMECE AQUI.txt`), com hot cues nos pads, passo a passo ao vivo, ondas de perto e nota em cada virada; o Nível 5 é o set completo com gravação.
 - **Set**: planejador com CSV e XML do rekordbox, curva de energia e sugestão de ordem.
 - **Coach**: escuta a FLX2 enquanto você toca no rekordbox e avisa de riscos no mixer.
 - **Hoje**: prática do dia montada pelo seu progresso. Mais glossário, novidades e backup em JSON.
@@ -86,6 +87,16 @@ content/glossario.json, content/novidades.md
 tests/              testes (node --test)
 tools/              smoke test e "DJ perfeito" (Playwright, só para desenvolvimento)
 ```
+
+## Pasta de músicas: pacote de análise
+
+O app analisa no navegador as músicas da pasta que ainda não têm análise ("Analisar as N que faltam"). Para uma pasta grande, é mais rápido gerar o pacote antes, com o ffmpeg instalado:
+
+```bash
+node tools/analisar-pasta.mjs "C:/Users/<você>/Music/rekordbox/Treino FLX2" --jobs 3 --xml-corrigido
+```
+
+Isso grava `flx2-trainer-analise.json` na pasta (o app lê sozinho ao conectar) e, com `--xml-corrigido`, uma cópia do XML do rekordbox com os hot cues encaixados na batida (`<nome> - grade conferida.xml`). Roda de novo só nas músicas novas ou mudadas. As músicas nunca vão para o repositório nem para o site.
 
 ## Adicionar uma aula
 
