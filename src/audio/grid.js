@@ -363,14 +363,18 @@ export function gridQuality(x, sr, { bpm, firstBeatSec }) {
   const pts = [];
   for (let k = 0; firstBeatSec + k * beat < low.length * hopSec - 0.05; k++) {
     const t = firstBeatSec + k * beat;
-    const f0 = Math.max(1, Math.round((t - 0.04) / hopSec));
-    const f1 = Math.min(low.length - 2, Math.round((t + 0.04) / hopSec));
+    const f0 = Math.max(1, Math.round((t - 0.015) / hopSec));
+    const f1 = Math.min(low.length - 2, Math.round((t + 0.045) / hopSec));
     let m = 0;
+    for (let f = f0; f <= f1; f++) if (low[f] > m) m = low[f];
+    if (!(m > 0)) continue;
+    // começo do ataque: primeiro quadro com pelo menos metade do maior fluxo (bumbo com "clique"
+    // e "corpo" tem dois picos; o que conta é onde ele começa)
     let at = -1;
     for (let f = f0; f <= f1; f++) {
-      if (low[f] > m) {
-        m = low[f];
+      if (low[f] >= 0.5 * m) {
         at = f;
+        break;
       }
     }
     if (at > 0) pts.push({ k, off: (at * hopSec - t) * 1000, m });

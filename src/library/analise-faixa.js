@@ -6,7 +6,7 @@ import { fitGrid, structure, gridQuality } from '../audio/grid.js';
 import { detectKey } from '../audio/key.js';
 import { loudness } from '../audio/loudness.js';
 
-export const ANALISE_VERSAO = 2; // 2: qualidade da grade (conf.ms, conf.fit, conf.drift)
+export const ANALISE_VERSAO = 3; // 2: qualidade da grade; 3: medida no começo do ataque do bumbo
 
 /** BPM escrito no nome do arquivo ("09A - 125 - Artista - Música.mp3" ou "125 - Artista - ..."). */
 export function bpmFromName(name) {

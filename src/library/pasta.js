@@ -244,7 +244,7 @@ export function buildRecord(f, xml, an, prog, prev = null) {
     confidence: ok ? an.conf?.grade ?? 0 : 0,
     confUm: ok ? an.conf?.um ?? 0 : 0,
     // grade boa: os bumbos caem na linha (consistência) e não escorregam do começo ao fim
-    gridChecked: ok ? (an.conf?.fit !== undefined ? an.conf.fit >= 0.55 && Math.abs(an.conf.ms ?? 0) <= 20 && Math.abs(an.conf.drift ?? 0) <= 20 : (an.conf?.grade ?? 0) >= 0.5) : false,
+    gridChecked: ok ? (an.conf?.fit !== undefined ? an.conf.fit >= 0.7 && Math.abs(an.conf.ms ?? 0) <= 20 && Math.abs(an.conf.drift ?? 0) <= 20 : (an.conf?.grade ?? 0) >= 0.5) : false,
     gridFit: ok ? an.conf?.fit ?? null : null,
     gridDrift: ok ? an.conf?.drift ?? null : null,
     gridFrom: ok ? 'analise' : null,
