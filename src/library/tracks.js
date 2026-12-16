@@ -13,7 +13,25 @@ export function trackId(file) {
 
 /** Metadados no formato que o deck usa. */
 export function deckMeta(t) {
-  return { bpm: t.bpm, firstBeatSec: firstBarSec(t.downbeatSec, t.bpm), title: t.name.replace(/\.[^.]+$/, ''), key: t.camelot || null, keyGuess: isKeyGuess(t), own: t.id };
+  const meta = { bpm: t.bpm, firstBeatSec: firstBarSec(t.downbeatSec, t.bpm), title: t.name.replace(/\.[^.]+$/, ''), key: t.camelot || null, keyGuess: isKeyGuess(t), own: t.id };
+  if (t.source === 'pasta') {
+    // o primeiro "1" pode cair um pouquinho antes do zero (bumbo bem no começo do arquivo)
+    const bar = (4 * 60) / t.bpm;
+    const d = t.downbeatSec || 0;
+    meta.firstBeatSec = d - Math.floor((d + 0.03) / bar) * bar;
+    meta.title = t.name;
+    // frases: a primeira começa phraseBeat tempos depois do "1" que está no começo da grade
+    const shiftBars = Math.round((d - meta.firstBeatSec) / bar);
+    meta.phraseBeat = (((t.phraseBeat || 0) + shiftBars * 4) % 32 + 32) % 32;
+    meta.cues = (t.cues || []).map((c) => ({ num: c.num, nome: c.nome, t: c.t, cor: c.cor }));
+    meta.breaks = t.breaks || [];
+    meta.kickInSec = t.kickInSec ?? null;
+    meta.firstKickSec = t.firstKickSec ?? null;
+    meta.nivel = t.nivel;
+    meta.dupla = t.dupla;
+    meta.papel = t.papel;
+  }
+  return meta;
 }
 
 /** O tom guardado ainda é o palpite do app (ninguém conferiu nem trocou)? */
@@ -96,9 +114,16 @@ function remember(id, buf) {
   while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
 }
 
-/** AudioBuffer de uma faixa guardada (precisa do arquivo no navegador). */
+/** AudioBuffer de uma faixa guardada (precisa do arquivo no navegador ou da pasta conectada). */
 export async function loadBuffer(id) {
   if (cache.has(id)) return cache.get(id);
+  if (id.startsWith('pasta:')) {
+    const { getFolderFile } = await import('./pasta.js');
+    const file = await getFolderFile(id.slice(6));
+    const buf = await decode(await file.arrayBuffer());
+    remember(id, buf);
+    return buf;
+  }
   const rec = await db.getFile(id);
   if (!rec?.blob) throw new Error('O arquivo desta faixa não está guardado no navegador. Arraste a música de novo na Biblioteca.');
   const buf = await decode(await rec.blob.arrayBuffer());
@@ -130,9 +155,17 @@ export async function removeTrack(id) {
   await db.deleteTrack(id);
 }
 
-/** Carrega uma faixa própria num deck do motor. */
+/** Carrega uma faixa própria num deck do motor (com os hot cues dela nos pads). */
 export async function loadIntoDeck(deck, t) {
   const buf = await loadBuffer(t.id);
-  deck.load(buf, deckMeta(t));
+  const meta = deckMeta(t);
+  deck.load(buf, meta);
+  for (const c of meta.cues || []) if (c.num >= 0 && c.num < 8 && c.t <= buf.duration) deck.hotcues[c.num] = Math.max(0, c.t);
+  if (meta.cues?.length) deck.engine.onDeckChange?.(deck);
   return buf;
+}
+
+/** Decodifica áudio com o contexto do motor (para a análise da pasta no navegador). */
+export async function decodeAudio(arrayBuffer) {
+  return decode(arrayBuffer);
 }

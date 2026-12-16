@@ -100,6 +100,8 @@ export function planTrack(o) {
   else if (structure === 'phrases') sections = structurePhrases(phraseBeats, o.phrases || 8);
   else if (structure === 'arranjo') sections = structureArranjo();
   else sections = structureFull();
+  // intro sem bumbo (para treinar "entrada sem batida")
+  if (o.introSemBumbo && sections[0]) sections[0] = { ...sections[0], label: 'Intro sem bumbo', el: { ...sections[0].el, kick: 0, hat: 1, chord: 1 } };
   const pickup = Math.max(0, Math.min(3, Math.round(o.pickupBeats || 0)));
   if (pickup) sections = [{ name: 'pickup', label: 'Anacruse', bars: 1, el: { kick: 1, hat: 1 } }, ...sections];
   const key = MINOR_KEYS.find((k) => k.camelot === o.camelot) || MINOR_KEYS[7];

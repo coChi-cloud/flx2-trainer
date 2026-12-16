@@ -1,7 +1,7 @@
 // IndexedDB local: análise das faixas e, se você quiser, o próprio arquivo de áudio.
 // Nada disso sai do computador: não existe servidor neste app.
 const DB_NAME = 'flx2-trainer';
-const VERSION = 1;
+const VERSION = 2; // 2: pasta de músicas (guarda o acesso à pasta)
 let dbp = null;
 
 function open() {
@@ -13,6 +13,7 @@ function open() {
       const db = req.result;
       if (!db.objectStoreNames.contains('tracks')) db.createObjectStore('tracks', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -44,4 +45,28 @@ export const db = {
   },
   getFile: (id) => tx('files', 'readonly', (s) => s.get(id)),
   putFile: (id, blob) => tx('files', 'readwrite', (s) => s.put({ id, blob })),
+  getHandle: (id) => tx('handles', 'readonly', (s) => s.get(id)),
+  putHandle: (id, handle, extra = {}) => tx('handles', 'readwrite', (s) => s.put({ id, handle, ...extra })),
+  deleteHandle: (id) => tx('handles', 'readwrite', (s) => s.delete(id)),
+  /** Grava várias faixas de uma vez (uma transação só). */
+  putTracks: async (list) => {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const t = db.transaction('tracks', 'readwrite');
+      const st = t.objectStore('tracks');
+      for (const x of list) st.put(x);
+      t.oncomplete = () => resolve();
+      t.onerror = () => reject(t.error);
+    });
+  },
+  deleteTracks: async (ids) => {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const t = db.transaction('tracks', 'readwrite');
+      const st = t.objectStore('tracks');
+      for (const id of ids) st.delete(id);
+      t.oncomplete = () => resolve();
+      t.onerror = () => reject(t.error);
+    });
+  },
 };

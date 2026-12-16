@@ -135,6 +135,11 @@ export class Deck {
     return this.beatAt(this.positionAt(t));
   }
 
+  /** Tempos contados do começo de uma frase (meta.phraseBeat = onde começa a primeira, a partir do "1"). */
+  phrasePosition(t) {
+    return this.beatPosition(t) - (this.meta?.phraseBeat || 0);
+  }
+
   reanchor() {
     const now = this.ctx.currentTime;
     this.anchorPos = this.positionAt(now);

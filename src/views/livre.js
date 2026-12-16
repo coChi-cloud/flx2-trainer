@@ -15,6 +15,8 @@ import { sessionReport, rankingCard } from '../ui/session-report.js';
 import { crowdInit, crowdTick, crowdTransition, crowdSilence, crowdLabel, REGRAS } from '../scoring/pista.js';
 import { getMode } from '../input.js';
 import { listTracks, loadIntoDeck, deckMeta } from '../library/tracks.js';
+import { openTrackPicker } from '../ui/track-picker.js';
+import { drawOverview, cueColor, cueLabel } from '../ui/track-art.js';
 
 const RANGES = {
   estreita: { nome: 'BPMs próximos (122–126)', min: 122, max: 126 },
@@ -79,7 +81,7 @@ export async function render(root, _p, app) {
     const canvas = h('canvas', { class: 'wave', width: 900, height: 70 });
     const info = h('div', { class: 'small' });
     const meter = h('div', { class: 'meter' }, h('span'));
-    const ownSel = h('select', { class: 'small', 'aria-label': `Minha faixa no deck ${n}`, onchange: (e) => e.target.value && loadOwn(n, e.target.value) });
+    const ownSel = h('button', { class: 'small', 'aria-label': `Escolher uma música minha para o deck ${n}`, onclick: () => pickOwn(n) }, 'Minhas músicas…');
     const panel = h(
       'div',
       { class: `card deckpanel d${n}` },
@@ -133,25 +135,28 @@ export async function render(root, _p, app) {
     d.load(buf, { bpm: plan.bpm, firstBeatSec: 0, title: trackTitle(plan), key: plan.key.camelot, sections: plan.sections });
     plans[n] = plan;
     own[n] = null;
-    deckUI[n].ownSel.value = '';
     drawBackground(n);
     enableRouting(); // reaplica tempo, EQ e faders atuais
   }
 
-  // faixas próprias (Biblioteca)
+  // faixas próprias (pasta e Biblioteca)
   async function refreshOwnList() {
     try {
       myTracks = (await listTracks()).filter((t) => t.hasFile && t.bpm);
     } catch {
       myTracks = [];
     }
-    for (const n of [1, 2]) {
-      const sel = deckUI[n].ownSel;
-      clear(sel).append(
-        h('option', { value: '' }, myTracks.length ? 'Minhas faixas…' : 'Minhas faixas (vazio: use a Biblioteca)'),
-        myTracks.map((t) => h('option', { value: t.id, selected: own[n]?.id === t.id }, `${t.name}${t.gridChecked ? '' : ' (grade não conferida)'}`)),
-      );
-    }
+  }
+
+  async function pickOwn(n) {
+    await refreshOwnList();
+    const o = engine.deck(n === 1 ? 2 : 1);
+    openTrackPicker({
+      title: `Música para o deck ${n}`,
+      tracks: myTracks,
+      other: o?.loaded && o.meta?.bpm ? { bpm: o.bpm, key: o.meta.key } : null,
+      onPick: (t) => loadOwn(n, t.id),
+    });
   }
 
   async function loadOwn(n, id) {
@@ -159,7 +164,6 @@ export async function render(root, _p, app) {
     const d = engine.deck(n);
     if (d.playing && engine.audibility(n) > AUDIBLE) {
       toast('Esse deck está tocando na pista. Tire ele da pista antes de trocar a faixa.', 'warn');
-      deckUI[n].ownSel.value = own[n]?.id || '';
       return;
     }
     const t = myTracks.find((x) => x.id === id);
@@ -188,21 +192,17 @@ export async function render(root, _p, app) {
     g.fillRect(0, 0, c.width, c.height);
     const total = engine.deck(n).duration;
     if (!plan) {
-      // faixa própria: forma de onda resumida e uma marca a cada 32 tempos a partir do "1"
+      // faixa própria: forma de onda resumida (colorida pelo grave), pausas, hot cues e uma marca a cada frase
       const t = own[n];
-      const ov = t?.overview || [];
-      g.fillStyle = '#1f6f68';
-      for (let x = 0; x < c.width; x++) {
-        const v = (ov[Math.floor((x / c.width) * ov.length)] || 0) / 255;
-        g.fillRect(x, 35 - v * 21, 1, v * 42);
-      }
+      drawOverview(c, { ...t, duration: total }, { cues: false, top: 15 });
       const m = deckMeta(t);
-      const phrase = 32 * (60 / m.bpm);
+      const beat = 60 / m.bpm;
+      const phrase = 32 * beat;
       g.fillStyle = 'rgba(255,255,255,0.3)';
-      for (let sec = m.firstBeatSec; sec < total; sec += phrase) g.fillRect((sec / total) * c.width, 14, 1, c.height - 28);
+      for (let sec = m.firstBeatSec + (m.phraseBeat || 0) * beat; sec < total; sec += phrase) if (sec >= 0) g.fillRect((sec / total) * c.width, 14, 1, c.height - 28);
       g.fillStyle = '#c5ccd6';
       g.font = '12px system-ui';
-      g.fillText('Sua faixa · marcas a cada 32 tempos', 4, 11);
+      g.fillText(t.source === 'pasta' ? `${t.grupo}${t.dupla ? ` · dupla ${t.dupla}${t.papel || ''}` : ''} · marcas a cada frase (32 tempos)` : 'Sua faixa · marcas a cada 32 tempos', 4, 11);
       bg[n] = c;
       return;
     }
@@ -238,10 +238,14 @@ export async function render(root, _p, app) {
     const pos = d.position();
     const W = ui.canvas.width;
     // hot cues e loop
-    d.hotcues.forEach((hc) => {
+    g.font = '10px system-ui';
+    d.hotcues.forEach((hc, i) => {
       if (hc === null) return;
-      g.fillStyle = '#3ddc84';
-      g.fillRect((hc / d.duration) * W - 1, 0, 3, 14);
+      const named = d.meta?.cues?.find((c) => c.num === i && Math.abs(c.t - hc) < 0.01);
+      const x = (hc / d.duration) * W;
+      g.fillStyle = named ? cueColor(named) : '#3ddc84';
+      g.fillRect(x - 1, 0, 3, named ? ui.canvas.height : 14);
+      g.fillText(named ? `${i + 1} ${cueLabel(named)}` : String(i + 1), Math.min(x + 3, W - 60), 22);
     });
     if (d.loop) {
       g.fillStyle = 'rgba(255,200,61,0.25)';
@@ -254,7 +258,8 @@ export async function render(root, _p, app) {
     const plan = plans[n];
     const beat = d.beatAt(pos);
     const sec = plan ? plan.sections.find((s) => beat >= s.startBeat && beat < s.endBeat) : null;
-    const where = plan ? (sec ? sec.label : 'fim') : beat >= 0 ? `frase ${Math.floor(beat / 32) + 1}, tempo ${Math.floor(beat % 32) + 1}` : 'antes do 1';
+    const pb = beat - (d.meta?.phraseBeat || 0);
+    const where = plan ? (sec ? sec.label : 'fim') : pb >= 0 ? `frase ${Math.floor(pb / 32) + 1}, tempo ${Math.floor(pb % 32) + 1}` : beat >= 0 ? `antes da 1ª frase (tempo ${Math.floor(beat) + 1})` : 'antes do 1';
     ui.info.textContent = `${d.meta.title}${d.meta.key ? ` · ${d.meta.key}${d.meta.keyGuess ? ' (palpite)' : ''}` : ''} · agora ${fmt(d.bpm, 1)} BPM (${d.tempoPercent >= 0 ? '+' : ''}${fmt(d.tempoPercent, 1)}%) · ${mmss(pos)} / ${mmss(plan ? d.duration - 1.5 : d.duration)} · ${where}${d.syncOn ? ' · SYNC' : ''}${d.loop ? ' · LOOP' : ''}${d.playing ? ' · ▶' : ''}`;
     const lvl = d.levelDb();
     ui.meter.style.width = `${Math.max(0, Math.min(100, ((lvl + 48) / 48) * 100))}%`;
@@ -442,7 +447,7 @@ export async function render(root, _p, app) {
           startedAt: performance.now(),
           startSec: nowSec(),
           sync: false,
-          entryBeat: dOut.beatPosition(),
+          entryBeat: dOut.phrasePosition(),
           offsets: [],
           keys: { from: effKey(dOut), to: effKey(dIn) },
         };
@@ -453,7 +458,7 @@ export async function render(root, _p, app) {
       const cur = session.current;
       const dOut = engine.deck(cur.from);
       const dIn = engine.deck(cur.from === 1 ? 2 : 1);
-      if (dOut.playing && dIn.playing) cur.offsets.push(dIn.beatPosition() - dOut.beatPosition());
+      if (dOut.playing && dIn.playing) cur.offsets.push(dIn.phrasePosition() - dOut.phrasePosition());
       const s = {
         dt,
         beatSec,

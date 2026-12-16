@@ -2,6 +2,13 @@
 titulo: Novidades
 ---
 
+## 16/12/2026 — Sua pasta de músicas e os Níveis
+
+- **Biblioteca → Pasta de músicas**: conecte a pasta "Treino FLX2" e o app lê as 224 músicas direto dela (sem copiar), com os hot cues do XML do rekordbox encaixados na batida, BPM, "1", frases, tom e volume de cada uma.
+- **Níveis**: o roteiro do seu COMECE AQUI, nível por nível, com as duplas da pasta. Cada dupla abre com a A no deck 1 e a B no deck 2, os hot cues nos pads, o passo a passo ao vivo e uma nota no fim da virada. O Nível 5 é o set completo, com gravação.
+- **Modo livre**: "Minhas músicas…" abre um seletor com busca e "combina com o outro deck".
+- Na FLX2 virtual, o nome do hot cue aparece no pad.
+
 ## 15/12/2026 (noite) — Suas músicas em mais treinos
 
 - **Segura a deriva** e **Volume igual** agora aceitam as suas músicas (seletor "Minhas faixas"). No Volume igual, o app mede o volume de cada música (LUFS) para dar a nota.

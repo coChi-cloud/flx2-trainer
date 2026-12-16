@@ -11,6 +11,7 @@ import { h, clear, toast, openOverlay, closeOverlay } from './ui/dom.js';
 import { engine } from './audio/engine.js';
 import { disableRouting } from './audio/routing.js';
 import { initLedSync } from './midi/led-sync.js';
+import { initPadCues } from './ui/pad-cues.js';
 
 import * as homeView from './views/home.js';
 import * as aulasView from './views/aulas.js';
@@ -25,6 +26,7 @@ import * as coachView from './views/coach.js';
 import * as praticaView from './views/pratica.js';
 import * as glossarioView from './views/glossario.js';
 import * as novidadesView from './views/novidades.js';
+import * as niveisView from './views/niveis.js';
 import { latestNewsId } from './views/novidades.js';
 
 const ROUTES = [
@@ -32,6 +34,7 @@ const ROUTES = [
   { re: /^aulas(?:\/([\w-]+))?$/, view: aulasView, nav: 'aulas' },
   { re: /^treinos(?:\/([\w-]+))?$/, view: treinosView, nav: 'treinos' },
   { re: /^livre$/, view: livreView, nav: 'livre' },
+  { re: /^niveis(?:\/(\d))?(?:\/([\w-]+))?$/, view: niveisView, nav: 'niveis' },
   { re: /^progresso$/, view: progressoView, nav: 'progresso' },
   { re: /^controladora$/, view: controladoraView, nav: 'controladora' },
   { re: /^config$/, view: configView, nav: 'config' },
@@ -259,6 +262,7 @@ async function main() {
   applyLayoutOverrides(load().layoutOverrides);
   await initInput();
   initLedSync();
+  initPadCues();
   virtual.mount(document.getElementById('dock-body'));
   virtual.setKeyHints(false);
   initKeyboard(virtual, {

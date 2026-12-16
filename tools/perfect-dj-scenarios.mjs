@@ -57,6 +57,90 @@ export async function seedOwnTracks(page, specs) {
   }, specs);
 }
 
+// ---------- níveis (pasta de músicas) ----------
+import { installFakeFolder } from './fake-folder.mjs';
+
+async function conectarPasta(page, tracks) {
+  await page.evaluate(() => (location.hash = '#/biblioteca'));
+  await page.waitForSelector('#view button:has-text("Conectar a pasta")', { timeout: 15000 });
+  await installFakeFolder(page, { tracks });
+  await page.click('#view button:has-text("Conectar a pasta")');
+  await page.waitForSelector('.group-head', { timeout: 60000 });
+}
+
+/** Virada perfeita da faixa do deck `from` para a do deck `to` (no ritmo, na SAÍDA, fader em 32 tempos). */
+export function perfectTransition(page, o = {}) {
+  return page.evaluate(async ({ from = 1, to = 2, matchTempo = false, swapLows = false, jeito = 1 }) => {
+    const f = window.__flx2;
+    const e = f.engine;
+    const emit = f.emitVirtual;
+    const A = e.deck(from);
+    const B = e.deck(to);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const beatA = 60 / A.meta.bpm;
+    emit({ control: `ch${to}.fader`, action: 'change', value: 0 });
+    emit({ control: `ch${from}.fader`, action: 'change', value: 0.8 });
+    emit({ control: 'crossfader', action: 'change', value: 0.5 });
+    if (swapLows) emit({ control: `ch${to}.low`, action: 'change', value: 0 });
+    if (matchTempo) {
+      const pct = (A.bpm / B.meta.bpm - 1) * 100;
+      emit({ control: `deck${to}.tempo`, action: 'change', value: 0.5 + pct / 16 });
+    }
+    if (!A.playing) {
+      emit({ control: `deck${from}.play`, action: 'press' });
+      emit({ control: `deck${from}.play`, action: 'release' });
+    }
+    const saida = A.meta.cues.find((c) => c.num === 4).t;
+    let target = saida;
+    if (jeito === 2) target = saida - ((B.meta.firstKickSec - B.position()) / B.rate) * A.rate;
+    if (A.position() > target - 0.3) A.seek(Math.max(0, target - 8 * beatA)); // ainda dá tempo de esperar o ponto
+    await new Promise((res) => {
+      const iv = setInterval(() => {
+        if (A.position() >= target - 0.003) {
+          clearInterval(iv);
+          const c = jeito === 2 ? `deck${to}.play` : `deck${to}.pad1`;
+          emit({ control: c, action: 'press' });
+          emit({ control: c, action: 'release' });
+          res();
+        }
+      }, 1);
+    });
+    const t0 = performance.now();
+    const dur = (((swapLows ? 16 : 32) * beatA) / A.rate) * 1000;
+    while (performance.now() - t0 < dur) {
+      emit({ control: `ch${to}.fader`, action: 'change', value: Math.min(0.8, 0.05 + ((performance.now() - t0) / dur) * 0.75) });
+      await sleep(60);
+    }
+    emit({ control: `ch${to}.fader`, action: 'change', value: 0.8 });
+    if (swapLows) {
+      await new Promise((res) => {
+        const iv = setInterval(() => {
+          const pp = (((A.phrasePosition() % 32) + 32) % 32);
+          if (pp < 0.08 && A.playing) {
+            clearInterval(iv);
+            emit({ control: `ch${from}.low`, action: 'change', value: 0 });
+            emit({ control: `ch${to}.low`, action: 'change', value: 0.5 });
+            res();
+          }
+        }, 1);
+      });
+      await sleep(1500);
+    }
+    emit({ control: `ch${from}.fader`, action: 'change', value: 0 });
+    if (swapLows) emit({ control: `ch${from}.low`, action: 'change', value: 0.5 });
+  }, o);
+}
+
+async function nivelScenario(page, nivel, tracks, opts) {
+  await conectarPasta(page, tracks);
+  await page.evaluate((n) => (location.hash = `#/niveis/${n}/01`), nivel);
+  await page.waitForFunction(() => window.__flx2.engine.deck(2)?.loaded && document.querySelector('#view button'), null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  await page.click('#view button:has-text("A uma frase antes da SAÍDA")');
+  await perfectTransition(page, opts);
+  return readScore(page, 30000);
+}
+
 export const SCENARIOS = {
   'onde-fica': {
     async run(page) {
@@ -475,6 +559,81 @@ export const SCENARIOS = {
       }
       await page.click('#view button:has-text("Terminei")');
       return readScore(page, 5000);
+    },
+  },
+  'nivel-1': {
+    route: 'biblioteca',
+    run: (page) =>
+      nivelScenario(page, 1, [
+        { rel: 'Nivel 1 - Mesmo BPM/01A - 124 - Teste - Um A.wav', bpm: 124, cueShiftMs: 52 },
+        { rel: 'Nivel 1 - Mesmo BPM/01B - 124 - Teste - Um B.wav', bpm: 124, camelot: '9A', cueShiftMs: -24 },
+      ]),
+  },
+  'nivel-2': {
+    route: 'biblioteca',
+    run: (page) =>
+      nivelScenario(
+        page,
+        2,
+        [
+          { rel: 'Nivel 2 - Acertar o BPM/01A - 124 - Teste - Dois A.wav', bpm: 124 },
+          { rel: 'Nivel 2 - Acertar o BPM/01B - 127 - Teste - Dois B.wav', bpm: 127, camelot: '9A' },
+        ],
+        { matchTempo: true },
+      ),
+  },
+  'nivel-3': {
+    route: 'biblioteca',
+    run: (page) =>
+      nivelScenario(
+        page,
+        3,
+        [
+          { rel: 'Nivel 3 - Trocar o grave/01A - 125 - Teste - Tres A.wav', bpm: 125 },
+          { rel: 'Nivel 3 - Trocar o grave/01B - 125 - Teste - Tres B.wav', bpm: 125, camelot: '7A' },
+        ],
+        { swapLows: true },
+      ),
+  },
+  'nivel-4': {
+    route: 'biblioteca',
+    run: (page) =>
+      nivelScenario(
+        page,
+        4,
+        [
+          { rel: 'Nivel 4 - Entrada sem batida/01A - 126 - Teste - Quatro A.wav', bpm: 126 },
+          { rel: 'Nivel 4 - Entrada sem batida/01B - 126 - Teste - Quatro B.wav', bpm: 126, introSemBumbo: true },
+        ],
+        { jeito: 2 },
+      ),
+  },
+  'nivel-5': {
+    route: 'biblioteca',
+    async run(page) {
+      await conectarPasta(page, [
+        { rel: 'Nivel 5 - Set completo/01 - 124 - Teste - Set Um.wav', bpm: 124 },
+        { rel: 'Nivel 5 - Set completo/02 - 124 - Teste - Set Dois.wav', bpm: 124, camelot: '9A' },
+        { rel: 'Nivel 5 - Set completo/03 - 125 - Teste - Set Tres.wav', bpm: 125 },
+      ]);
+      await page.evaluate(() => (location.hash = '#/niveis/5/set'));
+      await page.waitForFunction(() => window.__flx2.engine.deck(2)?.loaded, null, { timeout: 30000 });
+      await page.evaluate(() => {
+        const d = window.__flx2.engine.deck(1);
+        d.seek(d.meta.cues.find((c) => c.num === 4).t - 16 * (60 / d.meta.bpm));
+      });
+      await perfectTransition(page, { from: 1, to: 2, swapLows: true });
+      // o app carrega a 3ª no deck 1 quando ele sai da pista
+      await page.waitForFunction(() => window.__flx2.engine.deck(1).meta?.title?.includes('Set Tres'), null, { timeout: 20000 });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => {
+        const d = window.__flx2.engine.deck(2);
+        d.seek(d.meta.cues.find((c) => c.num === 4).t - 16 * (60 / d.meta.bpm));
+      });
+      await perfectTransition(page, { from: 2, to: 1, matchTempo: true, swapLows: true });
+      await page.waitForTimeout(1200);
+      await page.click('#view button:has-text("Terminei o set")');
+      return readScore(page, 20000);
     },
   },
 };

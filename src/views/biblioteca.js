@@ -2,6 +2,7 @@
 // nada é enviado para a internet.
 import { h, clear, fmt, toast } from '../ui/dom.js';
 import { listTracks, importFiles, updateTrack, removeTrack, detectTrackKey, isKeyGuess } from '../library/tracks.js';
+import { pastaSection } from './biblioteca-pasta.js';
 import { gridEditor } from '../ui/grid-editor.js';
 import { CAMELOT_CODES, keyLabel } from '../scoring/camelot.js';
 
@@ -77,6 +78,7 @@ export async function render(root, _p, app) {
   let keepFile = true;
   let editor = null;
   const status = h('p', { class: 'muted' });
+  const pasta = pastaSection({ onEdit: (t) => openEditor(t) });
   const list = h('div', { class: 'tracklist' });
   const editorBox = h('div');
   const usage = h('p', { class: 'muted small' });
@@ -93,9 +95,12 @@ export async function render(root, _p, app) {
     h(
       'p',
       { class: 'muted' },
-      'Use as suas músicas no modo livre e nos treinos de beatmatch. O app calcula um BPM aproximado, um palpite de onde cai o "1" e um palpite de tom; confira a grade de cada faixa antes de usar (é o mesmo trabalho da aula 2 no rekordbox) e, se puder, compare o tom com o do rekordbox.',
+      'Use as suas músicas no modo livre, no programa de níveis e nos treinos. O jeito mais fácil é conectar a pasta onde elas já estão (a mesma do rekordbox). O app sabe o BPM, onde cai o "1", o tom (palpite) e os hot cues de cada uma; confira a grade das que parecerem estranhas.',
     ),
-    h('div', { class: 'card privacy' }, h('strong', {}, 'As músicas nunca saem do seu computador. '), 'Elas ficam guardadas só neste navegador (IndexedDB). Este app não tem servidor, login nem estatística de uso. Apagar os dados do site apaga a biblioteca.'),
+    h('div', { class: 'card privacy' }, h('strong', {}, 'As músicas nunca saem do seu computador. '), 'As da pasta são lidas direto dela; as que você arrasta ficam guardadas só neste navegador (IndexedDB). Este app não tem servidor, login nem estatística de uso. Apagar os dados do site apaga a biblioteca (os arquivos da pasta continuam lá).'),
+    pasta.el,
+    h('h2', {}, 'Músicas soltas'),
+    h('p', { class: 'muted small' }, 'Para uma música que não está na pasta: arraste aqui e o app analisa e guarda no navegador.'),
     drop,
     input,
     h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: keepFile, onchange: (e) => (keepFile = e.target.checked) }), ' Guardar o arquivo no navegador (assim não precisa arrastar de novo depois)'),
@@ -160,7 +165,7 @@ export async function render(root, _p, app) {
   async function refresh() {
     let tracks = [];
     try {
-      tracks = await listTracks();
+      tracks = (await listTracks()).filter((t) => t.source !== 'pasta');
     } catch (e) {
       clear(list).append(h('p', {}, `A biblioteca não abriu: ${e.message}`));
       return;
@@ -241,9 +246,10 @@ export async function render(root, _p, app) {
     clear(editorBox);
     editor = gridEditor(t, {
       onSave: async (patch) => {
-        await updateTrack(t.id, patch);
+        await updateTrack(t.id, { ...patch, gridUser: true });
         toast('Grade salva.', 'info', 1500);
         refresh();
+        if (t.source === 'pasta') pasta.refresh();
       },
       onClose: () => {
         clear(editorBox);

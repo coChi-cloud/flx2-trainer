@@ -11,7 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { server, url } = await serve(root);
 const browser = await launchBrowser();
 
-const STATIC_ROUTES = ['', 'aulas', 'treinos', 'livre', 'progresso', 'controladora', 'config', 'biblioteca', 'planejador', 'coach', 'pratica', 'glossario', 'novidades'];
+const STATIC_ROUTES = ['', 'aulas', 'treinos', 'livre', 'progresso', 'controladora', 'config', 'biblioteca', 'planejador', 'coach', 'pratica', 'glossario', 'novidades', 'niveis', 'niveis/1', 'niveis/4/01', 'niveis/5/set'];
 const routes = [
   ...STATIC_ROUTES.map((r) => ({ route: r, kind: 'tela' })),
   ...CURRICULUM.filter((l) => l.file).map((l) => ({ route: `aulas/${l.id}`, kind: 'aula' })),

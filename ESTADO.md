@@ -84,6 +84,23 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 - `parseRekordboxXml` agora lê também álbum, gênero, comentário, caminho do arquivo, TEMPO e POSITION_MARK (cues com nome, número e cor).
 - Deck: a posição inicial não fica negativa quando a primeira batida cai um pouquinho antes do zero.
 
+### Push 17: pasta de músicas no app e tela "Níveis"
+
+- **Biblioteca → Pasta de músicas** (`src/library/pasta.js`, `src/views/biblioteca-pasta.js`): "Conectar a pasta" usa o File System Access do Chrome/Edge (`showDirectoryPicker`); o acesso fica guardado no IndexedDB (store `handles`, banco na versão 2) e, a cada visita, o navegador pode pedir um clique ("Liberar a pasta"). Sem essa API, "Escolher a pasta" (`<input webkitdirectory>`) vale só para a visita. **Nada é copiado**: cada música é lida da pasta quando vai para um deck.
+- Ao ler a pasta: lista os áudios, lê o XML do rekordbox mais recente da raiz (hot cues, playlists, comentários), o pacote `flx2-trainer-analise.json` e o `COMECE AQUI.txt`. Cada música vira um registro `pasta:<caminho>` com grade, "1", frase, tom, LUFS, forma de onda colorida, bumbo, pausas e os **hot cues encaixados na batida** (`snapCues`). Música sem análise: botão "Analisar as N que faltam" (roda `analisarFaixa` no navegador). Grade conferida pelo usuário (editor) vale mais que a análise (`gridUser`).
+- Nível, dupla e papel: pelas playlists do XML ("Nivel N": 1ª e 2ª = dupla 01 A e B…; no "Set", a ordem), e, sem XML, pela subpasta e pelo prefixo do arquivo ("09A - ", "03 - ").
+- Decks: `loadIntoDeck` põe os hot cues nos pads (1 a 8) e `deckMeta` leva `phraseBeat`, cues com nome/cor, pausas e bumbo. `deck.phrasePosition()` conta as frases a partir do começo real da frase (a nota de frase do modo livre usa isso). FLX2 virtual: nome do hot cue no pad (ENTRA, CHEIA, PAUSA, VOLTA, SAÍDA) com a cor dele (`src/ui/pad-cues.js`).
+- **Modo livre**: "Minhas músicas…" abre um seletor com busca, filtro por grupo (Nível 1…5, Acervo…) e "combina com o outro deck" (BPM até 4% e tom vizinho). A forma de onda da sua música é colorida pelo grave, com pausas, hot cues com nome e marcas de frase.
+- **Níveis** (`#/niveis`, `src/views/niveis.js`, nota em `src/scoring/niveis.js`, medição em `src/views/niveis-tracker.js`): o roteiro do COMECE AQUI com as duplas da pasta. Em cada dupla: A no deck 1 (no PAD 1), B no deck 2 (no PAD 1; no nível 4, no começo), passo a passo ao vivo, "A uma frase antes da SAÍDA" para repetir rápido e nota ao fim (quando a A sai da pista):
+  - Nível 1: entrada na SAÍDA (ou no "1" de uma frase) 30, bumbos juntos 30, subida do fader em ~32 tempos 15, volume 10 (o grave somado não conta: o roteiro sobe a B com grave).
+  - Nível 2: BPM igual na entrada 25, tempo para igualar 15, entrada 15, bumbos 30, volume 15.
+  - Nível 3: LOW da B fechado 15, troca seca 25, troca no "1" da frase 20, bumbos 25, volume 15.
+  - Nível 4: jeito 1 (PAD 1 na frase) ou jeito 2 (bumbo da B cai no começo da frase da A, detectado sozinho) 35, bumbos 35, volume 30.
+  - Nível 5 (`#/niveis/5/set`): o set em ordem, carregando a próxima no deck que saiu, gravação opcional, nota de cada virada e as piores (abaixo de 90) no fim.
+  - Passar de nível segue o COMECE AQUI (`levelPassed`): 5 seguidas sem SYNC (1); 3 duplas igualando em <30 s (2); 3 duplas com troca no "1" (3); os dois jeitos na mesma dupla (4); set completo sem silêncio (5).
+- Testes: `tests/pasta.test.js`, `tests/niveis.test.js`, `tests/grid.test.js`; `tools/fake-folder.mjs` monta uma pasta de mentira (faixas geradas, XML com cues deslocados, pacote) para o Chrome headless; "DJ perfeito" com `nivel-1` a `nivel-5` (todos 100). O gerador ganhou `introSemBumbo` (para o nível 4).
+- Observação: o cenário `livre` do DJ perfeito às vezes dá 85 quando roda logo depois de cenários pesados (CPU do headless); sozinho dá 100.
+
 ## Registro das decisões da noite de 14 para 15/12/2026
 
 Trabalho feito sem perguntas, um push por item. Cada decisão tomada sozinho está anotada aqui.

@@ -168,3 +168,15 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 2. Treinos → Segura a deriva → "Minhas faixas (grade conferida)" → Começar. As duas devem começar encaixadas (bumbos juntos), no mesmo BPM. Depois de uns 5 s, o deck 2 escorrega; corrija com o TEMPO e o JOG (pela borda) do deck 2 até o fim. A nota deve fazer sentido com o que você ouviu.
 3. Treinos → Volume igual → "Minhas faixas" → Começar. Iguale com o fader do canal 2 comparando pelo crossfader e clique em Terminei. Anote se a nota bate com o que o seu ouvido achou "igual" e os LUFS que aparecem no resultado (principalmente se uma das músicas tiver muito mais grave que a outra).
 
+## 23. Pasta de músicas e Níveis (20 min)
+
+1. Abra o app no Chrome ou no Edge do notebook. Biblioteca → **Conectar a pasta** → escolha `Música › rekordbox › Treino FLX2` → permita a leitura.
+2. Deve aparecer "Treino FLX2 · 224 músicas · hot cues de … · análise pronta". Abra o grupo Nível 1 e uma música: forma de onda colorida, hot cues com nome e "encaixado, estava X ms…". Anote se alguma música aparece com "grade duvidosa" ou "sem análise".
+3. Feche e abra o navegador. Na Biblioteca deve aparecer "Liberar a pasta": um clique e volta tudo, sem escolher a pasta de novo.
+4. Níveis → Nível 1 → Dupla 01 → Treinar. Com a FLX2: os pads do deck 1 e do deck 2 (modo Hot Cue) devem estar acesos nos 5 cues. Siga o passo a passo; anote a nota e se ela bate com o que você ouviu.
+5. "A uma frase antes da SAÍDA": a A deve pular para 32 tempos antes da SAÍDA, pronta para repetir.
+6. Faça uma dupla do Nível 3 trocando o grave no "1" da frase, e uma do Nível 4 pelos dois jeitos.
+7. Nível 5 → Começar o set: toque pelo menos 3 viradas. O app deve carregar a próxima no deck que saiu. Termine e baixe a gravação.
+8. Modo livre → "Minhas músicas…": busque uma do Acervo, marque "combina com o outro deck" e veja se as sugestões fazem sentido.
+9. **No rekordbox (opcional)**: importe o `HotCues - grade conferida.xml` (mesmo caminho do COMECE AQUI, trocando o arquivo) numa playlist de teste e confira, com zoom, se os hot cues caem em cima da linha da batida. Se ficarem uns 26 ms fora em todas, me avise (diferença de leitura de MP3 entre o rekordbox e o navegador).
+

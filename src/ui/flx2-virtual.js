@@ -374,6 +374,34 @@ export class Flx2Virtual {
     else g.style.removeProperty('--led');
   }
 
+  /** Texto pequeno dentro de um pad (ex.: nome do hot cue) e uma faixa de cor embaixo. */
+  setPadText(id, str, color) {
+    const g = this.groups.get(id);
+    if (!g) return;
+    let t = g.querySelector('text.pad-cue');
+    let bar = g.querySelector('rect.pad-cue-bar');
+    if (!str) {
+      t?.remove();
+      bar?.remove();
+      return;
+    }
+    const face = g.querySelector('rect.pad-face');
+    const w = Number(face?.getAttribute('width')) || 30;
+    const hh = Number(face?.getAttribute('height')) || 30;
+    const x0 = Number(face?.getAttribute('x')) || -w / 2;
+    const y0 = Number(face?.getAttribute('y')) || -hh / 2;
+    if (!bar) {
+      bar = s('rect', { class: 'pad-cue-bar', x: x0 + 2, y: y0 + hh - 5, width: w - 4, height: 3, rx: 1 });
+      g.append(bar);
+    }
+    bar.setAttribute('fill', color || '#3ddc84');
+    if (!t) {
+      t = text(0, 0, '', 'pad-cue');
+      g.append(t);
+    }
+    t.textContent = str;
+  }
+
   clearLeds() {
     for (const id of this.leds.keys()) this.setLed(id, 'off');
     this.leds.clear();
