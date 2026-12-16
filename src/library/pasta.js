@@ -44,7 +44,7 @@ export async function folderStatus() {
 
 /** Escolhe a pasta (precisa de um clique). Devolve o nome. */
 export async function chooseFolder() {
-  const h = await window.showDirectoryPicker({ id: 'flx2-musicas', mode: 'read' });
+  const h = await window.showDirectoryPicker({ id: 'flx2-musicas', mode: 'read', startIn: 'music' });
   root = h;
   rootName = h.name;
   sessionFiles = null;
