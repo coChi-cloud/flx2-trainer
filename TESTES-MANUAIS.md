@@ -180,3 +180,10 @@ Coloque a FLX2 ao lado da tela, em Controladora, e compare. Anote o que estiver 
 8. Modo livre → "Minhas músicas…": busque uma do Acervo, marque "combina com o outro deck" e veja se as sugestões fazem sentido.
 9. **No rekordbox (opcional)**: importe o `HotCues - grade conferida.xml` (mesmo caminho do COMECE AQUI, trocando o arquivo) numa playlist de teste e confira, com zoom, se os hot cues caem em cima da linha da batida. Se ficarem uns 26 ms fora em todas, me avise (diferença de leitura de MP3 entre o rekordbox e o navegador).
 
+## 24. Atualização do app e tela em branco (3 min)
+
+1. Abra o site no navegador em que ele ficou em branco (Opera). Se aparecer a tela vazia, espere até 12 s: o app deve recarregar sozinho uma vez e abrir normal. O rodapé deve mostrar a versão (não "dev").
+2. Se aparecer "O app não carregou": clique em "Consertar e recarregar". Se continuar, tire um print do quadro (ele mostra o erro e o navegador) e me mande.
+3. Confira que as notas e a Biblioteca (pasta conectada) continuam lá.
+4. Com o bloqueador do Opera ligado (escudo na barra de endereço), abra Níveis e Biblioteca: tudo deve carregar.
+

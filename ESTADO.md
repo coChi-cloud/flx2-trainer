@@ -91,7 +91,7 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 - Nível, dupla e papel: pelas playlists do XML ("Nivel N": 1ª e 2ª = dupla 01 A e B…; no "Set", a ordem), e, sem XML, pela subpasta e pelo prefixo do arquivo ("09A - ", "03 - ").
 - Decks: `loadIntoDeck` põe os hot cues nos pads (1 a 8) e `deckMeta` leva `phraseBeat`, cues com nome/cor, pausas e bumbo. `deck.phrasePosition()` conta as frases a partir do começo real da frase (a nota de frase do modo livre usa isso). FLX2 virtual: nome do hot cue no pad (ENTRA, CHEIA, PAUSA, VOLTA, SAÍDA) com a cor dele (`src/ui/pad-cues.js`).
 - **Modo livre**: "Minhas músicas…" abre um seletor com busca, filtro por grupo (Nível 1…5, Acervo…) e "combina com o outro deck" (BPM até 4% e tom vizinho). A forma de onda da sua música é colorida pelo grave, com pausas, hot cues com nome e marcas de frase.
-- **Níveis** (`#/niveis`, `src/views/niveis.js`, nota em `src/scoring/niveis.js`, medição em `src/views/niveis-tracker.js`): o roteiro do COMECE AQUI com as duplas da pasta. Em cada dupla: A no deck 1 (no PAD 1), B no deck 2 (no PAD 1; no nível 4, no começo), passo a passo ao vivo, "A uma frase antes da SAÍDA" para repetir rápido e nota ao fim (quando a A sai da pista):
+- **Níveis** (`#/niveis`, `src/views/niveis.js`, nota em `src/scoring/niveis.js`, medição em `src/views/niveis-medida.js`): o roteiro do COMECE AQUI com as duplas da pasta. Em cada dupla: A no deck 1 (no PAD 1), B no deck 2 (no PAD 1; no nível 4, no começo), passo a passo ao vivo, "A uma frase antes da SAÍDA" para repetir rápido e nota ao fim (quando a A sai da pista):
   - Nível 1: entrada na SAÍDA (ou no "1" de uma frase) 30, bumbos juntos 30, subida do fader em ~32 tempos 15, volume 10 (o grave somado não conta: o roteiro sobe a B com grave).
   - Nível 2: BPM igual na entrada 25, tempo para igualar 15, entrada 15, bumbos 30, volume 15.
   - Nível 3: LOW da B fechado 15, troca seca 25, troca no "1" da frase 20, bumbos 25, volume 15.
@@ -124,6 +124,18 @@ O Francisco deu acesso à pasta `C:\Users\franc\Music\rekordbox\Treino FLX2` (22
 
 - Biblioteca → detalhes de uma música da pasta: clicar num hot cue toca 8 s a partir dele no deck 1 ("confira de ouvido"); botões "Ouvir o começo" e "Parar".
 - Nível 2: depois da nota, a tela acompanha o passo 4 do roteiro (voltar o TEMPO da B devagar até o BPM original) e diz em quantos tempos você voltou (16 ou mais = devagar). Só informa; não entra na nota.
+
+## 17/12/2026: app em branco no navegador do Francisco (Opera)
+
+Relato: todas as abas vazias, rodapé "versão dev", pílula de modo sem texto. Isso é o `app.js` nem começando: algum módulo do app não carregou e o navegador descarta o app inteiro.
+
+- **Causa mais provável**: o service worker antigo servia os módulos do cache primeiro (`caches.match` em todos os caches). Depois de vários deploys seguidos, o navegador podia juntar arquivos de duas versões (um módulo novo pedindo uma função que a cópia velha guardada de outro módulo não tinha). Reproduzido no Chrome headless com um `tracks.js` de versão anterior: exatamente a tela do print ("versão dev", vista vazia).
+- **Conserto**:
+  - `sw.js`: rede primeiro para tudo, sempre conferindo no servidor (`cache: 'no-cache'`); o cache da versão só serve offline. Instala já (`skipWaiting`), apaga os caches de outras versões e guarda a casca com `cache: 'reload'` (nunca a cópia do navegador).
+  - `index.html`: um "vigia" (script comum, antes do módulo). Se o app não marcar `__flx2Booted` (primeira linha do `main()`), por erro de carregamento ou depois de 12 s com a tela vazia, ele desregistra o SW, apaga os caches, registra o SW novo e recarrega **uma vez** por sessão. Se ainda assim não subir, mostra "O app não carregou" com o botão "Consertar e recarregar" e o erro (para mandar print). Um app antigo que desenhou a tela sem erro não é recarregado.
+  - `app.js`: falha dentro do `main()` mostra o erro com o mesmo botão; "Versão nova instalada" só aparece quando já havia um SW antes (não na primeira visita).
+  - Por precaução, `src/views/niveis-tracker.js` virou `niveis-medida.js` (nome com "tracker" é o tipo que bloqueador de rastreadores costuma barrar). Os nomes de todos os arquivos foram conferidos contra EasyPrivacy, EasyList e EasyList Portuguese: nenhum bate.
+- Decisão: não versionar as URLs dos módulos (exigiria etapa de build); o SW em "rede primeiro" + o vigia cobrem o caso.
 
 ## Registro das decisões da noite de 14 para 15/12/2026
 
@@ -258,6 +270,7 @@ O **Assistente de mapeamento** continua lá para corrigir qualquer diferença da
 - **Tom das faixas próprias**: o app dá um palpite ao importar (método de croma clássico). Confunde o relativo maior/menor e às vezes tons vizinhos; o do rekordbox é mais confiável.
 - **Modo livre**: a nota de frase supõe frases de 32 tempos a partir do começo de frase da faixa (nas músicas da pasta, o que a análise achou; nas soltas, o primeiro "1").
 - **Pasta de músicas**: precisa do Chrome ou Edge para ficar guardada (File System Access); em outros navegadores, escolher a pasta a cada visita. A análise da grade supõe BPM constante (música que acelera escorrega; o app marca "grade duvidosa"). O começo da frase e o "1" vêm de entradas/saídas do bumbo e mudanças de som: confira de ouvido quando a nota de frase parecer injusta.
+- **Atualização**: o app sempre busca a versão do servidor (rede primeiro); offline, usa a última versão guardada. Se um deploy acontecer com o app aberto, aparece "Versão nova instalada" e é só recarregar quando quiser.
 - **Níveis**: a nota mede o que dá para medir (hora da entrada, fase, fader, LOW). A subida do volume conta pelo fader do canal (com a FLX2, o fader físico).
 
 ## Como testar sem a FLX2

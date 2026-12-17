@@ -10,7 +10,7 @@ import { loadIntoDeck, deckMeta } from '../library/tracks.js';
 import { folderInfo, buildProgram, guideSection, folderStatus, reopenFolder } from '../library/pasta.js';
 import { pastaTracks } from './biblioteca-pasta.js';
 import { NIVEIS, scoreNivel, levelPassed, wrapTo } from '../scoring/niveis.js';
-import { TransitionTracker, AUDIBLE } from './niveis-tracker.js';
+import { TransitionTracker, AUDIBLE } from './niveis-medida.js';
 import { drawOverview, cueColor, cueLabel } from '../ui/track-art.js';
 import { mmss } from '../ui/session-report.js';
 import { relation } from '../scoring/camelot.js';

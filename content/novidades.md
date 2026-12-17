@@ -2,6 +2,11 @@
 titulo: Novidades
 ---
 
+## 17/12/2026 — Conserto: app em branco depois da atualização
+
+- Em alguns navegadores (aconteceu no Opera), depois das atualizações seguidas o app podia abrir **com todas as abas vazias**: o navegador misturava arquivos guardados da versão anterior com os novos.
+- Agora o app sempre busca a versão atual no servidor (a cópia guardada só serve sem internet) e, se mesmo assim não abrir, limpa a cópia guardada e recarrega sozinho. Se precisar, aparece o botão **Consertar e recarregar**. Suas notas e a biblioteca não são apagadas.
+
 ## 16/12/2026 — Sua pasta de músicas e os Níveis
 
 - **Biblioteca → Pasta de músicas**: conecte a pasta "Treino FLX2" e o app lê as 224 músicas direto dela (sem copiar), com os hot cues do XML do rekordbox encaixados na batida, BPM, "1", frases, tom e volume de cada uma.

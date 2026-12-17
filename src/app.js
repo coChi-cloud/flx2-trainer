@@ -209,6 +209,8 @@ function hideBanner() {
 function initServiceWorker() {
   const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
   if (!('serviceWorker' in navigator) || local) return;
+  // primeira instalação (ninguém controlava a página): o SW novo assume sem ser "versão nova"
+  const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker
     .register('./sw.js')
     .then((reg) => {
@@ -244,7 +246,11 @@ function initServiceWorker() {
     if (sessionStorage.getItem('flx2-reloading')) {
       sessionStorage.removeItem('flx2-reloading');
       location.reload();
+      return;
     }
+    if (!hadController) return;
+    // versão nova assumiu sozinha: não recarrega no meio de um treino, só avisa
+    showBanner('Versão nova instalada.', 'info', h('button', { class: 'primary small', onclick: () => location.reload() }, 'Recarregar agora'));
   });
   // versão em execução
   navigator.serviceWorker.ready.then((reg) => {
@@ -258,6 +264,13 @@ function initServiceWorker() {
 
 // ---------- início ----------
 async function main() {
+  // os módulos carregaram (sem arquivo faltando ou de outra versão): o "vigia" do index.html não age
+  window.__flx2Booted = true;
+  try {
+    sessionStorage.removeItem('flx2-autofix');
+  } catch {
+    /* sem sessionStorage */
+  }
   load();
   applyLayoutOverrides(load().layoutOverrides);
   await initInput();
@@ -308,5 +321,11 @@ async function main() {
 main().catch((err) => {
   console.error(err);
   const v = document.getElementById('view');
-  clear(v).append(h('h1', {}, 'Algo deu errado ao iniciar'), h('pre', { class: 'log' }, String(err?.stack || err)));
+  window.__flx2Booted = true; // o erro já está na tela; o "vigia" do index.html não precisa agir
+  clear(v).append(
+    h('h1', {}, 'Algo deu errado ao iniciar'),
+    h('p', {}, 'Tente limpar a cópia do app guardada no navegador (suas notas e a biblioteca continuam).'),
+    h('button', { class: 'primary', onclick: () => window.__flx2Fix?.() }, 'Consertar e recarregar'),
+    h('pre', { class: 'log' }, String(err?.stack || err)),
+  );
 });

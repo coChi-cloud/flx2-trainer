@@ -57,6 +57,82 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="overlay" class="overlay" hidden></div>
 
+    <script>
+      // Vigia da inicialização. Se o app não subir (ex.: o navegador misturou arquivos da versão
+      // anterior guardados no cache com os novos, ou um bloqueador barrou um arquivo), limpa a cópia
+      // guardada, instala o service worker novo e recarrega UMA vez sozinho; se ainda assim não subir,
+      // mostra um botão e o erro (para mandar print). Notas e biblioteca (localStorage/IndexedDB) ficam.
+      (function () {
+        var local = ['localhost', '127.0.0.1', ''].indexOf(location.hostname) >= 0;
+        function fix() {
+          var done = false;
+          var again = function () {
+            if (done) return;
+            done = true;
+            location.reload();
+          };
+          var jobs = [];
+          var sw = navigator.serviceWorker;
+          if (sw && sw.getRegistrations)
+            jobs.push(
+              sw.getRegistrations().then(function (rs) {
+                return Promise.all(rs.map(function (r) { return r.unregister(); }));
+              }),
+            );
+          if (window.caches)
+            jobs.push(
+              caches.keys().then(function (ks) {
+                return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+              }),
+            );
+          Promise.all(jobs)
+            .then(function () {
+              // com o service worker novo no controle, todo arquivo vem conferido no servidor
+              if (!sw || local) return;
+              return sw.register('./sw.js').then(function () {
+                return Promise.race([sw.ready, new Promise(function (r) { setTimeout(r, 5000); })]);
+              });
+            })
+            .then(again, again);
+          setTimeout(again, 9000);
+        }
+        window.__flx2Fix = fix;
+        var errors = [];
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target;
+            var msg = t && t !== window && (t.src || t.href) ? 'não carregou ' + (t.src || t.href) : (e.message || 'erro') + (e.filename ? ' (' + e.filename.split('/').slice(-2).join('/') + ')' : '');
+            errors.push(msg);
+            setTimeout(check, 1500);
+          },
+          true,
+        );
+        var acted = false;
+        function check(final) {
+          if (window.__flx2Booted || acted) return;
+          var v = document.getElementById('view');
+          // sem erro e sem estourar o tempo: ainda carregando (ou é um app antigo, de antes deste vigia, funcionando)
+          if (!errors.length && !final) return;
+          acted = true;
+          var tried = false;
+          try { tried = sessionStorage.getItem('flx2-autofix') === '1'; } catch (e) {}
+          if (!tried) {
+            try { sessionStorage.setItem('flx2-autofix', '1'); } catch (e) {}
+            fix();
+            return;
+          }
+          if (!v) return;
+          v.innerHTML = '<div class="card"><h2>O app não carregou</h2><p>Clique abaixo para limpar a cópia do app guardada no navegador e recarregar. Suas notas e a biblioteca não são apagadas. Se continuar, aperte Ctrl+Shift+R (ou Ctrl+F5) e confira se algum bloqueador de anúncios/rastreadores está ligado para este site.</p><p><button class="primary" type="button">Consertar e recarregar</button></p><pre class="log" style="white-space: pre-wrap"></pre></div>';
+          v.querySelector('button').onclick = fix;
+          v.querySelector('pre').textContent = (errors.length ? errors.slice(0, 4).join('\n') : 'Sem mensagem de erro: os arquivos não terminaram de carregar.') + '\n' + navigator.userAgent;
+        }
+        setTimeout(function () {
+          var v = document.getElementById('view');
+          check(!(v && v.children.length));
+        }, 12000);
+      })();
+    </script>
     <script type="module" src="./src/app.js"></script>
   </body>
 </html>
